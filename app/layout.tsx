@@ -15,6 +15,7 @@ import Nav from '@/components/Nav';
 import { SITE_URL } from '@/lib/site';
 import { THEME_BOOT } from '@/lib/theme';
 import ThemeSheet from '@/components/ThemeSheet';
+import MiseAJour from '@/components/MiseAJour';
 
 const SITE = SITE_URL;
 const INSTA = process.env.NEXT_PUBLIC_INSTAGRAM ?? 'lepainquotidien';
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <OneSignalInit />
         <InstallPrompt />
         <Reveal />
+        <MiseAJour />
       </body>
     </html>
   );

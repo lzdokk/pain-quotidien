@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 export default {
+  // Version du déploiement, pour la mise à jour automatique des pages restées ouvertes.
+  env: { NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA || 'dev' },
   experimental: {
     serverActions: { bodySizeLimit: '2mb' },
     // Pages déjà ouvertes gardées en mémoire : revenir sur un onglet est instantané.
