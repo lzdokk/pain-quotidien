@@ -393,3 +393,11 @@ html[data-mode="soir"] .md-v.on{color:#0E141A}
  box-shadow:0 10px 30px rgba(0,0,0,.18);cursor:pointer;animation:rfadein .3s ease;white-space:nowrap}
 .maj-toast b{background:var(--accent);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
 html[data-mode="soir"] .maj-toast b{color:#0E141A}
+/* Index des fiches : une lettre à la fois */
+.ix-letters button{min-width:34px;height:34px;display:grid;place-items:center;border-radius:99px;border:1px solid var(--line);background:var(--surface);
+ color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:.15s var(--ease)}
+.ix-letters button:hover{background:var(--accent-soft)}
+.ix-letters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-mode="soir"] .ix-letters button.on{color:#0E141A}
+.ix-n{font-family:var(--sans,inherit);font-size:13px;font-weight:500;color:var(--ink-3);margin-left:6px}
+.ix-sujet{content-visibility:auto;contain-intrinsic-size:auto 320px}

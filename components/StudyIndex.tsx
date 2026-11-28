@@ -61,6 +61,10 @@ export default function StudyIndex({ plan, ready, sujets, renvois, embedded = fa
     return [...m.entries()];
   }, [plan, tab]);
 
+  const [lettre, setLettre] = useState<string | null>(null);
+  useEffect(() => { setLettre(null); }, [tab]);
+  const lettreOn = lettre && letters.some(([l]) => l === lettre) ? lettre : letters[0]?.[0];
+
   const open = (slug: string) => onOpen?.(slug);
   const chip = (e: StudyEntry) => ready[e.slug] === undefined
     ? <span key={e.slug} className="ix-chip soon" title="Fiche en préparation">{e.title}</span>
@@ -131,17 +135,16 @@ export default function StudyIndex({ plan, ready, sujets, renvois, embedded = fa
 
           {(tab !== 'theme' || view === 'az') && (
             <>
+              {/* Une lettre à la fois : la page reste légère (plus de 1 400 fiches au total). */}
               <div className="ix-letters">
                 {letters.map(([l]) => (
-                  <a key={l} href={`#l-${tab}-${l}`} onClick={e => {
-                    e.preventDefault();
-                    document.getElementById(`l-${tab}-${l}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}>{l}</a>
+                  <button key={l} type="button" className={l === lettreOn ? 'on' : ''} aria-pressed={l === lettreOn}
+                          onClick={() => setLettre(l)}>{l}</button>
                 ))}
               </div>
-              {letters.map(([l, list]) => (
-                <section className="card pad ix-sujet" key={l} id={`l-${tab}-${l}`} style={{ scrollMarginTop: 80 }}>
-                  <h2 className="ix-sujet-t">{l}</h2>
+              {letters.filter(([l]) => l === lettreOn).map(([l, list]) => (
+                <section className="card pad ix-sujet" key={l} id={`l-${tab}-${l}`}>
+                  <h2 className="ix-sujet-t">{l} <small className="ix-n">{list.length} fiche{list.length > 1 ? 's' : ''}</small></h2>
                   <div className="ix-chips">{list.map(chip)}</div>
                 </section>
               ))}
