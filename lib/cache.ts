@@ -24,7 +24,7 @@ export const getReaderStatic = unstable_cache(async () => {
   const allPlans = [...(plans ?? [])];
   if (!allPlans.some((p: any) => p.id === TROIS_ID)) allPlans.unshift(TROIS_PLAN);
   return { books: books ?? [], translations: translations ?? [], plans: allPlans, steps: steps ?? [], intros: intros ?? [] };
-}, ['reader-static-v2'], { revalidate: 3600, tags: ['reader'] });
+}, ['reader-static-v3'], { revalidate: 3600, tags: ['reader'] });
 
 // Index d'étude : la liste des fiches (définition raccourcie pour la recherche).
 export const getIndexList = unstable_cache(async () => {
