@@ -329,7 +329,6 @@ export function weekUserPrompt(days: Array<{
 
 ${days.map(d => `
 ════════ ${d.date} ════════
-Temps liturgique : ${d.season ?? 'ordinaire'} ${d.week ?? ''}
 ${d.readings.map(r => `
 --- Lecture ${r.position} : ${r.reference}${r.substituted ? ` (remplace ${r.substituted}, hors canon protestant)` : ''}
 ${r.title}
@@ -348,7 +347,6 @@ export function dayUserPrompt(d: {
   return `Redige le contenu complet de la journee suivante.
 
 ════════ ${d.date} ════════
-Temps liturgique : ${d.season ?? 'ordinaire'} ${d.week ?? ''}
 ${d.readings.map(r => `
 --- Lecture ${r.position} : ${r.reference}${r.kind === 'evangile' ? '  ⟨ÉVANGILE DU JOUR⟩' : ''}${r.substituted ? ` (remplace ${r.substituted}, hors canon protestant)` : ''}
 ${r.title}

@@ -6,9 +6,12 @@
  * scripts/build-accents.py). Seuls les mots dont la forme sans accent
  * n'existe pas en francais sont corriges : « a », « la », « ou »… restent
  * intacts. Un mot qui porte deja un accent n'est jamais touche.
+ * Les formes ambiguës (« invites » / « invités », « essaye » / « essayé »…)
+ * ont été retirées de la table : on ne touche jamais un mot français valide.
  * A utiliser cote serveur uniquement (la table pese ~260 ko).
  */
 import TABLE from './accents-fr.json';
+import { nettoyer } from './nettoyage';
 
 const T = TABLE as Record<string, string>;
 const WORD = /[A-Za-zÀ-ÖØ-öø-ÿœŒæÆ]+/g;
@@ -91,7 +94,7 @@ export function addFrench(s: string): string {
 export function polishDeep<T>(v: T, opts: { gloss?: boolean } = {}): T {
   const gloss = opts.gloss !== false;
   if (typeof v === 'string') {
-    const a = fixAccents(v);
+    const a = nettoyer(fixAccents(v));
     return (gloss ? addFrench(a) : a) as unknown as T;
   }
   if (Array.isArray(v)) return v.map(x => polishDeep(x, opts)) as unknown as T;

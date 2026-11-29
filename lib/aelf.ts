@@ -21,7 +21,10 @@ export type AelfReading = {
 
 const strip = (html: string) =>
   html.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
-      .replace(/ /g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+      .replace(/ /g, ' ')
+      // refrains des psaumes liturgiques (« R/ ») : retirés pour que le modèle ne les recopie pas
+      .replace(/(^|\n)[ \t]*R[ \t]*\/[ \t]*/g, '$1')
+      .replace(/\n{3,}/g, '\n\n').trim();
 
 export async function fetchAelf(date: string) {
   const url = `https://api.aelf.org/v1/messes/${date}/france`;
