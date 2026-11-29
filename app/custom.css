@@ -440,3 +440,14 @@ html[data-mode="soir"] .pb-c.lu{color:#0E141A}
 .chap-lu{display:flex;justify-content:center;margin:6px 0 10px}
 .chap-lu .btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .pb-entry .cs-entry-i{font-family:var(--serif);font-weight:700;font-size:14px}
+/* Méditer : versets en haut, et rappel « méditation en cours » pendant la lecture */
+.md-pick{padding-bottom:14px}
+.md-vgrid-top{margin-left:0}
+.md-pick-a{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.md-pick-a span{font-size:13.5px;color:var(--ink-2)}
+.med-pill{display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:var(--surface);color:var(--ink);
+ font:inherit;font-size:13.5px;padding:9px 14px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
+.med-pill span{overflow:hidden;text-overflow:ellipsis}
+.med-pill b{color:var(--accent);font-weight:650}
+.med-pill-i{display:grid;place-items:center;width:22px;height:22px;border-radius:99px;background:var(--accent);color:#fff;font-size:12px;flex:none}
+html[data-mode="soir"] .med-pill-i{color:#0E141A}

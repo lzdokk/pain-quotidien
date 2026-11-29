@@ -323,6 +323,19 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
 
   const { actif: parcoursEtude, lire: marquerLu, estLu, lus: lusBible } = useSuivi();
   const [progOpen, setProgOpen] = useState(false);
+  // Méditation en cours sur ce chapitre (brouillon gardé) : petit rappel pour la reprendre.
+  const [medDraft, setMedDraft] = useState<number[] | null>(null);
+  useEffect(() => {
+    const f = () => {
+      try {
+        const j = JSON.parse(localStorage.getItem(`pq-med-${book}-${chapter}`) || 'null');
+        const txt = j && [...(j.q ?? []), j.par, j.per, j.conf, j.exa, j.pra].some((x: any) => (x ?? '').trim());
+        setMedDraft(j && ((j.sel ?? []).length || txt) ? (j.sel ?? []) : null);
+      } catch { setMedDraft(null); }
+    };
+    f(); window.addEventListener('pq-med', f);
+    return () => window.removeEventListener('pq-med', f);
+  }, [book, chapter, bubble]);
   // « Les 3 lectures » : suivi par le compte (user_plan) quand c'est possible,
   // sinon sur l'appareil (sans compte, ou avant l'ajout du parcours en base).
   const [localPlan, setLocalPlanState] = useState<string | null>(null);
@@ -1402,6 +1415,13 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
               <span className={`rfab${f.k === 'importants' ? ' rfab-star' : ''}`}>{f.ic}</span>
             </button>
           ))}
+          {!fabOpen && !bubble && medDraft && (
+            <button className="med-pill" onClick={() => setBubble('method')}>
+              <span className="med-pill-i">✎</span>
+              <span>Méditation en cours{medDraft.length ? ` · v. ${medDraft.slice(0, 4).join(', ')}${medDraft.length > 4 ? '…' : ''}` : ''}</span>
+              <b>Reprendre</b>
+            </button>
+          )}
           <button className={`rfab rfab-plus${fabOpen || bubble ? ' x' : ''}`}
                   aria-label={fabOpen || bubble ? 'Fermer' : 'Outils de lecture'} aria-expanded={fabOpen}
                   onClick={() => { if (bubble) setBubble(null); else setFabOpen(o => !o); }}>

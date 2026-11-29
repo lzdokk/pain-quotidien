@@ -62,7 +62,9 @@ function useAide(book: number, chapter: number) {
 const norm = (j: any): Aide => ({
   title: j.title, dating: j.dating, resume: j.resume ?? '',
   blocs: (j.blocs ?? []).map((b: any) => Array.isArray(b) ? b : [b.v, b.idee]),
-  questions: j.questions ?? [], jesus: j.jesus ?? [], etapes: j.etapes ?? [], parler: j.parler
+  questions: j.questions ?? [], jesus: j.jesus ?? [],
+  // « 1. Choisir : … » → « … » (le numéro et le nom de l'étape sont déjà affichés)
+  etapes: (j.etapes ?? []).map((x: string) => String(x).replace(/^\s*\d+\s*[.)]\s*[^:]{2,24}:\s*/, '')), parler: j.parler
 });
 
 function Champ({ label, n, aide, value, onChange, ph }: {
@@ -116,8 +118,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
   const maj = (n: Partial<Brouillon>) => {
     setB(prev => {
       const v = { ...prev, ...n };
-      if (t.current) clearTimeout(t.current);
-      t.current = setTimeout(() => { try { localStorage.setItem(cle, JSON.stringify(v)); } catch {} }, 400);
+      try { localStorage.setItem(cle, JSON.stringify(v)); window.dispatchEvent(new Event('pq-med')); } catch {}
       return v;
     });
   };
@@ -137,7 +138,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
     };
     ajouter(e);
     lire(book, chapter); // méditer un chapitre le compte comme lu
-    try { localStorage.removeItem(cle); } catch {}
+    try { localStorage.removeItem(cle); window.dispatchEvent(new Event('pq-med')); } catch {}
     setB({ ...VIDE, ctx: b.ctx });
     setFait(e);
     requestAnimationFrame(() => document.querySelector('.md-sheet')?.scrollTo({ top: 0, behavior: 'smooth' }));
@@ -178,6 +179,22 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
                 ))}
               </div>
             </div>
+
+            {/* ── Les versets, tout de suite : on les touche puis on reprend la lecture ── */}
+            <section className="md-card md-pick">
+              <div className="md-k">Mes versets</div>
+              <p className="md-mute">Touche les versets qui te parlent, puis continue ta lecture : ta méditation t&rsquo;attend.</p>
+              <div className="md-vgrid md-vgrid-top">
+                {verses.map(v => (
+                  <button key={v.verse} className={`md-v${b.sel.includes(v.verse) ? ' on' : ''}`} onClick={() => toggle(v.verse)}
+                          aria-pressed={b.sel.includes(v.verse)} title={v.text.slice(0, 80)}>{v.verse}</button>
+                ))}
+              </div>
+              <div className="md-pick-a">
+                <span>{b.sel.length ? `${b.sel.length} verset${b.sel.length > 1 ? 's' : ''} : v. ${etiquetteVersets(choisis)}` : 'Aucun verset choisi'}</span>
+                <button className="btn sm primary" onClick={onClose}>Continuer ma lecture ›</button>
+              </div>
+            </section>
 
             {/* ── L'aide du chapitre ── */}
             <section className="md-card md-help">
@@ -236,13 +253,9 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
               <div className="md-champ">
                 <div className="md-l"><span className="md-n">1</span><span className="md-lt"><b>{MEDITER_ETAPES[0][0]}</b> {MEDITER_ETAPES[0][1]}</span></div>
                 {aide?.etapes[0] && <div className="md-aide md-aide-soft">Piste : <R t={aide.etapes[0]} /></div>}
-                <p className="md-mute">Touche un ou plusieurs numéros de verset.</p>
-                <div className="md-vgrid">
-                  {verses.map(v => (
-                    <button key={v.verse} className={`md-v${b.sel.includes(v.verse) ? ' on' : ''}`} onClick={() => toggle(v.verse)}
-                            aria-pressed={b.sel.includes(v.verse)} title={v.text.slice(0, 80)}>{v.verse}</button>
-                  ))}
-                </div>
+                {!choisis.length && (
+                  <p className="md-mute">Choisis tes versets dans <button className="linkbtn" onClick={() => document.querySelector('.md-sheet')?.scrollTo({ top: 0, behavior: 'smooth' })}>« Mes versets »</button>, en haut.</p>
+                )}
                 {choisis.length > 0 && (
                   <div className="md-quote">
                     {choisis.map(([n, txt]) => <p key={n}><sup>{n}</sup> {txt}</p>)}
