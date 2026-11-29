@@ -7,6 +7,7 @@ import { aiFetch } from '@/lib/ai-key';
 import { ajouter, entrees, abonner, etiquetteVersets, type EntreeSuivi } from '@/lib/suivi-carnet';
 import NeedKey from './NeedKey';
 import R from './R';
+import { useSuivi } from './EtudierProgress';
 
 /**
  * MÉDITER UN CHAPITRE : l'aide du chapitre, une zone de réponse par question,
@@ -96,6 +97,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
   const [aideOuverte, setAideOuverte] = useState(false);
   const [nb, setNb] = useState(0);
   const { aide, etat, msg, preparer } = useAide(book, chapter);
+  const { lire } = useSuivi();
   const t = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -134,6 +136,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
       etapes: { paraphraser: b.par.trim(), personnaliser: b.per.trim(), confesser: b.conf.trim(), confesse: b.confesse, examiner: b.exa.trim(), pratiquer: b.pra.trim() }
     };
     ajouter(e);
+    lire(book, chapter); // méditer un chapitre le compte comme lu
     try { localStorage.removeItem(cle); } catch {}
     setB({ ...VIDE, ctx: b.ctx });
     setFait(e);

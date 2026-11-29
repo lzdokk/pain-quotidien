@@ -144,6 +144,11 @@ export function useSuivi() {
     const cur = load();
     save({ ...cur, lus: { ...cur.lus, [String(book)]: [] } });
   }, []);
+  /** Marque tout un livre comme lu (n = nombre de chapitres). */
+  const livreLu = useCallback((book: number, n: number) => {
+    const cur = load();
+    save({ ...cur, lus: { ...cur.lus, [String(book)]: Array.from({ length: n }, (_, i) => i + 1) } });
+  }, []);
   const estLu = useCallback((book: number, ch: number) => (s.lus[String(book)] ?? []).includes(ch), [s]);
-  return { ...s, setActif, lire, toggleEtape, reprendre, resetLivre, estLu };
+  return { ...s, setActif, lire, toggleEtape, reprendre, resetLivre, livreLu, estLu };
 }

@@ -23,6 +23,7 @@ import { useSuivi } from './EtudierProgress';
 import { chapitreDuJour, parcoursById } from '@/lib/parcours';
 import Mediter, { type Contexte } from './Mediter';
 import CarnetSuivi from './CarnetSuivi';
+import ProgressionBible from './ProgressionBible';
 import { ordreBibles, bibleMasquee } from '@/lib/ordre-bibles';
 import { entrees as suiviEntrees, abonner as suiviAbonner, synchroniser as suiviSync } from '@/lib/suivi-carnet';
 import ChapterStudy from './ChapterStudy';
@@ -320,7 +321,8 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     [intros, book]
   );
 
-  const { actif: parcoursEtude } = useSuivi();
+  const { actif: parcoursEtude, lire: marquerLu, estLu, lus: lusBible } = useSuivi();
+  const [progOpen, setProgOpen] = useState(false);
   // « Les 3 lectures » : suivi par le compte (user_plan) quand c'est possible,
   // sinon sur l'appareil (sans compte, ou avant l'ajout du parcours en base).
   const [localPlan, setLocalPlanState] = useState<string | null>(null);
@@ -832,6 +834,12 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         <i>›</i>
       </button>
 
+      <button className="card cs-entry pb-entry" onClick={() => setProgOpen(true)}>
+        <span className="cs-entry-i" aria-hidden>{Math.round(Object.entries(lusBible).reduce((n, [, a]) => n + a.length, 0) / 1189 * 100)} %</span>
+        <span className="cs-entry-t"><b>Ma progression dans la Bible</b><small>{(() => { const n = Object.entries(lusBible).reduce((m, [, a]) => m + a.length, 0); return n ? `${n} chapitre${n > 1 ? 's' : ''} lu${n > 1 ? 's' : ''} sur 1 189` : 'Ce que tu as lu, ce qu’il reste à lire'; })()}</small></span>
+        <i>›</i>
+      </button>
+
       <EtudeLivres
         plans={plans} steps={steps} activePlanId={troisActive ? TROIS_ID : (P?.id === TROIS_ID ? undefined : P?.id)}
         activeIndex={position.index} activeDay={troisActive ? troisDay : (plan?.current_day ?? 1)}
@@ -1139,6 +1147,13 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
               setTimeout(() => document.getElementById('lecteur')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
             }}
             onBack={() => { setTab('parcours'); setTimeout(() => document.querySelector('.tl-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120); }} />
+        )}
+        {!loading && verses.length > 0 && !compareWith && (
+          <div className="chap-lu">
+            <button className={`btn${estLu(book, chapter) ? ' on' : ''}`} onClick={() => marquerLu(book, chapter, !estLu(book, chapter))}>
+              {estLu(book, chapter) ? '✓ Chapitre lu' : 'J’ai lu ce chapitre'}
+            </button>
+          </div>
         )}
         {!loading && verses.length > 0 && !compareWith && (
           <div className="chap-foot">
@@ -1618,6 +1633,14 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                  contextes={medContextes} defaut={medDefaut}
                  onClose={() => setBubble(null)} onCarnet={() => { setBubble(null); setCarnetOpen(true); }} />
       )}
+      {progOpen && createPortal(
+        <div className="rsheet-back" onClick={() => setProgOpen(false)}>
+          <div className="rsheet md-sheet" onClick={e => e.stopPropagation()}>
+            <div className="rsheet-grip" />
+            <div className="md-top"><div /><button className="vbar-x" onClick={() => setProgOpen(false)} aria-label="Fermer">✕</button></div>
+            <ProgressionBible onRead={(b, c) => { setProgOpen(false); setBook(b); setChapter(c); setTarget(null); setTab('bible'); }} />
+          </div>
+        </div>, document.body)}
       {carnetOpen && <CarnetSuivi onClose={() => setCarnetOpen(false)} onGoto={(b, c) => { setBook(b); setChapter(c); setTarget(null); setTab('bible'); }} />}
       {strongCode && <StrongModal code={strongCode} onClose={() => setStrongCode(null)} />}
       {imgShare && <VerseImage text={imgShare.text} refLabel={imgShare.ref} bcv={imgShare.v ? { b: book, c: chapter, v: imgShare.v } : undefined}

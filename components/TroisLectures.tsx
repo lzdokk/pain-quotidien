@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BOOKS } from '@/lib/refs';
 import { getRemote, putRemote } from '@/lib/etude-sync';
+import { useSuivi } from './EtudierProgress';
 
 /**
  * LES 3 LECTURES : chaque jour, un chapitre de l'Ancien Testament (dans l'ordre),
@@ -91,6 +92,7 @@ export default function TroisLectures({ day, onRead, onNext, onDay }: {
   onDay: (n: number) => void;
 }) {
   const [prog, setProg] = useProg();
+  const suivi = useSuivi();
   const [data, setData] = useState<{ total: number; prevu: number; day: Day | null } | null>(null);
   const [list, setList] = useState<any[] | null>(null);
   const [plan, setPlan] = useState(false);
@@ -114,8 +116,13 @@ export default function TroisLectures({ day, onRead, onNext, onDay }: {
     try { sessionStorage.setItem(CTX, JSON.stringify({ day: d.n })); } catch {}
     onRead(b, c);
   };
-  const toggle = (k: number) => setProg({ ...prog, done: { ...prog.done, [n]: (prog.done[n] ?? 0) ^ (1 << k) } });
-  const finish = () => { setProg({ ...prog, done: { ...prog.done, [n]: 7 } }); onNext(); };
+  // cocher une lecture la compte aussi dans « Ma progression dans la Bible »
+  const toggle = (k: number) => {
+    const on = !(((prog.done[n] ?? 0) >> k) & 1);
+    setProg({ ...prog, done: { ...prog.done, [n]: (prog.done[n] ?? 0) ^ (1 << k) } });
+    if (d) { const [b, c] = parts(d)[k]; suivi.lire(b, c, on); }
+  };
+  const finish = () => { setProg({ ...prog, done: { ...prog.done, [n]: 7 } }); if (d) parts(d).forEach(([b, c]) => suivi.lire(b, c)); onNext(); };
 
   const nDone = d ? [0, 1, 2].filter(k => bit(prog.done, n, k)).length : 0;
   const pct = Math.round(((n - 1) + nDone / 3) / prevu * 100);
@@ -221,6 +228,7 @@ export function TroisSuite({ active, book, chapter, onGo, onBack }: {
   active: boolean; book: number; chapter: number; onGo: (b: number, c: number) => void; onBack: () => void;
 }) {
   const [prog, setProg] = useProg();
+  const suivi = useSuivi();
   const [d, setD] = useState<Day | null>(null);
   const [ctx, setCtx] = useState<number | null>(null);
   useEffect(() => { try { const c = JSON.parse(sessionStorage.getItem(CTX) || 'null'); setCtx(c?.day ?? null); } catch {} }, [book, chapter]);
@@ -230,7 +238,7 @@ export function TroisSuite({ active, book, chapter, onGo, onBack }: {
   const k = ps.findIndex(([b, c]) => b === book && c === chapter);
   if (k < 0) return null;
   const ok = bit(prog.done, d.n, k) === 1;
-  const mark = () => { const m = (prog.done[d.n] ?? 0) | (1 << k); setProg({ ...prog, done: { ...prog.done, [d.n]: m } }); return m; };
+  const mark = () => { const m = (prog.done[d.n] ?? 0) | (1 << k); setProg({ ...prog, done: { ...prog.done, [d.n]: m } }); suivi.lire(book, chapter); return m; };
   const nextK = [0, 1, 2].find(x => x !== k && !bit(prog.done, d.n, x));
   return (
     <div className="tl-suite">

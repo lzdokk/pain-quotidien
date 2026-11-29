@@ -4,6 +4,7 @@ import Profile from '@/components/Profile';
 import NotifyButton from '@/components/NotifyButton';
 import ShareButton from '@/components/ShareButton';
 import SharePitch from '@/components/SharePitch';
+import ProgressionBible from '@/components/ProgressionBible';
 import AiKeyButton from '@/components/AiKeyButton';
 import { ThemeButton } from '@/components/ThemeSheet';
 import { loadHighlightItems } from '@/lib/highlight-items';
@@ -39,10 +40,11 @@ export default async function Compte() {
             Versets surlignés{(highlights?.length ?? 0) ? ` · ${highlights!.length}` : ''}
           </a>
           <ShareButton title="Pain de Vie"
-                       text="Je te partage Pain de Vie — un temps avec la Parole chaque jour. Voici comment l'installer :"
+                       text="Je te partage Pain de Vie : la Bible, une méditation et une prière chaque jour. Voici comment l'installer :"
                        url={`${SITE}/installer`}
                        label="Partage rapide" className="btn" />
         </div>
+        <ProgressionBible />
         <SharePitch url={`${SITE}/installer`} />
       </div>
       <Profile

@@ -401,3 +401,42 @@ html[data-mode="soir"] .maj-toast b{color:#0E141A}
 html[data-mode="soir"] .ix-letters button.on{color:#0E141A}
 .ix-n{font-family:var(--sans,inherit);font-size:13px;font-weight:500;color:var(--ink-3);margin-left:6px}
 .ix-sujet{content-visibility:auto;contain-intrinsic-size:auto 320px}
+
+/* ───────── Ma progression dans la Bible ───────── */
+.pb{margin:14px 0}
+.pb-top{display:flex;align-items:center;gap:18px;margin:10px 0 14px}
+.pb-ring-w{position:relative;flex:none;width:112px;height:112px}
+.pb-ring{width:100%;height:100%;transform:rotate(-90deg)}
+.pb-ring-bg{fill:none;stroke:var(--line);stroke-width:10}
+.pb-ring-fg{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .6s var(--ease)}
+.pb-ring-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.pb-ring-t b{font-family:var(--serif);font-size:26px;font-weight:600}
+.pb-ring-t small{font-size:12px;color:var(--ink-3)}
+.pb-chiffres p{margin:0 0 4px;font-size:15px}
+.pb-chiffres b{font-size:18px}
+.pb-mute{color:var(--ink-3);font-size:13.5px!important;line-height:1.45}
+.pb-bars{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.pb-bar-h{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-bottom:4px}
+.pb-aide{margin:8px 0 4px}
+.pb-g{margin-top:16px}
+.pb-g-t{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.pb-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.pb-book{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;cursor:pointer;overflow:hidden}
+.pb-book.on{border-color:var(--accent)}
+.pb-bn{font-size:13.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pb-bc{font-size:11.5px;color:var(--ink-3)}
+.pb-bb{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
+.pb-bb i{display:block;height:100%;background:var(--accent)}
+.pb-book.fini{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.pb-book.fini .pb-bc{color:var(--accent);font-weight:700}
+.pb-det{margin-top:8px;padding:12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2)}
+.pb-det-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.pb-det-h span{font-size:12.5px;color:var(--ink-3)}
+.pb-chaps{display:flex;flex-wrap:wrap;gap:5px}
+.pb-c{min-width:34px;height:32px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pb-c.lu{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-mode="soir"] .pb-c.lu{color:#0E141A}
+.pb-det-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chap-lu{display:flex;justify-content:center;margin:6px 0 10px}
+.chap-lu .btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pb-entry .cs-entry-i{font-family:var(--serif);font-weight:700;font-size:14px}
