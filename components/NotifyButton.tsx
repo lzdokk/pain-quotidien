@@ -71,7 +71,7 @@ export default function NotifyButton() {
         <span className="notify-off">Bloquées — autorise-les dans les réglages du navigateur</span>
       ) : !standalone ? (
         <span className="notify-off">
-          Sur iPhone : ouvre dans Safari, puis Partager → « Sur l'écran d'accueil », et reviens ici.
+          Sur iPhone : ouvre dans Safari ou Chrome, puis Partager → « Sur l'écran d'accueil », et reviens ici.
         </span>
       ) : (
         <button className="btn sm" onClick={enable} disabled={perm === 'loading'}>

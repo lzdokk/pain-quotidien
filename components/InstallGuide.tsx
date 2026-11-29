@@ -52,7 +52,7 @@ export default function InstallGuide({ compact = false }: { compact?: boolean })
 
   const NotifStep = () => {
     if (notif === 'unsupported') return null;
-    if (notif === 'granted') return <p className="ig-ok">✓ Notifications activées — tu recevras le Pain du jour et la Sagesse du soir.</p>;
+    if (notif === 'granted') return <p className="ig-ok">✓ Notifications activées : tu recevras le Pain du jour et la Sagesse du soir.</p>;
     if (notif === 'denied') return <p className="ig-note">Les notifications sont bloquées. Autorise-les dans les réglages de ton navigateur pour l'app.</p>;
     if (os === 'ios' && !standalone)
       return <p className="ig-note">Ajoute d'abord l'app à l'écran d'accueil (étapes ci-dessus), ouvre-la depuis l'icône, puis reviens ici pour activer les notifications.</p>;
@@ -74,9 +74,9 @@ export default function InstallGuide({ compact = false }: { compact?: boolean })
         <>
           <div className="ig-head"><span className="ig-badge"></span> Sur iPhone / iPad</div>
           <ol className="ig-steps">
-            <li>Ouvre ce lien dans <strong>Safari</strong> (pas Chrome).</li>
-            <li>Touche le bouton <strong>Partager</strong> <span className="ig-ic">⬆︎</span> en bas de l'écran.</li>
-            <li>Fais défiler et choisis <strong>« Sur l'écran d'accueil »</strong>, puis <strong>Ajouter</strong>.</li>
+            <li>Ouvre ce lien dans <strong>Safari</strong> ou dans <strong>Chrome</strong>.</li>
+            <li>Touche le bouton <strong>Partager</strong> <span className="ig-ic">⬆︎</span> : en bas de l'écran dans Safari, à droite de l'adresse dans Chrome.</li>
+            <li>Fais défiler et choisis <strong>« Sur l'écran d'accueil »</strong> (ou « Ajouter à l'écran d'accueil »), puis <strong>Ajouter</strong>.</li>
             <li>Ouvre <strong>Pain de Vie</strong> depuis la nouvelle icône.</li>
             <li>Reviens ici et touche <strong>Activer les notifications</strong>.</li>
           </ol>
@@ -85,13 +85,13 @@ export default function InstallGuide({ compact = false }: { compact?: boolean })
       ) : os === 'android' ? (
         <>
           <div className="ig-head"><span className="ig-badge"></span> Sur Android</div>
-          <p className="ig-sub">Option 1 — recommandée (rapide, notifications incluses) :</p>
+          <p className="ig-sub">Option 1, recommandée (rapide, notifications incluses) :</p>
           <ol className="ig-steps">
             <li>Ouvre ce lien dans <strong>Chrome</strong>.</li>
             <li>Menu <strong>⋮</strong> en haut à droite → <strong>« Installer l'application »</strong> (ou « Ajouter à l'écran d'accueil »).</li>
             <li>Ouvre <strong>Pain de Vie</strong> depuis l'icône, puis touche <strong>Activer les notifications</strong>.</li>
           </ol>
-          <p className="ig-sub">Option 2 — installer le fichier (.apk) :</p>
+          <p className="ig-sub">Option 2 : installer le fichier (.apk) :</p>
           <ol className="ig-steps">
             <li><a className="ig-dl" href={APK_URL} download>⬇︎ Télécharger Pain-de-Vie.apk</a></li>
             <li>Ouvre le fichier téléchargé. Si Android prévient, autorise <strong>« Installer depuis cette source »</strong>.</li>
