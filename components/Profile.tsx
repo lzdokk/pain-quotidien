@@ -1,8 +1,34 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import SurlignesView from './SurlignesView';
 import R from '@/components/R';
+import { useTroisProg } from './TroisLectures';
+import { TROIS_ID, TROIS_PLAN } from '@/lib/trois-plan';
+import { useSuivi } from './EtudierProgress';
+import { parcoursById } from '@/lib/parcours';
+import { getRemote } from '@/lib/etude-sync';
+
+/** Le parcours réellement suivi, comme dans Lire › Parcours (« Les 3 lectures » peut être gardé sur l'appareil). */
+function useParcoursActuel(plan: any) {
+  const [local, setLocal] = useState<string | null>(null);
+  const [trois] = useTroisProg();
+  const { actif } = useSuivi();
+  useEffect(() => {
+    let loc: any = null;
+    try { loc = JSON.parse(localStorage.getItem('pq-plan-local') || 'null'); } catch {}
+    setLocal(loc?.id ?? null);
+    getRemote('plan-local').then(r => { try { const rp = r && JSON.parse(r.body); if (rp && (rp.t ?? 0) > (loc?.t ?? 0)) setLocal(rp.id ?? null); } catch {} });
+  }, []);
+  const troisDb = plan?.plan_id === TROIS_ID;
+  const enTrois = troisDb || local === TROIS_ID;
+  return {
+    nom: enTrois ? TROIS_PLAN.name : (plan?.reading_plans?.name ?? null),
+    jour: enTrois ? (troisDb ? plan?.current_day ?? 1 : trois.day) : (plan?.current_day ?? 1),
+    total: enTrois ? TROIS_PLAN.days : null,
+    etude: actif ? parcoursById(actif)?.titre ?? null : null,
+  };
+}
 
 function answerText(content: string) {
   try {
@@ -39,6 +65,7 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
   const [myNotes, setMyNotes] = useState(notes);
   const [reminder, setReminder] = useState(Boolean(profile?.wants_reading_reminder));
   const [hour, setHour] = useState<number>(profile?.reminder_hour ?? 18);
+  const pa = useParcoursActuel(plan);
 
   const toggleReminder = async () => {
     const next = !reminder;
@@ -81,8 +108,10 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
       </header>
 
       <div className="card pad">
-        <div className="mini"><strong>Parcours en cours</strong><span>{plan?.reading_plans?.name ?? 'Aucun parcours choisi'}</span></div>
-        <div className="mini" style={{ marginTop: 10 }}><strong>Jour</strong><span>{plan?.current_day ?? 1}</span></div>
+        <div className="mini"><strong>Parcours de lecture</strong><span>{pa.nom ?? 'Aucun parcours choisi'}</span></div>
+        {pa.nom && <div className="mini" style={{ marginTop: 10 }}><strong>Jour</strong><span>{pa.jour}{pa.total ? ` sur ${pa.total}` : ''}</span></div>}
+        {pa.etude && <div className="mini" style={{ marginTop: 10 }}><strong>Parcours d&rsquo;étude</strong><span>{pa.etude}</span></div>}
+        <a className="linkbtn" href="/lire?tab=parcours" style={{ display: 'inline-block', marginTop: 8, fontSize: 14 }}>Voir ou changer mes parcours ›</a>
         <div className="mini" style={{ marginTop: 10 }}><strong>Jours d&rsquo;affilée</strong><span>{plan?.streak ?? 0}</span></div>
 
         <div className="mini" style={{ marginTop: 18, alignItems: 'center' }}>
@@ -106,7 +135,7 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
           </div>
         )}
         <p className="fine" style={{ marginTop: 6 }}>
-          Un message à l&rsquo;heure choisie si vous n&rsquo;avez pas encore lu, pour tenir votre série.
+          Un message à l&rsquo;heure choisie si tu n&rsquo;as pas encore lu, pour tenir ta série.
           Heure de Paris.
         </p>
 
@@ -124,7 +153,7 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
           <div className="volet-list">
             {filtered.length === 0 ? (
               <p className="empty">
-                {search ? 'Aucune note ne correspond à cette recherche.' : 'Rien pour l’instant. Ouvrez la Bible et notez ce qui vous parle.'}
+                {search ? 'Aucune note ne correspond à cette recherche.' : 'Rien pour l’instant. Ouvre la Bible et note ce qui te parle.'}
               </p>
             ) : filtered.map((n: any) => (
               <div className="entry" key={n.id}>
