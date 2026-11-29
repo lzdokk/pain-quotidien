@@ -28,6 +28,7 @@ export default function ProgressionBible({ onRead, compact }: { onRead?: (b: num
   const { lus, lire, livreLu, resetLivre } = useSuivi();
   const [ouvert, setOuvert] = useState<number | null>(null);
   const [sur, setSur] = useState<number | null>(null);
+  const [rapide, setRapide] = useState(false); // « Je coche ce que j'ai déjà lu » : un toucher = tout le livre
   const lu = (b: number) => (lus[String(b)] ?? []).filter(c => c >= 1 && c <= BOOKS[b - 1][2]).length;
   const st = useMemo(() => {
     let at = 0, nt = 0, livres = 0;
@@ -61,19 +62,43 @@ export default function ProgressionBible({ onRead, compact }: { onRead?: (b: num
           </div>
         ))}
       </div>
-      {!compact && <p className="pb-mute pb-aide">Un chapitre compte comme lu quand tu touches « J&rsquo;ai lu ce chapitre » en bas de la lecture, quand tu valides une méditation, ou quand tu le coches ici.</p>}
+      <div className={`pb-rapide${rapide ? ' on' : ''}`}>
+        <button className={`btn${rapide ? ' primary' : ''}`} onClick={() => { setRapide(r => !r); setOuvert(null); }}>
+          {rapide ? '✓ Terminé' : '✎ Indiquer ce que j’ai déjà lu'}
+        </button>
+        <p className="pb-mute">{rapide
+          ? 'Touche un livre pour le marquer entièrement lu (ou le décocher). Pour un livre lu en partie, touche « Par chapitre ».'
+          : 'Touche un livre pour cocher ses chapitres un par un, ou passe en mode rapide pour cocher des livres entiers.'}</p>
+        {rapide && (
+          <div className="pb-rapide-a">
+            <button className="btn sm" onClick={() => { for (let b = 1; b <= 39; b++) livreLu(b, BOOKS[b - 1][2]); }}>Tout l’Ancien Testament</button>
+            <button className="btn sm" onClick={() => { for (let b = 40; b <= 66; b++) livreLu(b, BOOKS[b - 1][2]); }}>Tout le Nouveau Testament</button>
+          </div>
+        )}
+      </div>
+      {!compact && !rapide && <p className="pb-mute pb-aide">Un chapitre compte aussi comme lu quand tu touches « J&rsquo;ai lu ce chapitre » en bas de la lecture ou quand tu valides une méditation.</p>}
 
       {BOOK_GROUPS.map(g => (
         <div className="pb-g" key={g.id}>
-          <div className="pb-g-t">{g.label}</div>
+          <div className="pb-g-h">
+            <span className="pb-g-t">{g.label}</span>
+            {rapide && (() => {
+              const ids = Array.from({ length: g.to - g.from + 1 }, (_, i) => g.from + i);
+              const tout = ids.every(b => lu(b) === BOOKS[b - 1][2]);
+              return <button className="linkbtn pb-g-all" onClick={() => ids.forEach(b => tout ? resetLivre(b) : livreLu(b, BOOKS[b - 1][2]))}>{tout ? 'Tout décocher' : 'Tout cocher'}</button>;
+            })()}
+          </div>
           <div className="pb-books">
             {Array.from({ length: g.to - g.from + 1 }, (_, i) => g.from + i).map(b => {
               const [, nom, n] = BOOKS[b - 1]; const l = lu(b);
               return (
-                <button key={b} className={`pb-book${l === n ? ' fini' : l ? ' encours' : ''}${ouvert === b ? ' on' : ''}`} onClick={() => { setOuvert(ouvert === b ? null : b); setSur(null); }}>
+                <button key={b} className={`pb-book${l === n ? ' fini' : l ? ' encours' : ''}${ouvert === b ? ' on' : ''}${rapide ? ' rapide' : ''}`}
+                        onClick={() => { if (rapide) { l === n ? resetLivre(b) : livreLu(b, n); return; } setOuvert(ouvert === b ? null : b); setSur(null); }}>
+                  {rapide && <span className={`pb-chk${l === n ? ' on' : ''}`} aria-hidden>{l === n ? '✓' : ''}</span>}
                   <span className="pb-bn">{nom}</span>
                   <span className="pb-bc">{l === n ? '✓' : `${l}/${n}`}</span>
                   <span className="pb-bb"><i style={{ width: `${l / n * 100}%` }} /></span>
+                  {rapide && <span className="pb-par" role="button" onClick={e => { e.stopPropagation(); setOuvert(ouvert === b ? null : b); }}>Par chapitre</span>}
                 </button>
               );
             })}
