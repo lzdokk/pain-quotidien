@@ -7,16 +7,16 @@ function messageErreur(code?: string) {
     case 'invalid_credentials':
       return 'Email ou mot de passe incorrect.';
     case 'user_already_exists':
-      return 'Un compte existe déjà avec cet email. Connectez-vous plutot.';
+      return 'Un compte existe déjà avec cet email. Connecte-toi plutôt.';
     case 'weak_password':
-      return 'Le mot de passe doit contenir au moins 6 caracteres.';
+      return 'Le mot de passe doit contenir au moins 6 caractères.';
     case 'over_email_send_rate_limit':
     case 'over_request_rate_limit':
-      return 'Trop d’inscriptions en ce moment. Réessayez dans quelques minutes.';
+      return 'Trop d’inscriptions en ce moment. Réessaie dans quelques minutes.';
     case 'email_not_confirmed':
-      return 'Confirmez d’abord votre adresse avec le lien reçu par mail.';
+      return 'Confirme d’abord ton adresse avec le lien reçu par mail.';
     default:
-      return 'Une erreur est survenue. Reessayez.';
+      return 'Une erreur est survenue. Réessaie.';
   }
 }
 
@@ -32,8 +32,8 @@ export default function SignIn({ user }: { user?: any }) {
     const initial = user.email?.[0]?.toUpperCase() ?? '?';
     return (
       <div className="signin">
-        <h3>Votre compte</h3>
-        <p className="muted">Connecte en tant que {user.email}</p>
+        <h3>Ton compte</h3>
+        <p className="muted">Connecté en tant que {user.email}</p>
         <button
           className="btn"
           style={{ marginTop: 12 }}
@@ -67,18 +67,18 @@ export default function SignIn({ user }: { user?: any }) {
 
   return (
     <div className="signin">
-      <h3>Votre carnet de bord</h3>
+      <h3>Ton carnet de bord</h3>
       <p className="muted">
-        Vos notes, vos surlignages et votre progression, retrouvés sur tous vos appareils.
+        Tes notes, tes versets surlignés, ton carnet de méditation et ta progression dans la Bible, retrouvés sur tous tes appareils.
       </p>
 
       {sent ? (
         <p className="muted" style={{ marginTop: 16 }}>
-          Compte créé. Verifiez votre boite mail pour confirmer votre adresse, puis connectez-vous.
+          Compte créé. Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.
         </p>
       ) : (
         <form onSubmit={submit} style={{ marginTop: 12 }}>
-          <input className="field" type="email" required placeholder="votre@email.fr"
+          <input className="field" type="email" required placeholder="ton@email.fr"
                  value={email} onChange={e => setEmail(e.target.value)} />
           <input className="field" type="password" required minLength={6} placeholder="Mot de passe"
                  value={password} onChange={e => setPassword(e.target.value)}
@@ -87,7 +87,7 @@ export default function SignIn({ user }: { user?: any }) {
           {error && <p className="muted" style={{ color: '#b3413a', marginTop: 8 }}>{error}</p>}
 
           <button className="btn primary" type="submit" disabled={loading} style={{ marginTop: 8 }}>
-            {loading ? 'Un instant...' : mode === 'login' ? 'Se connecter' : 'Creer mon compte'}
+            {loading ? 'Un instant...' : mode === 'login' ? 'Se connecter' : 'Créer mon compte'}
           </button>
 
           <button
@@ -96,13 +96,13 @@ export default function SignIn({ user }: { user?: any }) {
             style={{ marginTop: 8 }}
             onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}
           >
-            {mode === 'login' ? "Pas encore de compte ? S'inscrire" : 'Deja un compte ? Se connecter'}
+            {mode === 'login' ? "Pas encore de compte ? S'inscrire" : 'Déjà un compte ? Se connecter'}
           </button>
         </form>
       )}
 
       <p className="fine">
-        Aucune donnee revendue, aucun traceur publicitaire. Vous pouvez tout supprimer en un clic.
+        Aucune donnée revendue, aucun traceur publicitaire. Tu peux tout supprimer en un clic.
       </p>
     </div>
   );
