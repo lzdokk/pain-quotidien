@@ -225,7 +225,7 @@ export default function EtudeLivres({ onRead, plans, steps, activePlanId, active
       <div className="pe-wrap" id="mes-parcours"><div className="pe-view" key={key}>
         <Back label="Parcours" />
         <div className="pe-head">
-          <span className="eyebrow">{p.groupe === 'histoires' ? 'Histoire de la Bible' : 'Étude des livres'}</span>
+          <span className="eyebrow">{p.groupe.startsWith('histoires') ? 'Histoire de la Bible' : 'Étude des livres'}</span>
           <h2>{p.titre}</h2>
           <p>{p.pour}</p>
         </div>
