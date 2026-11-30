@@ -1250,3 +1250,6 @@ html[data-mode="soir"] .rfab.on{color:#0E141A}
  padding:10px 14px;background:var(--surface-2);border-radius:12px}
 .wbw-orig[dir="ltr"]{text-align:left}
 .wbw-src-pick{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+
+/* Parcours « Histoires de la Bible » : l'enseignement de chaque étape */
+.pe-lecon { margin: 4px 0 0; color: var(--accent, #8a6a3b); font-size: 15px; font-style: italic; line-height: 1.4; }

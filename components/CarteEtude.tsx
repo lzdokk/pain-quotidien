@@ -35,6 +35,7 @@ export default function CarteEtude({ onRead, onStudy, onFiche, onList }: {
           ) : (
             <>
               <div className="big-ref">{nom} {e.prochain}</div>
+              {p.lecons?.[e.i] && <p className="pe-lecon" style={{ fontSize: 16 }}>{p.lecons[e.i]}</p>}
               <p style={{ color: 'var(--ink-2)', fontSize: 15.5 }}>
                 Étape {courant + 1} sur {etapes.length} · {e.label}
                 {e.chapters.length > 1 ? ` · ${e.lus} chapitre${e.lus > 1 ? 's' : ''} lu${e.lus > 1 ? 's' : ''} sur ${e.chapters.length}` : ''}

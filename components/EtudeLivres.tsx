@@ -225,7 +225,7 @@ export default function EtudeLivres({ onRead, plans, steps, activePlanId, active
       <div className="pe-wrap" id="mes-parcours"><div className="pe-view" key={key}>
         <Back label="Parcours" />
         <div className="pe-head">
-          <span className="eyebrow">Étude des livres</span>
+          <span className="eyebrow">{p.groupe === 'histoires' ? 'Histoire de la Bible' : 'Étude des livres'}</span>
           <h2>{p.titre}</h2>
           <p>{p.pour}</p>
         </div>
@@ -253,6 +253,7 @@ export default function EtudeLivres({ onRead, plans, steps, activePlanId, active
                 </button>
                 <div className="pe-step-main">
                   <div className="pe-step-t">{s.label}{s.i === courant ? <span className="pe-badge">À lire</span> : null}</div>
+                  {p.lecons?.[s.i] && <div className="pe-lecon">{p.lecons[s.i]}</div>}
                   {s.chapters.length > 1 && <div className="pe-prog" style={{ margin: '2px 0 0' }}>{s.lus} chapitre{s.lus > 1 ? 's' : ''} lu{s.lus > 1 ? 's' : ''} sur {s.chapters.length}</div>}
                   <div className="pe-links">
                     <button className="ix-chip" onClick={() => go({ t: 'livre', n: s.book })}>Fiche du livre</button>
