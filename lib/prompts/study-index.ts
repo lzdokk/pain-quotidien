@@ -69,6 +69,8 @@ export const ALL_SUJETS = () => [...GRANDS_SUJETS, ...GRANDS_SUJETS_PLUS, ...GRA
 
 /** Renvois (« Affection : voir Amour du prochain »), comme dans une Bible d'étude. */
 export const RENVOIS: Record<string, string> = {
+  'Craindre Dieu': 'Crainte de Dieu', 'Témoigner': 'Témoignage', 'Sauver': 'Salut', 'Changer': 'Repentance', 'Chrétien': 'Disciple',
+  'Dirigeants': 'Autorités et gouvernants', 'Pensée': 'Cœur', 'Insectes': 'Animaux', 'Reptiles': 'Animaux', 'Climat': 'Pluie',
   'Affection': 'Amour du prochain', 'Charité': 'Amour du prochain', 'Abstinence': 'Alcool', 'Ivresse': 'Alcool',
   'Diable': 'Satan', 'Pénitence': 'Repentance', 'Pasteur': 'Anciens et bergers', 'Sainte-Cène': 'Repas du Seigneur',
   'Cène': 'Repas du Seigneur', 'Pacte': 'Alliance', 'Torah': 'Loi (Torah)', 'Shabbat': 'Sabbat', 'Chabbat': 'Sabbat',
