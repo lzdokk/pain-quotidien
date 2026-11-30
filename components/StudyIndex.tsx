@@ -18,6 +18,13 @@ export default function StudyIndex({ plan, ready, sujets, renvois, embedded = fa
   embedded?: boolean; onOpen?: (slug: string) => void; initialQuery?: string;
 }) {
   const [tab, setTab] = useState<Kind>('theme');
+  // Une fiche vient d'être écrite : la liste se redessine (la puce n'est plus en pointillés).
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const on = () => setTick(t => t + 1);
+    window.addEventListener('pq-fiche-prete', on);
+    return () => window.removeEventListener('pq-fiche-prete', on);
+  }, []);
   const [view, setView] = useState<'az' | 'sujets'>('az');
   const [q, setQ] = useState(initialQuery);
   useEffect(() => {
@@ -67,7 +74,9 @@ export default function StudyIndex({ plan, ready, sujets, renvois, embedded = fa
 
   const open = (slug: string) => onOpen?.(slug);
   const chip = (e: StudyEntry) => ready[e.slug] === undefined
-    ? <span key={e.slug} className="ix-chip soon" title="Fiche en préparation">{e.title}</span>
+    ? onOpen
+      ? <button key={e.slug} className="ix-chip soon todo" title="Fiche à préparer : touche pour l’écrire maintenant" onClick={() => open(e.slug)}>{e.title}</button>
+      : <span key={e.slug} className="ix-chip soon" title="Fiche en préparation">{e.title}</span>
     : onOpen
       ? <button key={e.slug} className="ix-chip" onClick={() => open(e.slug)}>{e.title}</button>
       : <Link key={e.slug} href={`/etude/${e.slug}`} className="ix-chip">{e.title}</Link>;

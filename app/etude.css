@@ -245,3 +245,10 @@ html[data-mode="soir"] .sx-w.on{color:#0E141A}
 .sx-refs{display:flex;flex-wrap:wrap;gap:6px}
 .sx-more{background:transparent}
 .sx-link{color:var(--accent);cursor:pointer;font-weight:600}
+/* Fiche pas encore écrite : touchable, préparée à la demande */
+.ix-chip.soon.todo{cursor:pointer}
+.ix-chip.soon.todo:active{transform:scale(.97)}
+.fiche-prep{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:34px 10px 26px}
+.fiche-prep-t{font-weight:600;font-size:17px;margin:0;color:var(--ink)}
+.fiche-spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--accent-soft, rgba(127,200,170,.25));border-top-color:var(--accent);animation:fiche-spin .9s linear infinite}
+@keyframes fiche-spin{to{transform:rotate(360deg)}}

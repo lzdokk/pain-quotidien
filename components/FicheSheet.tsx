@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import RefChip from './RefChip';
-import { getFiche, kindLabel } from '@/lib/study-client';
+import { getFiche, kindLabel, ficheEcrite } from '@/lib/study-client';
+import { aiFetch, openAiSetup } from '@/lib/ai-key';
 import { slugify } from '@/lib/prompts/slug';
 import R from '@/components/R';
 
@@ -21,13 +22,37 @@ const rich = (s: string) => String(s ?? '')
 export default function FicheSheet({ slug, onClose }: { slug: string | null; onClose: () => void }) {
   const [stack, setStack] = useState<string[]>([]);
   const [data, setData] = useState<any>(undefined);
+  const [prep, setPrep] = useState<'' | 'prep' | 'cle' | 'err'>('');
+  const [msg, setMsg] = useState('');
   const cur = stack[stack.length - 1] ?? null;
+
+  // Fiche pas encore écrite : on la prépare tout de suite (une seule fois, puis elle sert à tout le monde).
+  const preparer = async (slug: string) => {
+    setPrep('prep'); setMsg('');
+    try {
+      const r = await aiFetch('/api/etude/fiche', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug }) });
+      const j = await r.json().catch(() => null);
+      if (r.ok && j?.slug) { ficheEcrite(slug, j); if (slug === curRef.current) { setData(j); setPrep(''); } return; }
+      if (j?.needKey) { setPrep('cle'); setMsg(j.error ?? ''); return; }
+      setPrep('err'); setMsg(j?.error ?? 'La préparation a échoué, réessaie.');
+    } catch { setPrep('err'); setMsg('La préparation a échoué, réessaie.'); }
+  };
+  const curRef = useRef<string | null>(null);
+  curRef.current = cur;
+  useEffect(() => {
+    if (data === null && cur && prep === '') preparer(cur);
+  }, [data, cur]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const on = () => { if (prep === 'cle' && cur) preparer(cur); };
+    window.addEventListener('pq-ai-key', on);
+    return () => window.removeEventListener('pq-ai-key', on);
+  });
 
   useEffect(() => { setStack(slug ? [slug] : []); }, [slug]);
   useEffect(() => {
     if (!cur) return;
     let alive = true;
-    setData(undefined);
+    setData(undefined); setPrep('');
     getFiche(cur).then(d => { if (alive) setData(d); });
     return () => { alive = false; };
   }, [cur]);
@@ -49,7 +74,29 @@ export default function FicheSheet({ slug, onClose }: { slug: string | null; onC
         </div>
 
         {data === undefined ? <p className="empty">Ouverture de la fiche…</p>
-          : data === null ? <p className="empty">Cette fiche est en préparation : elle arrive bientôt.</p>
+          : data === null ? (
+            <div className="fiche-prep">
+              {prep === 'prep' || prep === '' ? (
+                <>
+                  <div className="fiche-spin" aria-hidden />
+                  <p className="fiche-prep-t">Préparation de la fiche…</p>
+                  <p className="ix-meta">Elle est écrite maintenant, une seule fois, puis elle restera disponible pour tout le monde. Compte environ 30 secondes.</p>
+                </>
+              ) : prep === 'cle' ? (
+                <>
+                  <p className="fiche-prep-t">Cette fiche n’est pas encore écrite.</p>
+                  <p className="ix-meta">{msg || 'Ajoute ta clé Gemini gratuite pour la préparer tout de suite.'}</p>
+                  <button className="btn primary" onClick={openAiSetup}>Configurer mon assistant IA</button>
+                </>
+              ) : (
+                <>
+                  <p className="fiche-prep-t">La fiche n’a pas pu être préparée.</p>
+                  <p className="ix-meta">{msg}</p>
+                  <button className="btn primary" onClick={() => cur && preparer(cur)}>Réessayer</button>
+                </>
+              )}
+            </div>
+          )
           : (
             <>
               <span className="kicker">{kindLabel(data.kind)}{data.kind === 'theme' && data.category ? ` · ${data.category}` : ''}</span>

@@ -25,6 +25,13 @@ export function getFiche(slug: string): Promise<any> {
   return ficheCache.get(slug)!;
 }
 
+/** Fiche écrite à l'instant : on la garde en mémoire et on prévient la liste (elle n'est plus « à préparer »). */
+export function ficheEcrite(slug: string, fiche: any) {
+  ficheCache.set(slug, Promise.resolve(fiche));
+  listP?.then(l => { l.ready[slug] = fiche?.definition ?? ''; }).catch(() => {});
+  try { window.dispatchEvent(new CustomEvent('pq-fiche-prete', { detail: slug })); } catch {}
+}
+
 const chapCache = new Map<string, Promise<Array<{ slug: string; title: string; kind: string; verses: number[] }>>>();
 export function getChapterStudy(b: number, c: number) {
   const k = `${b}-${c}`;
