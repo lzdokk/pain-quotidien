@@ -4,7 +4,7 @@ import { citedVerse } from '@/lib/bible';
 import { polishDeep } from '@/lib/accents';
 import HomeTiles from '@/components/HomeTiles';
 import HomeHero from '@/components/HomeHero';
-import { breadText } from '@/lib/bread-text';
+import { breadShare } from '@/lib/bread-text';
 
 export const revalidate = 3600; // rafraîchi aussi à la publication du jour (cron daily)
 export const metadata = { title: 'Accueil' };
@@ -22,7 +22,7 @@ export default async function Accueil() {
   return (
     <main className="wrap home home-v2">
       <HomeHero date={today} dateLabel={fdate(today)} text={v?.text ?? null} refLabel={day?.verse_ref ?? null} theme={day?.theme_title ?? null}
-                message={day ? breadText(day, v?.text) : undefined} />
+                message={day ? breadShare(day) : undefined} />
       <div id="home-suite" className="home-suite">
         <HomeTiles theme={day?.theme_title ?? null} />
       </div>

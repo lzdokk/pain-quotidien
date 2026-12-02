@@ -2,7 +2,7 @@ import Readings from './Readings';
 import DayNav from './DayNav';
 import ShareButton from './ShareButton';
 import VerseShareButton from './VerseShareButton';
-import { breadText } from '@/lib/bread-text';
+import { breadShare } from '@/lib/bread-text';
 import DayLoadButton from './DayLoadButton';
 import { rich } from '@/lib/rich';
 import AdminOnly from './AdminOnly';
@@ -107,7 +107,7 @@ export default function Shell({ day, readings, user, archive, recentDays, transl
           <blockquote>{vText}</blockquote>
           <cite>{day.verse_ref.toUpperCase()} · {vName}</cite>
           <div className="verse-share">
-            <VerseShareButton text={vText} refLabel={day.verse_ref} message={breadText(day, vText)} />
+            <VerseShareButton text={vText} refLabel={day.verse_ref} message={breadShare(day)} />
           </div>
         </div>
 
@@ -128,7 +128,7 @@ export default function Shell({ day, readings, user, archive, recentDays, transl
           </div>
         )}
         <div className="verse-share" style={{ margin: '4px 0 18px', textAlign: 'center' }}>
-          <VerseShareButton text={vText} refLabel={day.verse_ref} message={breadText(day, vText)}
+          <VerseShareButton text={vText} refLabel={day.verse_ref} message={breadShare(day)}
                             label="Partager le pain du jour · image + méditation" className="btn primary sm" />
         </div>
 

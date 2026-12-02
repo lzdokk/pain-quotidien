@@ -70,6 +70,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   return lines;
 }
 
+/** Réglages par défaut du fond photo (ceux choisis par Mickaël) : un léger voile et un léger flou. */
+const VOILE = 0.35, FLOU = 5;
 type Opts = { bg: string; font: string; format: string; align: 'center' | 'left'; sign: boolean; veil: number; blur: number; size: number; photo: HTMLImageElement | null };
 
 function draw(cv: HTMLCanvasElement, text: string, ref: string, o: Opts) {
@@ -221,7 +223,7 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
   const [o, setO] = useState<Opts>(() => {
     let saved: any = {};
     try { saved = JSON.parse(localStorage.getItem('pq-vimg') ?? '{}'); } catch {}
-    return { bg: saved.bg && saved.bg !== 'photo' && saved.bg !== 'day' && !String(saved.bg).startsWith('scene:') && !String(saved.bg).startsWith('lib:') ? saved.bg : 'aube', font: saved.font ?? 'elegant', format: saved.format ?? 'post', align: saved.align ?? 'center', sign: saved.sign ?? true, veil: 0.45, blur: 0, size: saved.size ?? 1, photo: null };
+    return { bg: saved.bg && saved.bg !== 'photo' && saved.bg !== 'day' && !String(saved.bg).startsWith('scene:') && !String(saved.bg).startsWith('lib:') ? saved.bg : 'aube', font: saved.font ?? 'elegant', format: saved.format ?? 'post', align: saved.align ?? 'center', sign: saved.sign ?? true, veil: saved.vb === 2 && typeof saved.veil === 'number' ? saved.veil : VOILE, blur: saved.vb === 2 && typeof saved.blur === 'number' ? saved.blur : FLOU, size: saved.size ?? 1, photo: null };
   });
   const [busy, setBusy] = useState(false);
   // Le fond du jour (celui de l'accueil), choisi d'office et toujours disponible en tête des fonds.
@@ -238,9 +240,8 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
       .then(img => {
         if (!alive) return;
         // Flou de l'accueil (en pixels d'écran) ramené à l'échelle de l'image.
-        const b = Math.min(12, Math.round((dayIn.blur ?? 0) * 1.2));
-        setDay({ img, thumb: src, blur: b });
-        setO(x => ({ ...x, photo: img, bg: 'day', veil: 0.32, blur: b }));
+        setDay({ img, thumb: src, blur: 0 });
+        setO(x => ({ ...x, photo: img, bg: 'day' }));
       }).catch(() => null);
     return () => { alive = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -271,7 +272,7 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
   }, [text]);
   const pickLib = async (id: string) => {
     const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = photoUrl(id); }).catch(() => null);
-    if (img) set({ photo: img, bg: `lib:${id}`, veil: 0.3 });
+    if (img) set({ photo: img, bg: `lib:${id}` });
   };
   const pickScene = async (id: string) => {
     if (!sceneMod) return;
@@ -282,12 +283,12 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
     svg = svg.replace(/^<svg /, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" `).replace(/ class="[^"]*"/, '');
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
     const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    set({ photo: img, bg: `scene:${id}`, veil: 0.28 });
+    set({ photo: img, bg: `scene:${id}` });
   };
   const [msg, setMsg] = useState('');
   const set = (p: Partial<Opts>) => setO(x => {
     const n = { ...x, ...p };
-    try { const { photo, ...keep } = n; localStorage.setItem('pq-vimg', JSON.stringify(keep)); } catch {}
+    try { const { photo, ...keep } = n; localStorage.setItem('pq-vimg', JSON.stringify({ ...keep, vb: 2 })); } catch {}
     return n;
   });
 
@@ -324,10 +325,10 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
       if (nav.canShare?.({ files: [file] })) {
         await nav.share(withText ? { files: [file], title: refLabel, text: shortText(medit!) } : { files: [file], title: refLabel });
       } else download(b);
-      if (withText) setAfterShare(true);
+      if (withText && medit!.length > LIMIT) setAfterShare(true);
     } catch (e: any) {
       if (e?.name !== 'AbortError') setMsg('Partage impossible : utilise « Enregistrer ».');
-      else if (attach && medit) setAfterShare(true);
+      else if (attach && medit && medit.length > LIMIT) setAfterShare(true);
     }
     finally { setBusy(false); }
   };
@@ -368,7 +369,7 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
         <div className="vi-bgs">
           {day && (
             <button className={`vi-day${o.bg === 'day' ? ' on' : ''}`} title="Le fond du jour" aria-label="Le fond du jour"
-                    style={{ backgroundImage: `url(${day.thumb})` }} onClick={() => set({ photo: day.img, bg: 'day', veil: 0.32, blur: day.blur })} />
+                    style={{ backgroundImage: `url(${day.thumb})` }} onClick={() => set({ photo: day.img, bg: 'day' })} />
           )}
           {BGS.map(b => (
             <button key={b.id} className={o.bg === b.id ? 'on' : ''} aria-label={b.label} title={b.label}
@@ -421,7 +422,7 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
         <label className="vi-sign"><input type="checkbox" checked={o.sign} onChange={e => set({ sign: e.target.checked })} /> Signature « Pain de Vie »</label>
         <label className={`vi-sign${medit ? '' : ' off'}`}>
           <input type="checkbox" checked={attach && !!medit} disabled={!medit} onChange={e => setAttach(e.target.checked)} />
-          {medit ? 'Joindre la méditation complète au message' : 'Méditation pas encore écrite pour ce verset (ouvre « Méditer » d’abord)'}
+          {medit ? (medit.length <= LIMIT ? 'Joindre le message sous l’image' : 'Joindre la méditation complète au message') : 'Méditation pas encore écrite pour ce verset (ouvre « Méditer » d’abord)'}
         </label>
 
         <div className="vi-actions">
