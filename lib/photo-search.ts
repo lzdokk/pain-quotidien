@@ -46,7 +46,7 @@ export async function chercherPhotos(q: string): Promise<WebPhoto[]> {
       })).filter((p: WebPhoto) => p.thumb && p.full);
     }
   }
-  const u = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(enAnglais(q))}&license=cc0,pdm&page_size=40&mature=false`;
+  const u = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(enAnglais(q))}&license=cc0,pdm&page_size=20&mature=false`;
   const r = await fetch(u, { headers: { 'User-Agent': 'PainDeVie/1.0 (paindevie.vercel.app)', Accept: 'application/json' }, cache: 'no-store' });
   diag.status = r.status;
   if (!r.ok) { diag.body = (await r.text()).slice(0, 200); return []; }
