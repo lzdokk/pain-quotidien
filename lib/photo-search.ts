@@ -32,6 +32,7 @@ export const enAnglais = (q: string) => {
   return n.split(/\s+/).map(w => FR_EN[w] ?? w).join(' ');
 };
 
+export const diag: Record<string, any> = {};
 export async function chercherPhotos(q: string): Promise<WebPhoto[]> {
   const key = process.env.PEXELS_API_KEY;
   if (key) {
@@ -46,9 +47,12 @@ export async function chercherPhotos(q: string): Promise<WebPhoto[]> {
     }
   }
   const u = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(enAnglais(q))}&license=cc0,pdm&page_size=40&mature=false`;
-  const r = await fetch(u, { headers: { 'User-Agent': 'PainDeVie/1.0 (paindevie.vercel.app)' }, next: { revalidate: 86400 } });
-  if (!r.ok) return [];
+  const r = await fetch(u, { headers: { 'User-Agent': 'PainDeVie/1.0 (paindevie.vercel.app)', Accept: 'application/json' }, cache: 'no-store' });
+  diag.status = r.status;
+  if (!r.ok) { diag.body = (await r.text()).slice(0, 200); return []; }
   const j = await r.json();
+  diag.raw = (j.results ?? []).length;
+  diag.hosts = [...new Set((j.results ?? []).slice(0, 10).map((p: any) => { try { return new URL(p.url).hostname + ' | ' + new URL(p.thumbnail).hostname; } catch { return '?'; } }))];
   return (j.results ?? []).map((p: any) => ({
     id: `ov${p.id}`, thumb: p.thumbnail, full: p.url,
     credit: `${p.creator ?? 'Domaine public'} · ${p.provider ?? 'Openverse'}`, source: 'Openverse' as const
