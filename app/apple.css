@@ -635,3 +635,22 @@ html[data-mode="soir"] .vi-chips button.on{color:#0E141A}
  transition:transform .15s var(--spring),background .2s}
 .vt-chap-b:active{transform:scale(.95)}
 .chap-lu .vt-chap{margin:0 0 14px;padding-top:0;border-top:0;text-align:left}
+
+/* Ma méditation du jour (Pain du jour) */
+.monpain{margin-top:14px}
+.mp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.mp-v{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s,background .2s}
+.mp-v:active{transform:scale(.94)}
+.mp-v.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.mp-quote{margin:16px 0 4px;padding:12px 16px;border-left:3px solid var(--accent);font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--ink);background:var(--accent-soft);border-radius:0 14px 14px 0}
+.mp-quote cite{display:block;margin-top:6px;font-family:var(--sans);font-style:normal;font-size:12px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.mp-l{display:block;margin:16px 0 6px;font-weight:600;font-size:14.5px;color:var(--ink)}
+.mp-msg{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface-2)}
+.mp-msg p{margin:0 0 8px}
+.mp-res{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.mp-res h3{margin:6px 0 10px}
+.mp-res h4{margin:16px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.mp-res p{line-height:1.65}
+.mp-retenir,.mp-priere{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--accent-soft)}
+.mp-priere p{font-family:var(--serif);font-style:italic;font-size:17px}

@@ -1,4 +1,5 @@
 import Readings from './Readings';
+import MonPain from './MonPain';
 import DayNav from './DayNav';
 import ShareButton from './ShareButton';
 import VerseShareButton from './VerseShareButton';
@@ -131,6 +132,8 @@ export default function Shell({ day, readings, user, archive, recentDays, transl
           <VerseShareButton text={vText} refLabel={day.verse_ref} message={breadShare(day)}
                             label="Partager le pain du jour · image + méditation" className="btn primary sm" />
         </div>
+
+        <MonPain date={day.date} readings={readings} />
 
         <div className="prayer closing">
           <span className="kicker">Prière de fermeture</span>
