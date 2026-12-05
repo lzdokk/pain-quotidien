@@ -111,6 +111,7 @@ export default function Shell({ day, readings, user, archive, recentDays, transl
             <VerseShareButton text={vText} refLabel={day.verse_ref} message={breadShare(day)} />
           </div>
         </div>
+        <MonPain date={day.date} readings={readings} />
 
         <h2 className="sect">Le pain quotidien</h2>
         <p className="sub">Ce que ce texte vient dire à votre journée.</p>
@@ -132,8 +133,6 @@ export default function Shell({ day, readings, user, archive, recentDays, transl
           <VerseShareButton text={vText} refLabel={day.verse_ref} message={breadShare(day)}
                             label="Partager le pain du jour · image + méditation" className="btn primary sm" />
         </div>
-
-        <MonPain date={day.date} readings={readings} />
 
         <div className="prayer closing">
           <span className="kicker">Prière de fermeture</span>

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { PHOTOS, photoThumb, photoUrl } from '@/lib/photos';
+import { PHOTOS, PHOTO_CATS, photoThumb, photoUrl } from '@/lib/photos';
 
 /**
  * IMAGE DE VERSET À PARTAGER : un visuel soigné (Instagram, Story, WhatsApp).
@@ -270,6 +270,18 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
       setLibs(lp);
     });
   }, [text]);
+  // Galerie : toutes les photos, rangées par ce qu'on y voit (eau, pain et blé, montagnes…), avec recherche.
+  const [galerie, setGalerie] = useState(false);
+  const [gq, setGq] = useState('');
+  const [gcat, setGcat] = useState<string | null>(null);
+  const sansAccent = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const galeriePhotos = (() => {
+    const q = sansAccent(gq.trim());
+    const cats = q
+      ? PHOTO_CATS.filter(c => sansAccent(c.label).includes(q) || c.mots.split(' ').some(m => m.startsWith(q) || (q.length > 3 && q.startsWith(m)))).map(c => c.id)
+      : gcat ? [gcat] : null;
+    return cats ? PHOTOS.filter(ph => ph.cats?.some(c => cats.includes(c))) : PHOTOS;
+  })();
   const pickLib = async (id: string) => {
     const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = photoUrl(id); }).catch(() => null);
     if (img) set({ photo: img, bg: `lib:${id}` });
@@ -382,7 +394,9 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
         </div>
         {scenes.length > 0 && (
           <>
-            <div className="vi-k">Fonds pour ce verset</div>
+            <div className="vi-k vi-k-row">Fonds pour ce verset
+              <button className="linkbtn vi-all" onClick={() => setGalerie(true)}>Toutes les images ›</button>
+            </div>
             <div className="vi-scenes">
               {libs.map(id => (
                 <button key={`l${id}`} className={o.bg === `lib:${id}` ? 'on' : ''} title="Photo" onClick={() => pickLib(id)}>
@@ -398,6 +412,36 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
                 );
               })}
             </div>
+            {galerie && createPortal(
+              <div className="vi-gal-back" onClick={() => setGalerie(false)}>
+                <div className="vi-gal" onClick={ev => ev.stopPropagation()} role="dialog" aria-label="Toutes les images">
+                  <div className="vi-gal-top">
+                    <b>Toutes les images</b>
+                    <button className="vbar-x" onClick={() => setGalerie(false)} aria-label="Fermer">✕</button>
+                  </div>
+                  <input className="field" type="search" value={gq} onChange={ev => { setGq(ev.target.value); setGcat(null); }}
+                         placeholder="Chercher : eau, pain, montagne, lumière…" />
+                  <div className="vi-gal-cats">
+                    <button className={`chip${!gcat && !gq ? ' on' : ''}`} onClick={() => { setGcat(null); setGq(''); }}>Toutes</button>
+                    {PHOTO_CATS.map(c => (
+                      <button key={c.id} className={`chip${gcat === c.id ? ' on' : ''}`} onClick={() => { setGcat(gcat === c.id ? null : c.id); setGq(''); }}>
+                        {c.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="vi-gal-n">{galeriePhotos.length} image{galeriePhotos.length > 1 ? 's' : ''}</p>
+                  <div className="vi-gal-grid">
+                    {galeriePhotos.map(ph => (
+                      <button key={ph.id} className={o.bg === `lib:${ph.id}` ? 'on' : ''} onClick={() => { pickLib(ph.id); setGalerie(false); }}>
+                        <img src={photoThumb(ph.id)} alt="" loading="lazy" />
+                      </button>
+                    ))}
+                    {galeriePhotos.length === 0 && <p className="ix-meta">Aucune image pour « {gq} ». Essaie « eau », « blé » ou « lumière ».</p>}
+                  </div>
+                </div>
+              </div>,
+              document.body
+            )}
           </>
         )}
         {(o.bg === 'photo' || o.bg === 'day' || o.bg.startsWith('scene:') || o.bg.startsWith('lib:')) && o.photo && (

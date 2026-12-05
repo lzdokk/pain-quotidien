@@ -3,7 +3,7 @@
  * droits, usage gratuit), servies par le site (public/photos), classées par thème.
  *   grande : /photos/{id}.webp (1080×1920) · miniature : /photos/t/{id}.webp
  */
-export type Photo = { id: string; themes: string[]; author: string };
+export type Photo = { id: string; themes: string[]; author: string; cats?: string[] };
 export const PHOTOS: Photo[] = [
   { id: '10', themes: ["creation", "paix"], author: "Paul Jarvis" },
   { id: '11', themes: ["paix", "priere"], author: "Paul Jarvis" },
@@ -133,3 +133,25 @@ export function photoOfDay(date: string, themeIds: string[]): Photo {
   const list = pool.length ? pool : PHOTOS;
   return list[(n * 53) % list.length];
 }
+
+/** Ce que l'on VOIT sur chaque photo (pour la galerie et la recherche de l'image du verset). */
+const VU: Record<string, string[]> = {'10': ['mer', 'foret', 'montagne'], '11': ['eau', 'montagne', 'brume'], '13': ['mer'], '15': ['eau', 'montagne'], '16': ['mer'], '17': ['chemin', 'champ'], '24': ['livre'], '25': ['fleurs'], '28': ['foret', 'eau'], '29': ['montagne', 'neige'], '37': ['mer', 'fleurs'], '38': ['ciel'], '46': ['montagne'], '50': ['eau'], '53': ['ciel'], '54': ['ciel', 'montagne'], '62': ['montagne', 'lumiere', 'brume'], '70': ['chemin', 'foret', 'brume'], '74': ['mer'], '75': ['nourriture'], '77': ['chemin', 'mer'], '81': ['foret', 'chemin'], '82': ['fleurs'], '83': ['foret', 'lumiere'], '93': ['champ', 'fleurs', 'ciel'], '95': ['foret', 'brume'], '107': ['champ', 'nourriture'], '109': ['lumiere', 'champ'], '110': ['lumiere', 'champ'], '112': ['champ', 'nourriture'], '116': ['champ'], '118': ['montagne', 'fleurs'], '124': ['eau', 'mer'], '128': ['eau', 'montagne'], '132': ['lumiere', 'neige', 'eau'], '135': ['mer', 'brume'], '136': ['montagne', 'foret'], '141': ['desert', 'ciel'], '147': ['mer'], '159': ['eau', 'fleurs'], '162': ['mer'], '165': ['champ', 'nourriture', 'ciel'], '166': ['montagne', 'eau', 'brume'], '170': ['champ', 'chemin'], '172': ['chemin', 'eau', 'brume'], '176': ['mer', 'lumiere'], '177': ['montagne', 'chemin'], '179': ['mer'], '184': ['desert'], '185': ['desert'], '186': ['foret', 'brume', 'chemin'], '187': ['champ', 'brume'], '190': ['foret', 'chemin'], '191': ['chemin', 'montagne', 'ciel'], '196': ['desert'], '198': ['montagne', 'ciel'], '199': ['mer', 'chemin'], '202': ['chemin', 'foret', 'lumiere'], '203': ['eau'], '206': ['lumiere', 'champ'], '213': ['mer', 'lumiere'], '216': ['chemin', 'foret'], '217': ['chemin', 'eau', 'fleurs'], '218': ['mer'], '222': ['ciel', 'lumiere'], '227': ['chemin', 'brume', 'neige'], '229': ['foret', 'brume'], '230': ['eau', 'brume', 'chemin'], '231': ['montagne'], '235': ['montagne', 'neige', 'eau'], '239': ['fleurs'], '244': ['chemin', 'mer'], '247': ['desert', 'montagne'], '251': ['montagne', 'ciel'], '255': ['chemin'], '260': ['foret', 'neige', 'montagne'], '261': ['desert'], '266': ['mer'], '270': ['mer', 'chemin', 'lumiere'], '271': ['mer'], '277': ['champ', 'ciel', 'chemin'], '279': ['mer', 'brume'], '287': ['montagne', 'chemin'], '293': ['eau', 'montagne', 'chemin', 'brume'], '295': ['mer'], '296': ['montagne', 'neige'], '302': ['eau'], '306': ['fleurs', 'eau'], '316': ['chemin'], '317': ['chemin', 'mer'], '323': ['mer'], '324': ['foret', 'chemin'], '327': ['montagne', 'neige'], '337': ['champ', 'nourriture'], '347': ['mer'], '350': ['mer'], '353': ['foret', 'montagne', 'brume'], '362': ['mer', 'lumiere'], '368': ['montagne', 'brume', 'lumiere'], '374': ['mer'], '381': ['eau', 'montagne'], '385': ['mer', 'lumiere'], '386': ['montagne', 'ciel'], '404': ['mer'], '406': ['montagne', 'brume', 'foret'], '412': ['eau', 'foret'], '413': ['lumiere', 'fleurs'], '416': ['montagne', 'brume', 'lumiere'], '423': ['neige'], '426': ['montagne', 'ciel'], '427': ['lumiere', 'champ'], '432': ['lumiere', 'eau', 'foret'], '434': ['chemin', 'eau', 'montagne'], '440': ['mer', 'lumiere'], '443': ['montagne', 'brume', 'foret']};
+for (const p of PHOTOS) p.cats = VU[p.id] ?? [];
+
+/** Catégories de la galerie, avec les mots qui les trouvent dans la recherche. */
+export const PHOTO_CATS: Array<{ id: string; label: string; mots: string }> = [
+  { id: 'eau', label: 'Eau, lacs et rivières', mots: 'eau source riviere fleuve lac cascade goutte pluie bapteme puits' },
+  { id: 'mer', label: 'Mer et plages', mots: 'mer ocean plage vague cote eau bateau peche' },
+  { id: 'nourriture', label: 'Pain, blé et vigne', mots: 'pain ble moisson nourriture vigne raisin vin repas recolte semence epi' },
+  { id: 'champ', label: 'Champs et prairies', mots: 'champ prairie herbe ble moisson campagne berger' },
+  { id: 'montagne', label: 'Montagnes', mots: 'montagne colline sommet rocher roc vallee' },
+  { id: 'foret', label: 'Forêts et arbres', mots: 'foret arbre bois cedre' },
+  { id: 'chemin', label: 'Chemins et pontons', mots: 'chemin route sentier marche voie pont ponton porte' },
+  { id: 'lumiere', label: 'Lumière et soleil', mots: 'lumiere soleil aube lever coucher matin soir gloire' },
+  { id: 'ciel', label: 'Ciel et nuages', mots: 'ciel nuage nuee air' },
+  { id: 'fleurs', label: 'Fleurs et plantes', mots: 'fleur plante feuille lys bourgeon printemps' },
+  { id: 'desert', label: 'Désert', mots: 'desert dune sable aride' },
+  { id: 'brume', label: 'Brume et silence', mots: 'brume brouillard silence calme mystere' },
+  { id: 'neige', label: 'Neige', mots: 'neige hiver blanc froid' },
+  { id: 'livre', label: 'Livre', mots: 'livre bible parole ecriture lecture' },
+];

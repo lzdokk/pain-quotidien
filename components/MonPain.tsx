@@ -224,12 +224,12 @@ export default function MonPain({ date, readings }: { date: string; readings: Le
   return (
     <div className="mp-entry">
       <button className="btn mp-open" onClick={() => setOpen(true)}>
-        <span aria-hidden>✍️</span> Ma méditation
+        Ma méditation
       </button>
       <p className="mp-hint">
         {e.res && refChoisie
           ? <>Ton pain du jour : <b dangerouslySetInnerHTML={{ __html: joli(e.res.titre) }} /> ({refChoisie})</>
-          : refChoisie ? <>Ton verset du jour : {refChoisie}</> : 'Choisis le verset qui t’a parlé, écris ou dis ce que tu ressens.'}
+          : refChoisie ? <>Ton verset du jour : {refChoisie}</> : 'Choisis le verset des lectures qui t’a le plus parlé, puis écris ou dis ce que tu ressens.'}
       </p>
       {fenetre}
     </div>
