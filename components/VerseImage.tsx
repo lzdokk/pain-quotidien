@@ -223,7 +223,7 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
   const [o, setO] = useState<Opts>(() => {
     let saved: any = {};
     try { saved = JSON.parse(localStorage.getItem('pq-vimg') ?? '{}'); } catch {}
-    return { bg: saved.bg && saved.bg !== 'photo' && saved.bg !== 'day' && !String(saved.bg).startsWith('scene:') && !String(saved.bg).startsWith('lib:') ? saved.bg : 'aube', font: saved.font ?? 'elegant', format: saved.format ?? 'post', align: saved.align ?? 'center', sign: saved.sign ?? true, veil: saved.vb === 2 && typeof saved.veil === 'number' ? saved.veil : VOILE, blur: saved.vb === 2 && typeof saved.blur === 'number' ? saved.blur : FLOU, size: saved.size ?? 1, photo: null };
+    return { bg: saved.bg && saved.bg !== 'photo' && saved.bg !== 'day' && !String(saved.bg).startsWith('scene:') && !String(saved.bg).startsWith('lib:') && !String(saved.bg).startsWith('web:') ? saved.bg : 'aube', font: saved.font ?? 'elegant', format: saved.format ?? 'post', align: saved.align ?? 'center', sign: saved.sign ?? true, veil: saved.vb === 2 && typeof saved.veil === 'number' ? saved.veil : VOILE, blur: saved.vb === 2 && typeof saved.blur === 'number' ? saved.blur : FLOU, size: saved.size ?? 1, photo: null };
   });
   const [busy, setBusy] = useState(false);
   // Le fond du jour (celui de l'accueil), choisi d'office et toujours disponible en tête des fonds.
@@ -282,6 +282,26 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
       : gcat ? [gcat] : null;
     return cats ? PHOTOS.filter(ph => ph.cats?.some(c => cats.includes(c))) : PHOTOS;
   })();
+  // Banque en ligne (Pexels, ou Openverse domaine public) : cherchée quand on tape un mot.
+  const [web, setWeb] = useState<{ q: string; photos: Array<{ id: string; thumb: string; full: string; credit: string }>; load: boolean; src?: string }>({ q: '', photos: [], load: false });
+  useEffect(() => {
+    const q = gq.trim();
+    if (!galerie || q.length < 2) { setWeb(w => ({ ...w, q, photos: q ? w.photos : [], load: false })); return; }
+    setWeb(w => ({ ...w, load: true }));
+    const t = setTimeout(() => {
+      fetch(`/api/photos/search?q=${encodeURIComponent(q)}`).then(r => r.json())
+        .then(j => setWeb({ q, photos: j.photos ?? [], load: false, src: j.source }))
+        .catch(() => setWeb({ q, photos: [], load: false }));
+    }, 450);
+    return () => clearTimeout(t);
+  }, [gq, galerie]);
+  const [webBusy, setWebBusy] = useState<string | null>(null);
+  const pickWeb = async (p: { id: string; full: string }) => {
+    setWebBusy(p.id);
+    const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = `/api/photos/img?u=${encodeURIComponent(p.full)}`; }).catch(() => null);
+    setWebBusy(null);
+    if (img) { set({ photo: img, bg: `web:${p.id}` }); setGalerie(false); }
+  };
   const pickLib = async (id: string) => {
     const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = photoUrl(id); }).catch(() => null);
     if (img) set({ photo: img, bg: `lib:${id}` });
@@ -436,8 +456,25 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
                         <img src={photoThumb(ph.id)} alt="" loading="lazy" />
                       </button>
                     ))}
-                    {galeriePhotos.length === 0 && <p className="ix-meta">Aucune image pour « {gq} ». Essaie « eau », « blé » ou « lumière ».</p>}
+                    {galeriePhotos.length === 0 && !gq.trim() && <p className="ix-meta">Aucune image dans cette catégorie.</p>}
                   </div>
+                  {gq.trim().length >= 2 && (
+                    <>
+                      <p className="vi-gal-n vi-gal-web">
+                        En ligne{web.src ? ` · ${web.src}` : ''} · photos libres de droits
+                        {web.load ? ' · recherche…' : ` · ${web.photos.length} image${web.photos.length > 1 ? 's' : ''}`}
+                      </p>
+                      <div className="vi-gal-grid">
+                        {web.photos.map(p => (
+                          <button key={p.id} className={o.bg === `web:${p.id}` ? 'on' : ''} title={p.credit} disabled={!!webBusy} onClick={() => pickWeb(p)}>
+                            <img src={p.thumb} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                            {webBusy === p.id && <span className="vi-gal-busy">…</span>}
+                          </button>
+                        ))}
+                        {!web.load && web.photos.length === 0 && galeriePhotos.length === 0 && <p className="ix-meta">Aucune image trouvée pour « {gq} ».</p>}
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>,
               document.body
