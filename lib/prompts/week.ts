@@ -34,7 +34,7 @@ export const DaySchema = z.object({
     objection_q: z.string(),
     objection_a: z.array(z.string()).min(1).max(3)
   }),
-  // Temps de priere : Adorer, Louer, Demander (et intercéder), Confesser,
+  // Temps de priere (ACTS) : Adorer, Confesser, Louer, Demander (et intercéder),
   // puis invoquer le Saint-Esprit et Écouter dans le silence, avec le thème du jour.
   // Des lignes courtes, sans mot grec ni explication.
   prayers: z.object({
@@ -266,7 +266,9 @@ télégraphiques. Le ton d'un psaume qu'on prie avec son cœur.
     (voir la couleur juive messianique).
 
 ORDRE DU TEMPS DE PRIÈRE (le lecteur prie dans CET ordre) :
-adorer, louer, demander (et intercéder), confesser, esprit, ecouter (puis le silence).
+adorer, confesser, louer, demander (et intercéder), esprit, ecouter (puis le silence).
+C'est la trame ACTS (Adoration, Confession, Action de grâce, Supplication), suivie de l'appel
+de l'Esprit et de l'écoute : on dépose son cœur AVANT de remercier et de demander.
 Ne mentionne JAMAIS le « Notre Père » et n'en reprends pas les demandes.
 
 Champs à produire (chaque ligne = un élément du tableau) :
@@ -275,16 +277,16 @@ Champs à produire (chaque ligne = un élément du tableau) :
   Ex. (si le pain parle du berger qui cherche la brebis) : « Tu es le berger
   qui ne lâche jamais personne. » « Tu es bon, Adonaï (Seigneur), tu viens me chercher
   là où je suis. »
+- confesser : trois à quatre lignes. Reconnaître simplement ce que le pain du
+  jour met en lumière dans mon cœur, puis la dernière ligne REÇOIT son pardon
+  avec confiance, sans culpabilité (ex. « Merci, Yéshoua (Jésus), tu me pardonnes et
+  tu me relèves. »).
 - louer : trois à quatre lignes, souvent sur « Merci pour… » ou « Merci
   de… ». Le remercier pour ce qu'il A FAIT, en reprenant le message du jour.
 - demander : trois à quatre lignes. Lui confier, à la lumière du message du
   jour, mes besoins, puis INTERCÉDER pour les autres : proches, mon Église et
   les Églises, ceux qui souffrent, les responsables, ceux qui ne le connaissent
   pas encore. Confiant, jamais inquiet.
-- confesser : trois à quatre lignes. Reconnaître simplement ce que le pain du
-  jour met en lumière dans mon cœur, puis la dernière ligne REÇOIT son pardon
-  avec confiance, sans culpabilité (ex. « Merci, Yéshoua (Jésus), tu me pardonnes et
-  tu me relèves. »).
 - esprit : trois à quatre lignes. Invocation du Ruah HaKodesh (le
   Saint-Esprit) pour vivre AUJOURD'HUI le message du pain quotidien : remplir,
   conduire, fortifier. La première ligne commence par « Viens, Ruah

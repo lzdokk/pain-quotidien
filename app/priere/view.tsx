@@ -60,6 +60,44 @@ const MOMENTS: Moment[] = [
     ]
   },
   {
+    id: 'confesser', cls: 'ph-confesser', t: 'Confesser', s: 'Déposer mes fautes, recevoir son pardon',
+    ouv: [
+      'Seigneur, je viens à toi tel que je suis.',
+      'Père, je reconnais mes erreurs et je me repens.',
+      'Aie pitié de moi, Seigneur, selon ta bonté.',
+      'Je dépose devant toi ce qui pèse sur ma conscience.'
+    ],
+    corps: [
+      'Pardonne-moi ce qui n’a pas été juste : mes paroles, mes pensées, mes silences.',
+      'Pardonne-moi d’avoir été distrait de ta présence.',
+      'J’ai manqué d’amour : purifie mon cœur.',
+      'Pardonne-moi les occasions manquées d’aimer.',
+      'Pardonne mes jugements hâtifs et mes paroles blessantes.',
+      'Je regrette mes attitudes égoïstes.',
+      'Lave-moi de mes fautes, et restaure ma communion avec toi.',
+      'Et moi aussi, je pardonne à ceux qui m’ont blessé : je dépose ma rancune devant toi.',
+      'Renouvelle en moi un esprit bien disposé.',
+      'Pardonne-moi mes colères et mes impatiences.',
+      'Garde-moi de la tentation, délivre-moi du malin.',
+      'Préserve-moi des pièges de l’ennemi.'
+    ],
+    clot: [
+      'Merci, Jésus, de me relever et de me rendre léger.',
+      'Relève-moi, et je marcherai de nouveau avec toi.',
+      'Merci pour ton pardon, plus grand que ma faute.',
+      'Je reçois ta grâce, et je repars en paix.'
+    ],
+    parole: [
+      { t: 'Si nous confessons nos péchés, il est fidèle et juste pour nous les pardonner, et pour nous purifier de toute iniquité.', r: '1 Jn 1.9', a: 'Je confesse mes fautes, et je reçois ton pardon.' },
+      { t: 'Autant l’orient est éloigné de l’occident, autant il éloigne de nous nos transgressions.', r: 'Ps 103.12', a: 'Mes fautes sont loin de moi : tu les as éloignées.' },
+      { t: 'Ô Dieu ! crée en moi un cœur pur, renouvelle en moi un esprit bien disposé.', r: 'Ps 51.12', a: 'Crée en moi un cœur pur.' },
+      { t: 'Il n’y a donc maintenant aucune condamnation pour ceux qui sont en Jésus-Christ.', r: 'Rm 8.1', a: 'En Jésus, je ne suis plus condamné.' },
+      { t: 'Dieu, qui est fidèle, ne permettra pas que vous soyez tentés au delà de vos forces ; mais avec la tentation il préparera aussi le moyen d’en sortir.', r: '1 Co 10.13', a: 'Tu es fidèle : dans la tentation, tu me donnes une issue.' },
+      { t: 'Si vos péchés sont comme le cramoisi, ils deviendront blancs comme la neige.', r: 'Es 1.18', a: 'Tu me rends blanc comme la neige.' },
+      { t: 'Le Seigneur est fidèle, il vous affermira et vous préservera du malin.', r: '2 Th 3.3', a: 'Tu m’affermis, et tu me gardes du malin.' }
+    ]
+  },
+  {
     id: 'louer', cls: 'ph-louange', t: 'Louer', s: 'Le remercier pour ce qu’il a fait',
     ouv: [
       'Merci pour cette journée, et pour ce nouveau matin.',
@@ -136,44 +174,6 @@ const MOMENTS: Moment[] = [
       { t: 'L’Éternel est mon berger : je ne manquerai de rien.', r: 'Ps 23.1', a: 'Tu es mon berger : je ne manquerai de rien.' },
       { t: 'Déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous.', r: '1 P 5.7', a: 'Je décharge sur toi tous mes soucis, car tu prends soin de moi.' },
       { t: 'Cherchez premièrement le royaume et la justice de Dieu ; et toutes ces choses vous seront données par-dessus.', r: 'Mt 6.33', a: 'Je cherche d’abord ton royaume ; le reste, je te le confie.' }
-    ]
-  },
-  {
-    id: 'confesser', cls: 'ph-confesser', t: 'Confesser', s: 'Déposer mes fautes, recevoir son pardon',
-    ouv: [
-      'Seigneur, je viens à toi tel que je suis.',
-      'Père, je reconnais mes erreurs et je me repens.',
-      'Aie pitié de moi, Seigneur, selon ta bonté.',
-      'Je dépose devant toi ce qui pèse sur ma conscience.'
-    ],
-    corps: [
-      'Pardonne-moi ce qui n’a pas été juste : mes paroles, mes pensées, mes silences.',
-      'Pardonne-moi d’avoir été distrait de ta présence.',
-      'J’ai manqué d’amour : purifie mon cœur.',
-      'Pardonne-moi les occasions manquées d’aimer.',
-      'Pardonne mes jugements hâtifs et mes paroles blessantes.',
-      'Je regrette mes attitudes égoïstes.',
-      'Lave-moi de mes fautes, et restaure ma communion avec toi.',
-      'Et moi aussi, je pardonne à ceux qui m’ont blessé : je dépose ma rancune devant toi.',
-      'Renouvelle en moi un esprit bien disposé.',
-      'Pardonne-moi mes colères et mes impatiences.',
-      'Garde-moi de la tentation, délivre-moi du malin.',
-      'Préserve-moi des pièges de l’ennemi.'
-    ],
-    clot: [
-      'Merci, Jésus, de me relever et de me rendre léger.',
-      'Relève-moi, et je marcherai de nouveau avec toi.',
-      'Merci pour ton pardon, plus grand que ma faute.',
-      'Je reçois ta grâce, et je repars en paix.'
-    ],
-    parole: [
-      { t: 'Si nous confessons nos péchés, il est fidèle et juste pour nous les pardonner, et pour nous purifier de toute iniquité.', r: '1 Jn 1.9', a: 'Je confesse mes fautes, et je reçois ton pardon.' },
-      { t: 'Autant l’orient est éloigné de l’occident, autant il éloigne de nous nos transgressions.', r: 'Ps 103.12', a: 'Mes fautes sont loin de moi : tu les as éloignées.' },
-      { t: 'Ô Dieu ! crée en moi un cœur pur, renouvelle en moi un esprit bien disposé.', r: 'Ps 51.12', a: 'Crée en moi un cœur pur.' },
-      { t: 'Il n’y a donc maintenant aucune condamnation pour ceux qui sont en Jésus-Christ.', r: 'Rm 8.1', a: 'En Jésus, je ne suis plus condamné.' },
-      { t: 'Dieu, qui est fidèle, ne permettra pas que vous soyez tentés au delà de vos forces ; mais avec la tentation il préparera aussi le moyen d’en sortir.', r: '1 Co 10.13', a: 'Tu es fidèle : dans la tentation, tu me donnes une issue.' },
-      { t: 'Si vos péchés sont comme le cramoisi, ils deviendront blancs comme la neige.', r: 'Es 1.18', a: 'Tu me rends blanc comme la neige.' },
-      { t: 'Le Seigneur est fidèle, il vous affermira et vous préservera du malin.', r: '2 Th 3.3', a: 'Tu m’affermis, et tu me gardes du malin.' }
     ]
   },
   {
@@ -336,7 +336,7 @@ export default async function PriereView({ date }: { date?: string }) {
       <header className="hero">
         <div className="eyebrow">Prière · {dateFr(shown)}</div>
         <h1>Prière</h1>
-        <p className="lede">Adorer, louer, demander, confesser, puis invoquer l’Esprit et l’écouter dans le silence{day?.theme_title ? <>. Avec le thème du jour&nbsp;: <b>{day.theme_title}</b></> : '.'}</p>
+        <p className="lede">Adorer, confesser, remercier, demander, puis invoquer l’Esprit et l’écouter dans le silence{day?.theme_title ? <>. Avec le thème du jour&nbsp;: <b>{day.theme_title}</b></> : '.'}</p>
       </header>
 
       {recentDays.length > 0 && <DayNav days={recentDays} current={shown} base="/priere" />}

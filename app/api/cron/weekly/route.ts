@@ -189,9 +189,9 @@ export async function GET(req: NextRequest) {
           prayer_intro: '',
           prayer_axes: [
             { axis: 'Adorer', lines: day.prayers.adorer },
+            { axis: 'Confesser', lines: day.prayers.confesser },
             { axis: 'Louer', lines: day.prayers.louer },
             { axis: 'Demander', lines: day.prayers.demander },
-            { axis: 'Confesser', lines: day.prayers.confesser },
             { axis: 'Écouter', lines: [day.prayers.ecouter] }
           ],
           prayer_notre_pere: [],

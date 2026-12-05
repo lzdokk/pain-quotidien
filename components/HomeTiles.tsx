@@ -23,7 +23,7 @@ export default function HomeTiles({ theme }: { theme: string | null }) {
 
   const tiles = [
     { href: '/pain', c: 'c-sand wide', ic: I.pain, t: 'Pain du jour', s: theme ?? 'La méditation du matin' },
-    { href: '/priere', c: 'c-teal', ic: I.priere, t: 'Prière', s: 'Adorer, louer, demander, écouter' },
+    { href: '/priere', c: 'c-teal', ic: I.priere, t: 'Prière', s: 'Adorer, confesser, louer, demander, écouter' },
     { href: '/sagesse', c: 'c-sage', ic: I.sagesse, t: 'Sagesse', s: ch ? `Proverbes ${ch}` : 'Proverbes du jour' },
     { href: '/lire', c: 'c-slate wide', ic: I.lire, t: 'Lire', s: 'Bible et Bible d’étude' },
     ...(isAdmin ? [{ href: '/cursus', c: 'c-lav wide slim', ic: I.cursus, t: 'Cursus', s: 'Réservé au responsable' }] : [])
