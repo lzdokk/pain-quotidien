@@ -17,7 +17,7 @@ const AFTER = [
   'Merci, Seigneur, pour ta Parole qui éclaire mon chemin.',
   'Donne-moi de vivre aujourd’hui ce que j’ai lu, dans mes paroles et dans mes choix.',
   'Que ta sagesse guide mon travail, ma famille et mes relations.',
-  'Au nom de Yéchoua (Jésus), amen.'
+  'Au nom de Yéshoua (Jésus), amen.'
 ];
 
 const fdate = (d: string) => {

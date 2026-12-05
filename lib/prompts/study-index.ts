@@ -75,7 +75,7 @@ export const RENVOIS: Record<string, string> = {
   'Diable': 'Satan', 'Pénitence': 'Repentance', 'Pasteur': 'Anciens et bergers', 'Sainte-Cène': 'Repas du Seigneur',
   'Cène': 'Repas du Seigneur', 'Pacte': 'Alliance', 'Torah': 'Loi (Torah)', 'Shabbat': 'Sabbat', 'Chabbat': 'Sabbat',
   "Pessa'h": 'Pâque', 'Chavouot': 'Pentecôte', 'Soukkot': 'Fête des Cabanes', 'Yom Kippour': 'Jour du Grand Pardon',
-  'Yéchoua': 'Jésus-Christ', 'Christ': 'Jésus-Christ', 'Ruah HaKodech': 'Saint-Esprit', 'Esprit Saint': 'Saint-Esprit',
+  'Yéchoua': 'Jésus-Christ', 'Yéshoua': 'Jésus-Christ', 'Yeshua': 'Jésus-Christ', 'Christ': 'Jésus-Christ', 'Ruah HaKodech': 'Saint-Esprit', 'Esprit Saint': 'Saint-Esprit',
   'Avortement': 'Vie à naître', 'Guérison': 'Maladie et guérison', 'Richesse': 'Argent et richesse', 'Paradis': 'Ciel',
   'Géhenne': 'Enfer', 'Shéol': 'Séjour des morts', 'Hadès': 'Séjour des morts', 'Anges déchus': 'Démons',
   'Sorcellerie': 'Magie et sorcellerie', 'Occultisme': 'Magie et sorcellerie', 'Remerciement': 'Reconnaissance',

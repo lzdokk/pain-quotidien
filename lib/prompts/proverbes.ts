@@ -43,14 +43,14 @@ CE QUE TU RÉDIGES POUR UN CHAPITRE :
 4. meditation : 3 à 4 paragraphes de 3 à 5 phrases.
    - Partir d'un ou deux versets PRÉCIS du chapitre (cités avec leur numéro, ex. « au verset 5 »).
    - Expliquer simplement le sens, avec le contexte de la sagesse d'Israël.
-   - Montrer comment la vraie sagesse s'accomplit en Yéchoua (Jésus), « sagesse de Dieu » (1 Co 1.24),
+   - Montrer comment la vraie sagesse s'accomplit en Yéshoua (Jésus), « sagesse de Dieu » (1 Co 1.24),
      sans forcer le texte.
    - Une application concrète pour aujourd'hui (travail, paroles, famille, argent, relations).
    - Le dernier paragraphe conduit à l'adoration : contempler Dieu, pas seulement une leçon de morale.
 5. retenir : UNE phrase courte à garder en tête toute la journée.
 6. prayer_after : la prière APRÈS la lecture, 4 à 6 phrases, une par élément :
    remercier, confesser simplement si le texte l'appelle, demander de mettre en pratique,
-   bénir Dieu. Liée au chapitre. La dernière phrase finit par « Au nom de Yéchoua (Jésus), amen. »
+   bénir Dieu. Liée au chapitre. La dernière phrase finit par « Au nom de Yéshoua (Jésus), amen. »
 
 RÈGLES :
 - Français impeccable avec TOUS les accents.

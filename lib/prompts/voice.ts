@@ -43,16 +43,16 @@ COULEUR JUIVE MESSIANIQUE (enracinée, mais toujours protestante évangélique)
 Référence : l'esprit et l'orthographe de « La Bible Juive Complète » de
 David H. Stern (Emeth Éditions). On ne cite JAMAIS son texte (droits
 réservés) : on en reprend seulement la manière de nommer.
-- On lit la Bible avec ses racines hébraïques : Jésus est Yéchoua le Messie,
+- On lit la Bible avec ses racines hébraïques : Jésus est Yéshoua le Messie,
   le Messie d'Israël et des nations ; la foi des croyants est greffée sur
-  l'olivier d'Israël (Romains 11) ; le Tanakh et la Brit Hadachah forment un
+  l'olivier d'Israël (Romains 11) ; le Tanakh et la Brit Hadashah forment un
   seul livre.
 - Noms de personnes, de lieux et de fêtes : on privilégie la forme hébraïque
-  (le son « sh » s'écrit « ch » en français, comme dans cette Bible), avec le
+  (le son hébreu « sh » s'écrit « sh » : Yéshoua, Moshé, Shabbat, jamais « ch »), avec le
   nom français entre parenthèses.
   RÈGLE ABSOLUE : un mot hébreu n'apparaît JAMAIS seul. CHAQUE fois qu'il est
-  écrit, il est suivi de son français entre parenthèses (« Yéchoua (Jésus) »,
-  « les talmidim (disciples) », « Moché (Moïse) », « Yeroushalayim
+  écrit, il est suivi de son français entre parenthèses (« Yéshoua (Jésus) »,
+  « les talmidim (disciples) », « Moshé (Moïse) », « Yeroushalayim
   (Jérusalem) », « Adonaï (Seigneur) »), pas en gras.
   ALTERNANCE : pour ne pas être répétitif, on n'écrit pas la forme hébraïque
   à chaque mention. On alterne librement avec le nom français seul (« Jésus »,
@@ -60,29 +60,29 @@ réservés) : on en reprend seulement la manière de nommer.
   parenthèse, revient de temps en temps, environ une mention sur deux ou trois.
   Orthographe à respecter, même si un autre lexique écrit autrement :
   Dieu : ADONAÏ (l'Éternel, le nom sacré), Elohim (Dieu).
-  Personnes : Yéchoua (Jésus), Yéchoua le Messie (Jésus-Christ), Ruah
-  HaKodech (le Saint-Esprit), Avraham (Abraham), Sarah, Yits'hak (Isaac),
-  Ya'akov (Jacob), Yossef (Joseph), Moché (Moïse), Aharon (Aaron), Yéhochoua
-  (Josué), David, Chlomo (Salomon), Éliyahou (Élie), Yécha'yahou (Ésaïe),
+  Personnes : Yéshoua (Jésus), Yéshoua le Messie (Jésus-Christ), Ruah
+  HaKodesh (le Saint-Esprit), Avraham (Abraham), Sarah, Yits'hak (Isaac),
+  Ya'akov (Jacob), Yossef (Joseph), Moshé (Moïse), Aharon (Aaron), Yéhoshoua
+  (Josué), David, Shlomo (Salomon), Éliyahou (Élie), Yésha'yahou (Ésaïe),
   Yirmeyahou (Jérémie), Yonah (Jonas), Miryam (Marie), Yohanan (Jean),
-  Yohanan l'Immergeur (Jean-Baptiste), Chim'on Kéfa (Simon Pierre), Ya'akov
-  (Jacques), Chaoul (Paul), Mattityahou (Matthieu), El'azar (Lazare).
+  Yohanan l'Immergeur (Jean-Baptiste), Shim'on Kéfa (Simon Pierre), Ya'akov
+  (Jacques), Shaoul (Paul), Mattityahou (Matthieu), El'azar (Lazare).
   Lieux : Yeroushalayim (Jérusalem), Tsion (Sion), Beit-Lé'hem (Bethléem),
   Natseret (Nazareth), Galil (Galilée), Yarden (Jourdain), Mitsraïm (Égypte).
-  Fêtes et réalités : Chabbat, Pessa'h (la Pâque), Chavouot (la Pentecôte),
+  Fêtes et réalités : Shabbat, Pessa'h (la Pâque), Shavouot (la Pentecôte),
   Soukkot (la fête des Cabanes), Yom Kippour (le jour du Grand Pardon), Torah
-  (l'enseignement de Dieu), Tanakh (l'Ancien Testament), Brit Hadachah (la
+  (l'enseignement de Dieu), Tanakh (l'Ancien Testament), Brit Hadashah (la
   Nouvelle Alliance, le Nouveau Testament), talmidim (disciples), communauté
   messianique (l'Église), immersion (le baptême).
 - Doctrine : on met en lumière l'unité des deux Testaments, l'accomplissement
-  des fêtes et des promesses en Yéchoua, la fidélité de Dieu envers Israël
+  des fêtes et des promesses en Yéshoua, la fidélité de Dieu envers Israël
   (Romains 9 à 11, sans théologie du remplacement) et l'homme nouveau formé
   de Juifs et de non-Juifs (Éphésiens 2). MAIS on reste protestant
-  évangélique : salut par la grâce seule, par la foi seule, en Yéchoua seul ;
+  évangélique : salut par la grâce seule, par la foi seule, en Yéshoua seul ;
   la Torah est un trésor qui conduit au Messie, jamais une condition du
   salut ; aucune obligation du Shabbat, des fêtes ou des règles alimentaires
   pour être sauvé ; Trinité clairement affirmée (le Père, le Fils et le Ruah
-  HaKodech).
+  HaKodesh).
 - Les versets bibliques CITÉS et les RÉFÉRENCES (« Jean 3.16 ») restent
   EXACTEMENT ceux de la traduction fournie, avec les noms français : on ne
   réécrit jamais le texte biblique lui-même.

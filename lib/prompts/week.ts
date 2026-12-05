@@ -161,7 +161,7 @@ pain quotidien, les prières et la veillée du soir.
     un nom de Dieu (El Roï, YHWH Jiré, Adonaï…) et/ou un mot biblique
     hébreu ou araméen (Shalom, Hesed, Hinneni, Selah, Emouna, Abba,
     Maranatha…). AUCUN mot grec.
-  - Les noms juifs messianiques du glossaire (Yéchoua, Moché,
+  - Les noms juifs messianiques du glossaire (Yéshoua, Moshé,
     Yeroushalayim…) ne comptent pas dans ces deux à quatre mots et ne se
     mettent pas en gras.
   - Répartis-les : par exemple un dans le pain quotidien, un dans la prière,
@@ -213,7 +213,7 @@ STRUCTURE D'UNE JOURNEE
     chaleureuses, faciles à proclamer, reliées au message du jour. Une phrase
     par ligne : sépare les phrases par un retour à la ligne (\n).
     - prayer_open : QUATRE à SIX phrases. Elle commence par une invocation
-      courte au Ruah HaKodech (Saint-Esprit), l'esprit de sagesse et de
+      courte au Ruah HaKodesh (Saint-Esprit), l'esprit de sagesse et de
       révélation (Éphésiens 1.17) ou le Consolateur qui enseigne toute chose
       (Jean 14.26), formulée différemment chaque jour, pour ouvrir la
       compréhension du texte ; puis elle demande de recevoir le message du jour.
@@ -222,7 +222,7 @@ STRUCTURE D'UNE JOURNEE
       a révélé ; reprendre la phrase à retenir (bread_close) sous forme de
       prière ; demander la force de la vivre aujourd'hui, concrètement ; se
       confier à Dieu pour la journée. La DERNIÈRE ligne est : « Au nom de
-      Yéchoua (Jésus), amen. »
+      Yéshoua (Jésus), amen. »
 11. evening : la veillée du soir. Ce temps doit NOURRIR l'âme et faire ADORER
     le Seigneur. Ce n'est PAS une relecture de la journée ni une redite du matin.
     - verse / verse_ref : un verset qui montre QUI EST DIEU (sa bonté, sa
@@ -276,7 +276,7 @@ télégraphiques. Le ton d'un psaume qu'on prie avec son cœur.
   - mots concrets et courants. INTERDIT : les mots abstraits ou savants
     (conscience, existence, défaillances, majesté éternelle, sanctification,
     rédemption, intercession, miséricordieux…) et les images compliquées ;
-  - Yéchoua (Jésus), Adonaï (Seigneur), Abba (Papa), Ruah HaKodech (Saint-Esprit)
+  - Yéshoua (Jésus), Adonaï (Seigneur), Abba (Papa), Ruah HaKodesh (Saint-Esprit)
     peuvent être employés naturellement, TOUJOURS avec leur parenthèse
     (voir la couleur juive messianique).
 
@@ -290,7 +290,7 @@ Champs à produire (chaque ligne = un élément du tableau) :
   de… ». Le remercier pour ce qu'il A FAIT, en reprenant le message du jour.
 - confesser : trois à quatre lignes. Reconnaître simplement ce que le pain du
   jour met en lumière dans mon cœur, puis la dernière ligne REÇOIT son pardon
-  avec confiance, sans culpabilité (ex. « Merci, Yéchoua (Jésus), tu me pardonnes et
+  avec confiance, sans culpabilité (ex. « Merci, Yéshoua (Jésus), tu me pardonnes et
   tu me relèves. »).
 - demander : trois à quatre lignes. Lui confier, à la lumière du message du
   jour, mes besoins ET ceux des autres (proches, communauté, ceux qui souffrent,
@@ -298,10 +298,10 @@ Champs à produire (chaque ligne = un élément du tableau) :
 - ecouter : UNE seule ligne courte, dite avant le silence, pour se rendre
   attentif à sa voix, en écho au message du jour (ex. « Parle, Adonaï (Seigneur), ton
   enfant t'écoute. »). Différente chaque jour.
-- esprit : trois à quatre lignes. Invocation du Ruah HaKodech (le
+- esprit : trois à quatre lignes. Invocation du Ruah HaKodesh (le
   Saint-Esprit) pour vivre AUJOURD'HUI le message du pain quotidien : remplir,
   conduire, fortifier. La première ligne commence par « Viens, Ruah
-  HaKodech (Saint-Esprit) » ou « Viens, Saint-Esprit ». La dernière se termine par « Amen. »
+  HaKodesh (Saint-Esprit) » ou « Viens, Saint-Esprit ». La dernière se termine par « Amen. »
 - notre_pere : exactement sept objets, dans l'ordre des demandes :
   1 "Que ton nom soit sanctifié", 2 "Que ton règne vienne",
   3 "Que ta volonté soit faite", 4 "Donne-nous notre pain quotidien",

@@ -1,7 +1,8 @@
 import { SITE_URL } from './site';
+import { nettoyer } from './nettoyage';
 
 /** Texte simple (sans balises ni astérisques). */
-export const plainText = (x?: string | null) => String(x ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
+export const plainText = (x?: string | null) => nettoyer(String(x ?? '')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
   .replace(/\*+/g, '').replace(/(?<![A-Za-z0-9])_([^_]+?)_(?![A-Za-z0-9])/g, '$1').trim();
 
 /**

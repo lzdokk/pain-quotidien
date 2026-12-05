@@ -138,7 +138,7 @@ const MOMENTS: Moment[] = [
     ],
     clot: [
       'Merci de m’avoir donné de te connaître.',
-      'Merci pour Yéchoua (Jésus), mon Sauveur, et pour ta fidélité qui ne s’arrête jamais.',
+      'Merci pour Yéshoua (Jésus), mon Sauveur, et pour ta fidélité qui ne s’arrête jamais.',
       'Que ma vie entière devienne une louange.',
       'Merci, car tu es bon, et ta bonté dure à toujours.'
     ],

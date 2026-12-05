@@ -44,7 +44,7 @@ function closingPrayer(day: any): string[] {
     ...(keep ? [`Grave dans mon cœur cette vérité : « ${keep} ».`] : []),
     'Donne-moi la force de la vivre aujourd’hui, dans les petites choses comme dans les grandes.',
     'Je remets ma journée entre tes mains, garde-moi dans ta paix.',
-    'Au nom de Yéchoua (Jésus), amen.'
+    'Au nom de Yéshoua (Jésus), amen.'
   ];
 }
 

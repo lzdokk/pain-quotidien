@@ -18,6 +18,34 @@ const REGLES: Array<[RegExp, string]> = [
   [/\bCarême\b/g, 'temps du retour à Dieu'],
   [/\b(?:du |le |au )?temps ordinaire\b/gi, ''],
 ];
+// Noms hébreux : le son « sh » s'écrit « sh » (Yéshoua, Moshé, Shabbat), y compris dans les textes déjà écrits.
+const HEBREU: Array<[string, string]> = [
+  ['Yéchoua', 'Yéshoua'],
+  ['Yechoua', 'Yeshoua'],
+  ['Moché', 'Moshé'],
+  ['Yéhochoua', 'Yéhoshoua'],
+  ['Chlomo', 'Shlomo'],
+  ['Yécha\'yahou', 'Yésha\'yahou'],
+  ['Chim\'on', 'Shim\'on'],
+  ['Chaoul', 'Shaoul'],
+  ['Cha\'oul', 'Sha\'oul'],
+  ['HaKodech', 'HaKodesh'],
+  ['Chabbat', 'Shabbat'],
+  ['Chavouot', 'Shavouot'],
+  ['Hadachah', 'Hadashah'],
+  ['Chema', 'Shema'],
+  ['Chalom', 'Shalom'],
+  ['Techouva', 'Teshouva'],
+  ['Chouv', 'Shouv'],
+  ['Kiddouch', 'Kiddoush'],
+  ['Machia’h', 'Mashia’h'],
+  ['Machia\'h', 'Mashia\'h'],
+  ['Élicha', 'Élisha'],
+  ['Yerouchalayim', 'Yeroushalayim'],
+  ['Chofar', 'Shofar'],
+  ['chofar', 'shofar']
+];
+const HEBREU_RE = HEBREU.map(([a, b]) => [new RegExp(`(?<![\\p{L}])${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'gu'), b] as [RegExp, string]);
 // marques de refrain : « R/ Répands… » ou « R répands… » (la ligne reprend sa majuscule)
 const REFRAIN = /(^|\n)[ \t]*R(?:[ \t]*\/[ \t]*|[ \t]+(?=\p{Ll}))(\p{L})?/gu;
 
@@ -25,6 +53,7 @@ export function nettoyer(s: string): string {
   if (!s) return s;
   let o = s;
   for (const [re, rep] of REGLES) o = o.replace(re, rep);
+  for (const [re, rep] of HEBREU_RE) o = o.replace(re, rep);
   o = o.replace(REFRAIN, (_m, a, c) => a + (c ? c.toUpperCase() : ''));
   return o.replace(/ {2,}/g, ' ').replace(/ ([,.])/g, '$1');
 }
