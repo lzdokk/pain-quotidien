@@ -1429,7 +1429,17 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
       {tab === 'bible' && sel === null && multi.size === 0 && !sheet && (
         <div className={`rfabs${fabOpen ? ' open' : ''}`}>
           {fabOpen && FABS.map(f => (
-            <button key={f.k} className="rfab-row" onClick={() => { setFabOpen(false); if (f.k === 'theme') { window.dispatchEvent(new Event('pq-theme-open')); return; } setBubble(f.k); }}>
+            <button key={f.k} className="rfab-row" onClick={() => {
+              setFabOpen(false);
+              if (f.k === 'theme') { window.dispatchEvent(new Event('pq-theme-open')); return; }
+              // Rechercher = la vraie page Recherche (Bible, fiches, Strong, thèmes, mes notes…), pas une recherche limitée aux versets.
+              if (f.k === 'search') {
+                setTab('recherche');
+                setTimeout(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); (document.querySelector('.srch-card input') as HTMLInputElement | null)?.focus(); }, 80);
+                return;
+              }
+              setBubble(f.k);
+            }}>
               <span className="rfab-l">{f.l}</span>
               <span className={`rfab${f.k === 'importants' ? ' rfab-star' : ''}`}>{f.ic}</span>
             </button>
