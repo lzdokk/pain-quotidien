@@ -16,18 +16,16 @@ const I: Record<string, JSX.Element> = {
 export default function HomeTiles({ theme }: { theme: string | null }) {
   const isAdmin = useIsAdmin(); // le Cursus n'est visible que du responsable
   const [ch, setCh] = useState<number | null>(null);
-  const [resume, setResume] = useState<string | null>(null);
   useEffect(() => {
     const d = new Date(Date.now() - 3 * 3600_000); // le jour bascule à 3 h, heure de Paris
     setCh(Number(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric' }).format(d)));
-    try { setResume(localStorage.getItem('pq-pos-ref')); } catch {}
   }, []);
 
   const tiles = [
     { href: '/pain', c: 'c-sand wide', ic: I.pain, t: 'Pain du jour', s: theme ?? 'La méditation du matin' },
     { href: '/priere', c: 'c-teal', ic: I.priere, t: 'Prière', s: 'Six moments, inspirés du Notre Père' },
     { href: '/sagesse', c: 'c-sage', ic: I.sagesse, t: 'Sagesse', s: ch ? `Proverbes ${ch}` : 'Proverbes du jour' },
-    { href: '/lire', c: 'c-slate wide', ic: I.lire, t: 'Lire', s: resume ? `Reprendre ${resume}` : 'Bible et Bible d’étude' },
+    { href: '/lire', c: 'c-slate wide', ic: I.lire, t: 'Lire', s: 'Bible et Bible d’étude' },
     ...(isAdmin ? [{ href: '/cursus', c: 'c-lav wide slim', ic: I.cursus, t: 'Cursus', s: 'Réservé au responsable' }] : [])
   ];
 

@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import VerseActions from './VerseActions';
+import { BOOKS } from '@/lib/refs';
 
 /** Les lectures du jour. Un seul volet ouvert a la fois. */
 export default function Readings({ readings, user, translationName }:
@@ -23,7 +24,7 @@ export default function Readings({ readings, user, translationName }:
   return (
     <div className="card" style={{ overflowAnchor: 'none' }}>
       {readings.map((r, i) => {
-        const verses = (r.verses ?? []) as Array<[number, string]>;
+        const verses = (r.verses ?? []) as Array<[number, string, number?]>;
         const on = open === i;
         return (
           <article className={`rd${on ? ' open' : ''}`} key={r.id ?? i}>
@@ -38,7 +39,7 @@ export default function Readings({ readings, user, translationName }:
                 <svg className="chev" width="15" height="15" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 9l6 6 6-6" /></svg>
               </button>
-              <Link className="rd-open" href={`/lire?ref=${encodeURIComponent(r.reference)}&from=/pain`}
+              <Link className="rd-open" href={`/lire?ref=${encodeURIComponent(r.book && r.chapter && BOOKS[r.book - 1] ? `${BOOKS[r.book - 1][1]} ${r.chapter}` : r.reference)}&from=/pain`}
                     title="Ouvrir dans le lecteur">
                 Lire ›
               </Link>

@@ -101,10 +101,10 @@ export async function GET(req: NextRequest) {
               reference,
               title: r.title,
               kind: r.kind,
-              text: passage.verses.map(v => `${v.verse}. ${v.text}`).join('\n'),
+              text: passage.verses.map(v => `${v.chapter !== passage!.chapter ? `${v.chapter}.` : ''}${v.verse}. ${v.text}`).join('\n'),
               substituted: r.deuterocanonical ? r.reference : undefined,
               canonNote: r.deuterocanonical,
-              verses: passage.verses.map(v => [v.verse, v.text] as [number, string]),
+              verses: passage.verses.map(v => (v.chapter !== passage!.chapter ? [v.verse, v.text, v.chapter] : [v.verse, v.text])),
               book: passage.book,
               chapter: passage.chapter
             });

@@ -1,4 +1,5 @@
 'use client';
+import { parseShortRef } from '@/lib/refs';
 import { useUser } from '@/lib/useUser';
 import { Fragment, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -80,12 +81,12 @@ const chapterCache = new Map<string, Chap>();
 
 /** Les outils du bouton + (Lire), du haut vers le bas. */
 const svg = (d: JSX.Element, sw = 1.8) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
-const FABS: Array<{ k: 'etude' | 'strong' | 'importants' | 'search' | 'method' | 'look' | 'theme'; l: string; ic: JSX.Element }> = [
-  { k: 'etude', l: 'Bible d’étude', ic: svg(<><path d="M12 6.5C10.5 5 8 4.5 4 5v13c4-.5 6.5 0 8 1.5 1.5-1.5 4-2 8-1.5V5c-4-.5-6.5 0-8 1.5zM12 6.5V19" /></>) },
-  { k: 'strong', l: 'Strong (hébreu, grec)', ic: <span className="rfab-he">א</span> },
+const IC_ETUDE = svg(<><path d="M12 6.5C10.5 5 8 4.5 4 5v13c4-.5 6.5 0 8 1.5 1.5-1.5 4-2 8-1.5V5c-4-.5-6.5 0-8 1.5zM12 6.5V19" /></>);
+const IC_MEDITER = svg(<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0012 3z" />, 1.7);
+/** Bouton + : uniquement les outils GÉNÉRAUX. Tout ce qui touche au texte (verset ou chapitre) est dans le volet du verset. */
+const FABS: Array<{ k: 'importants' | 'search' | 'look' | 'theme'; l: string; ic: JSX.Element }> = [
   { k: 'importants', l: 'Versets importants', ic: <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5 6.7 19.4l1.2-5.9L3.4 9.4l6-.7z" /></svg> },
   { k: 'search', l: 'Rechercher', ic: svg(<><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></>) },
-  { k: 'method', l: 'Méditer', ic: svg(<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0012 3z" />, 1.7) },
   { k: 'look', l: 'Apparence de lecture', ic: svg(<><path d="M12 3a9 9 0 100 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6H16a5 5 0 005-5C21 6.6 17 3 12 3z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7.5" r="1" /><circle cx="14.5" cy="7.5" r="1" /></>) },
   { k: 'theme', l: 'Personnaliser l’app', ic: svg(<path d="M12 3a9 9 0 100 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6H16a5 5 0 005-5C21 6.6 17 3 12 3z" />) },
 ];
@@ -267,6 +268,18 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     if (sq.trim().length < 1) return;
     setSload(true); setSres(await findStrong(sq.trim())); setSload(false);
   };
+  const [medInit, setMedInit] = useState<number[] | null>(null); // versets déjà cochés en ouvrant « Méditer le chapitre »
+  /** Les outils du CHAPITRE (méditation guidée, Bible d'étude, mots clés), rangés au même endroit que ceux du verset. */
+  const outilsChapitre = (avant?: () => void) => (
+    <div className="vt-chap">
+      <span className="vt-chap-k">Tout le chapitre · {bookName} {chapter}</span>
+      <div className="vt-chap-row">
+        <button className="vt-chap-b" onClick={() => { avant?.(); setBubble('method'); }}><span className="vt-ic">{IC_MEDITER}</span>Méditer le chapitre</button>
+        <button className="vt-chap-b" onClick={() => { avant?.(); setBubble('etude'); }}><span className="vt-ic">{IC_ETUDE}</span>Bible d’étude</button>
+        <button className="vt-chap-b" onClick={() => { avant?.(); setBubble('strong'); }}><span className="vt-ic"><span className="vt-he">א</span></span>Mots clés (Strong)</button>
+      </div>
+    </div>
+  );
   const [fabOpen, setFabOpen] = useState(false); // bouton + : déplie les autres boutons
   // Recherche rapide dans la bulle loupe (reste dans la bulle, sans changer d'onglet).
   const [bq, setBq] = useState('');
@@ -466,6 +479,9 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
       const preferred = translations.some((t: any) => t.code === 'S21') ? 'S21' : 'FRLSG';
       const p = qs.get('ref');
       if (p) {
+        const sr = parseShortRef(p);
+        const bb = sr && books.find((x: any) => x.id === sr.book);
+        if (sr && bb) { setBook(bb.id); setChapter(Math.min(sr.chapter, bb.chapters)); setTrad(preferred); setTabState('bible'); return; }
         const m = p.match(/^(.+?)\s+(\d+)/);
         if (m) {
           const norm = m[1].trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -1049,7 +1065,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
       {tab === 'bible' && (
         <>
       {backTo && (
-        <a href={backTo} className="back-parable">‹ Revenir à la parabole</a>
+        <a href={backTo} className="back-parable">‹ {backTo.startsWith('/pain') || backTo.startsWith('/jour') ? 'Revenir au Pain du jour' : backTo.startsWith('/paraboles') ? 'Revenir à la parabole' : backTo.startsWith('/priere') ? 'Revenir à la prière' : backTo.startsWith('/sagesse') ? 'Revenir à la Sagesse' : 'Revenir à la page précédente'}</a>
       )}
 
       <div className={`card look-${look.fond}${look.police === 'sans' ? ' look-sans' : ''}`} id="lecteur"
@@ -1163,6 +1179,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         )}
         {!loading && verses.length > 0 && !compareWith && (
           <div className="chap-lu">
+            {outilsChapitre()}
             <button className={`btn${estLu(book, chapter) ? ' on' : ''}`} onClick={() => marquerLu(book, chapter, !estLu(book, chapter))}>
               {estLu(book, chapter) ? '✓ Chapitre lu' : 'J’ai lu ce chapitre'}
             </button>
@@ -1207,6 +1224,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                         onStrong={() => setWbw(wbw === s ? null : s)}
                         onCompare={() => setCmp(cmp === s ? null : s)}
                         onMulti={() => toggleMulti(s)} />
+            {outilsChapitre(() => { setMedInit(multi.size ? [...multi] : [s]); setSel(null); setEditing(false); })}
             {editing && (
               <div>
                 <textarea className="field" style={{ marginTop: 12 }} autoFocus value={noteText}
@@ -1649,9 +1667,9 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
 
       <FicheSheet slug={fiche} onClose={() => setFiche(null)} />
       {bubble === 'method' && book > 0 && (
-        <Mediter book={book} chapter={chapter} bookName={bookName} verses={verses} initialSel={[...multi]}
+        <Mediter book={book} chapter={chapter} bookName={bookName} verses={verses} initialSel={medInit ?? [...multi]}
                  contextes={medContextes} defaut={medDefaut}
-                 onClose={() => setBubble(null)} onCarnet={() => { setBubble(null); setCarnetOpen(true); }} />
+                 onClose={() => { setBubble(null); setMedInit(null); }} onCarnet={() => { setBubble(null); setMedInit(null); setCarnetOpen(true); }} />
       )}
       {progOpen && createPortal(
         <div className="rsheet-back" onClick={() => setProgOpen(false)}>

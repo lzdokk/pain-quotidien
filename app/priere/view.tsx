@@ -3,7 +3,6 @@ import { contentDate } from '@/lib/date';
 import { supabasePublic } from '@/lib/supabase/public';
 import { polishDeep } from '@/lib/accents';
 import { rich } from '@/lib/rich';
-import ResumeReading from '@/components/ResumeReading';
 import RefChip from '@/components/RefChip';
 import DayNav from '@/components/DayNav';
 
@@ -358,7 +357,6 @@ export default async function PriereView({ date }: { date?: string }) {
 
       {recentDays.length > 0 && <DayNav days={recentDays} current={shown} base="/priere" />}
 
-      <ResumeReading />
 
       {MOMENTS.map((m, i) => {
         // La Parole proclamée avance d'un cran chaque jour.

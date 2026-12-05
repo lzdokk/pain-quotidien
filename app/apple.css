@@ -625,3 +625,13 @@ html[data-mode="soir"] .vi-chips button.on{color:#0E141A}
 #lecteur.look-photo{--surface:rgba(18,22,28,.82);--surface-2:rgba(255,255,255,.08);--ink:#F7F4EE;--ink-2:#E4DFD6;--ink-3:#BDB7AC;--ink-4:#99938A;--line:rgba(255,255,255,.14);--line-2:rgba(255,255,255,.2);
  background-size:cover!important;background-position:center!important;background-color:#111!important}
 #lecteur.look-photo .vs{text-shadow:0 1px 8px rgba(0,0,0,.45)}
+
+/* Volet du verset : les outils du CHAPITRE, juste sous ceux du verset (et en fin de chapitre) */
+.vt-chap{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.vt-chap-k{display:block;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:0 0 7px 2px}
+.vt-chap-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.vt-chap-b{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px 8px;border:0;border-radius:16px;cursor:pointer;
+ background:color-mix(in srgb,var(--surface-2) 80%,transparent);color:var(--ink-2);font:inherit;font-size:12.5px;line-height:1.2;text-align:center;
+ transition:transform .15s var(--spring),background .2s}
+.vt-chap-b:active{transform:scale(.95)}
+.chap-lu .vt-chap{margin:0 0 14px;padding-top:0;border-top:0;text-align:left}

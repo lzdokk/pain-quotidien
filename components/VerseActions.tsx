@@ -12,7 +12,7 @@ type Props = {
   book: number | null;
   chapter: number | null;
   bookName: string;
-  verses: Array<[number, string]>;
+  verses: Array<[number, string, number?] | [number, string]>;
   user: any;
 };
 
@@ -112,17 +112,17 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
     <>
       {/* Le Strong s'ouvre depuis le volet du verset (bouton Strong) : plus de bouton en double ici. */}
       <div className="scripture">
-        {verses.map(([n, t]) => {
+        {verses.map(([n, t, ch]) => {
           const c = hl[n];
           return (
-            <Fragment key={n}>
+            <Fragment key={`${ch ?? ''}-${n}`}>
               <span className={`vs${c ? ` h${c}` : ''}${sel === n ? ' sel' : ''}${multi.has(n) ? ' multi' : ''}`}
                     onClick={() => {
                       const opening = sel !== n;
                       setSel(opening ? n : null); setEditing(false); setNoteText(noteFor(n)?.body ?? '');
                       if (deep) setWbw(opening ? n : null);
                     }}>
-                <span className="vn">{n}</span>{t}
+                <span className="vn">{ch ? `${ch}.${n}` : n}</span>{t}
                 {noteFor(n) && <span className="noteflag">note</span>}
               </span>
 
