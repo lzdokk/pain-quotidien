@@ -34,8 +34,8 @@ export const DaySchema = z.object({
     objection_q: z.string(),
     objection_a: z.array(z.string()).min(1).max(3)
   }),
-  // Temps de priere simple : Adorer, Louer, Confesser, Demander, Ecouter,
-  // puis invocation du Saint-Esprit, et le Notre Pere prie avec le theme du jour.
+  // Temps de priere : Adorer, Louer, Demander (et intercéder), Confesser,
+  // puis invoquer le Saint-Esprit et Écouter dans le silence, avec le thème du jour.
   // Des lignes courtes, sans mot grec ni explication.
   prayers: z.object({
     adorer: z.array(z.string()).min(2).max(5),
@@ -43,11 +43,7 @@ export const DaySchema = z.object({
     confesser: z.array(z.string()).min(2).max(5),
     demander: z.array(z.string()).min(2).max(5),
     ecouter: z.string(),
-    esprit: z.array(z.string()).min(2).max(5),
-    notre_pere: z.array(z.object({
-      demande: z.string(),
-      lignes: z.array(z.string()).min(1).max(4)
-    })).min(5).max(8)
+    esprit: z.array(z.string()).min(2).max(5)
   })
 });
 
@@ -120,20 +116,9 @@ export const DAY_GEMINI_SCHEMA = {
         confesser: { type: 'ARRAY', items: { type: 'STRING' } },
         demander: { type: 'ARRAY', items: { type: 'STRING' } },
         ecouter: { type: 'STRING' },
-        esprit: { type: 'ARRAY', items: { type: 'STRING' } },
-        notre_pere: {
-          type: 'ARRAY',
-          items: {
-            type: 'OBJECT',
-            properties: {
-              demande: { type: 'STRING' },
-              lignes: { type: 'ARRAY', items: { type: 'STRING' } }
-            },
-            required: ['demande', 'lignes']
-          }
-        }
+        esprit: { type: 'ARRAY', items: { type: 'STRING' } }
       },
-      required: ['adorer', 'louer', 'confesser', 'demander', 'ecouter', 'esprit', 'notre_pere']
+      required: ['adorer', 'louer', 'confesser', 'demander', 'ecouter', 'esprit']
     }
   },
   required: [
@@ -255,7 +240,7 @@ avec ces mots, tels quels, à voix haute. Donc :
   - AUCUNE étymologie, aucune référence savante, AUCUN mot grec ;
   - MAIS un ou deux mots hébreux ou araméens (nom de Dieu ou mot biblique,
     voir la section dédiée) dans l'ensemble de ce temps de prière, de
-    préférence dans adorer, ecouter, esprit ou le Notre Père, écrits en gras
+    préférence dans adorer, esprit ou ecouter, écrits en gras
     avec leur sens entre parenthèses ;
   - seulement des phrases de communion adressées à Dieu, à la première
     personne, en le tutoyant.
@@ -280,6 +265,10 @@ télégraphiques. Le ton d'un psaume qu'on prie avec son cœur.
     peuvent être employés naturellement, TOUJOURS avec leur parenthèse
     (voir la couleur juive messianique).
 
+ORDRE DU TEMPS DE PRIÈRE (le lecteur prie dans CET ordre) :
+adorer, louer, demander (et intercéder), confesser, esprit, ecouter (puis le silence).
+Ne mentionne JAMAIS le « Notre Père » et n'en reprends pas les demandes.
+
 Champs à produire (chaque ligne = un élément du tableau) :
 - adorer : trois à quatre lignes. Dire à Dieu QUI IL EST, à partir de ce que
   le pain du jour et les lectures montrent de lui. Aucune demande.
@@ -288,36 +277,27 @@ Champs à produire (chaque ligne = un élément du tableau) :
   là où je suis. »
 - louer : trois à quatre lignes, souvent sur « Merci pour… » ou « Merci
   de… ». Le remercier pour ce qu'il A FAIT, en reprenant le message du jour.
+- demander : trois à quatre lignes. Lui confier, à la lumière du message du
+  jour, mes besoins, puis INTERCÉDER pour les autres : proches, mon Église et
+  les Églises, ceux qui souffrent, les responsables, ceux qui ne le connaissent
+  pas encore. Confiant, jamais inquiet.
 - confesser : trois à quatre lignes. Reconnaître simplement ce que le pain du
   jour met en lumière dans mon cœur, puis la dernière ligne REÇOIT son pardon
   avec confiance, sans culpabilité (ex. « Merci, Yéshoua (Jésus), tu me pardonnes et
   tu me relèves. »).
-- demander : trois à quatre lignes. Lui confier, à la lumière du message du
-  jour, mes besoins ET ceux des autres (proches, communauté, ceux qui souffrent,
-  ceux qui ne le connaissent pas). Confiant, jamais inquiet.
-- ecouter : UNE seule ligne courte, dite avant le silence, pour se rendre
-  attentif à sa voix, en écho au message du jour (ex. « Parle, Adonaï (Seigneur), ton
-  enfant t'écoute. »). Différente chaque jour.
 - esprit : trois à quatre lignes. Invocation du Ruah HaKodesh (le
   Saint-Esprit) pour vivre AUJOURD'HUI le message du pain quotidien : remplir,
   conduire, fortifier. La première ligne commence par « Viens, Ruah
-  HaKodesh (Saint-Esprit) » ou « Viens, Saint-Esprit ». La dernière se termine par « Amen. »
-- notre_pere : exactement sept objets, dans l'ordre des demandes :
-  1 "Que ton nom soit sanctifié", 2 "Que ton règne vienne",
-  3 "Que ta volonté soit faite", 4 "Donne-nous notre pain quotidien",
-  5 "Pardonne-nous comme nous pardonnons",
-  6 "Ne nous induis pas en tentation, délivre-nous du malin",
-  7 "À toi le règne, la puissance et la gloire".
-  - demande : le libellé exact ci-dessus
-  - lignes : deux à trois lignes (huit à quinze mots), faciles à redire, qui
-    prient CETTE demande avec le message du pain quotidien du jour, en mots
-    simples. Chaque jour, un éclairage différent.
+  HaKodesh (Saint-Esprit) » ou « Viens, Saint-Esprit ». On l'appelle à la FIN de la prière, juste avant le silence : qu'il
+  parle, qu'il remplisse et qu'il conduise. La dernière ligne ouvre au silence (pas d'« Amen »).
+- ecouter : UNE seule ligne courte, la toute dernière parole, dite après l'appel de l'Esprit, juste avant le silence, pour se rendre
+  attentif à sa voix, en écho au message du jour (ex. « Parle, Adonaï (Seigneur), ton
+  enfant t'écoute. »). Différente chaque jour.
 
 COHERENCE DE LA SEMAINE
 Les journees se suivent. Evite de repeter la meme image ou la meme etymologie
 d'un jour a l'autre. Si un theme revient, aborde-le par un autre angle. Aucune
-redite non plus dans les phrases de priere ni dans la maniere de prier les
-demandes du Notre Pere.
+redite non plus dans les phrases de priere.
 
 Reponds uniquement par un objet JSON conforme au schema, sans texte autour.`;
 

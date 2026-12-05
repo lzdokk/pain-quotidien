@@ -2,7 +2,7 @@
 import { ReactNode, useEffect, useState } from 'react';
 
 /**
- * Onglets internes d'une page (Prière : Prier / Notre Père).
+ * Onglets internes d'une page (ex. Prière).
  * Le contenu de chaque onglet est rendu cote serveur et passe en enfant ;
  * on memorise le dernier onglet ouvert sur l'appareil.
  */

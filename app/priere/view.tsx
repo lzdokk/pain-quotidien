@@ -6,18 +6,6 @@ import { rich } from '@/lib/rich';
 import RefChip from '@/components/RefChip';
 import DayNav from '@/components/DayNav';
 
-/* Les phrases du Notre Père (Matthieu 6.9-13, Segond 1910), dans l'ordre. */
-const NP: Record<string, string> = {
-  pere: 'Notre Père qui es aux cieux !',
-  nom: 'Que ton nom soit sanctifié ;',
-  regne: 'Que ton règne vienne ;',
-  volonte: 'Que ta volonté soit faite sur la terre comme au ciel.',
-  pain: 'Donne-nous aujourd’hui notre pain quotidien ;',
-  pardon: 'Pardonne-nous nos offenses, comme nous aussi nous pardonnons à ceux qui nous ont offensés ;',
-  mal: 'Ne nous induis pas en tentation, mais délivre-nous du malin.',
-  gloire: 'Car c’est à toi qu’appartiennent, dans tous les siècles, le règne, la puissance et la gloire.',
-  amen: 'Amen.'
-};
 
 /* Une proclamation : le verset (Segond 1910, domaine public) et ce que
    je proclame pour moi, à la première personne. Une par moment, qui
@@ -25,7 +13,7 @@ const NP: Record<string, string> = {
 type Proc = { t: string; r: string; a: string };
 
 type Moment = {
-  id: string; cls: string; t: string; s: string; np?: string[];
+  id: string; cls: string; t: string; s: string;
   /** Lignes du jour : une ouverture, trois lignes du corps, une clôture,
       tirées chaque jour dans ces listes (la prière change tous les jours). */
   ouv: string[]; corps: string[]; clot: string[]; parole: Proc[]; fin?: string;
@@ -33,48 +21,7 @@ type Moment = {
 
 const MOMENTS: Moment[] = [
   {
-    id: 'inviter', cls: 'ph-seuil', t: 'Inviter l’Esprit', s: 'Me tourner vers lui avant de parler',
-    ouv: [
-      'Saint-Esprit, viens. Sois là.',
-      'Esprit Saint, je t’ouvre la porte de mon cœur.',
-      'Viens, Esprit de Dieu, souffle de vie.',
-      'Saint-Esprit, je t’accueille en ce moment.',
-      'Père céleste, je viens à toi avec confiance et humilité : envoie ton Esprit.',
-      'Abba, Père, je te cherche en esprit et en vérité.'
-    ],
-    corps: [
-      'Je me tourne vers toi, et je laisse derrière moi le bruit de ma journée.',
-      'Remplis ce moment de ta présence.',
-      'Ouvre mes yeux, mon cœur et mon intelligence.',
-      'Calme mes pensées agitées, et rends-moi attentif à toi.',
-      'J’élève mon cœur vers toi, Dieu vivant, source de mon espérance.',
-      'Me voici devant ton trône de grâce, tel que je suis.',
-      'Viens raviver en moi la flamme du premier amour.',
-      'Éloigne de moi la distraction et la précipitation.',
-      'Dieu fidèle, je viens à toi avec foi.',
-      'Souffle sur ce qui est sec en moi, et rends-le vivant.',
-      'Fais de ce temps une vraie rencontre, pas un monologue.',
-      'Je te reconnais comme mon guide pour ce jour.'
-    ],
-    clot: [
-      'Quand je ne sais pas quoi dire, prie en moi.',
-      'Apprends-moi à prier, comme Jésus l’a appris à ses disciples.',
-      'Conduis ma prière, du premier mot jusqu’au silence.',
-      'Prie en moi, Esprit Saint, mieux que je ne saurais le faire.'
-    ],
-    parole: [
-      { t: 'L’Esprit nous aide dans notre faiblesse, car nous ne savons pas ce qu’il nous convient de demander dans nos prières.', r: 'Rm 8.26', a: 'Je ne prie pas seul : ton Esprit prie en moi.' },
-      { t: '… à combien plus forte raison le Père céleste donnera-t-il le Saint-Esprit à ceux qui le lui demandent.', r: 'Lc 11.13', a: 'Je te le demande, Père, et je le reçois.' },
-      { t: 'Le consolateur, l’Esprit-Saint, que le Père enverra en mon nom, vous enseignera toutes choses, et vous rappellera tout ce que je vous ai dit.', r: 'Jn 14.26', a: 'Esprit Saint, enseigne-moi, et rappelle-moi les paroles de Jésus.' },
-      { t: 'Quand le consolateur sera venu, l’Esprit de vérité, il vous conduira dans toute la vérité.', r: 'Jn 16.13', a: 'Conduis-moi dans toute la vérité.' },
-      { t: 'Ouvre mes yeux, pour que je contemple les merveilles de ta loi !', r: 'Ps 119.18', a: 'Ouvre mes yeux : je veux te voir dans ta Parole.' },
-      { t: 'Si nous vivons par l’Esprit, marchons aussi selon l’Esprit.', r: 'Ga 5.25', a: 'Je vis par l’Esprit : aujourd’hui, je veux marcher selon l’Esprit.' },
-      { t: 'Vous recevrez une puissance, le Saint-Esprit survenant sur vous, et vous serez mes témoins.', r: 'Ac 1.8', a: 'Je reçois ta puissance, pour être ton témoin aujourd’hui.' }
-    ]
-  },
-  {
     id: 'adorer', cls: 'ph-adoration', t: 'Adorer', s: 'Dire à Dieu qui il est',
-    np: ['pere', 'nom'],
     ouv: [
       'Père, tu es le Dieu vivant, saint et fidèle.',
       'Tu es saint, saint, saint, digne de toute louange.',
@@ -114,7 +61,6 @@ const MOMENTS: Moment[] = [
   },
   {
     id: 'louer', cls: 'ph-louange', t: 'Louer', s: 'Le remercier pour ce qu’il a fait',
-    np: ['regne', 'volonte'],
     ouv: [
       'Merci pour cette journée, et pour ce nouveau matin.',
       'Merci, Père, pour ton amour sans condition.',
@@ -153,8 +99,7 @@ const MOMENTS: Moment[] = [
     ]
   },
   {
-    id: 'demander', cls: 'ph-intercession', t: 'Demander', s: 'Pour moi, et pour les autres',
-    np: ['pain'],
+    id: 'demander', cls: 'ph-intercession', t: 'Demander et intercéder', s: 'Pour moi, et pour les autres : les miens, l’Église, le monde',
     ouv: [
       'Père, je te confie mon pain de ce jour : mon travail, mon foyer, la santé des miens.',
       'Seigneur, je viens à toi avec mes besoins, petits et grands.',
@@ -195,7 +140,6 @@ const MOMENTS: Moment[] = [
   },
   {
     id: 'confesser', cls: 'ph-confesser', t: 'Confesser', s: 'Déposer mes fautes, recevoir son pardon',
-    np: ['pardon', 'mal'],
     ouv: [
       'Seigneur, je viens à toi tel que je suis.',
       'Père, je reconnais mes erreurs et je me repens.',
@@ -233,7 +177,47 @@ const MOMENTS: Moment[] = [
     ]
   },
   {
-    id: 'ecouter', cls: 'ph-ecouter', t: 'Écouter', s: 'Lâcher prise, et me taire devant lui',
+    id: 'inviter', cls: 'ph-seuil', t: 'Invoquer l’Esprit', s: 'L’appeler, pour qu’il me remplisse et me parle',
+    ouv: [
+      'Saint-Esprit, viens. Sois là.',
+      'Esprit Saint, je t’ouvre la porte de mon cœur.',
+      'Viens, Esprit de Dieu, souffle de vie.',
+      'Saint-Esprit, je t’accueille en ce moment.',
+      'Père céleste, je viens à toi avec confiance et humilité : envoie ton Esprit.',
+      'Abba, Père, je te cherche en esprit et en vérité.'
+    ],
+    corps: [
+      'Après t’avoir parlé, je veux maintenant t’écouter.',
+      'Remplis ce moment de ta présence.',
+      'Ouvre mes yeux, mon cœur et mon intelligence.',
+      'Calme mes pensées agitées, et rends-moi attentif à toi.',
+      'J’élève mon cœur vers toi, Dieu vivant, source de mon espérance.',
+      'Me voici devant ton trône de grâce, tel que je suis.',
+      'Viens raviver en moi la flamme du premier amour.',
+      'Éloigne de moi la distraction et la précipitation.',
+      'Dieu fidèle, je viens à toi avec foi.',
+      'Souffle sur ce qui est sec en moi, et rends-le vivant.',
+      'Fais de ce temps une vraie rencontre, pas un monologue.',
+      'Je te reconnais comme mon guide pour ce jour.'
+    ],
+    clot: [
+      'Quand je ne sais pas quoi dire, prie en moi.',
+      'Apprends-moi à prier selon ton cœur.',
+      'Conduis-moi maintenant dans le silence, et parle à mon cœur.',
+      'Prie en moi, Esprit Saint, mieux que je ne saurais le faire.'
+    ],
+    parole: [
+      { t: 'L’Esprit nous aide dans notre faiblesse, car nous ne savons pas ce qu’il nous convient de demander dans nos prières.', r: 'Rm 8.26', a: 'Je ne prie pas seul : ton Esprit prie en moi.' },
+      { t: '… à combien plus forte raison le Père céleste donnera-t-il le Saint-Esprit à ceux qui le lui demandent.', r: 'Lc 11.13', a: 'Je te le demande, Père, et je le reçois.' },
+      { t: 'Le consolateur, l’Esprit-Saint, que le Père enverra en mon nom, vous enseignera toutes choses, et vous rappellera tout ce que je vous ai dit.', r: 'Jn 14.26', a: 'Esprit Saint, enseigne-moi, et rappelle-moi les paroles de Jésus.' },
+      { t: 'Quand le consolateur sera venu, l’Esprit de vérité, il vous conduira dans toute la vérité.', r: 'Jn 16.13', a: 'Conduis-moi dans toute la vérité.' },
+      { t: 'Ouvre mes yeux, pour que je contemple les merveilles de ta loi !', r: 'Ps 119.18', a: 'Ouvre mes yeux : je veux te voir dans ta Parole.' },
+      { t: 'Si nous vivons par l’Esprit, marchons aussi selon l’Esprit.', r: 'Ga 5.25', a: 'Je vis par l’Esprit : aujourd’hui, je veux marcher selon l’Esprit.' },
+      { t: 'Vous recevrez une puissance, le Saint-Esprit survenant sur vous, et vous serez mes témoins.', r: 'Ac 1.8', a: 'Je reçois ta puissance, pour être ton témoin aujourd’hui.' }
+    ]
+  },
+  {
+    id: 'ecouter', cls: 'ph-ecouter', t: 'Écouter', s: 'Me taire, et recevoir ce qu’il me dit',
     ouv: [
       'Seigneur, je lâche le contrôle.',
       'Je te remets mes pensées, mes projets et mon repos.',
@@ -242,7 +226,7 @@ const MOMENTS: Moment[] = [
     ],
     corps: [
       'Je te remets mes projets, mes peurs et mes attentes.',
-      'Que ta volonté soit faite, et non la mienne.',
+      'Que ta volonté se fasse dans ma vie, et non la mienne.',
       'Que mes paroles et mes gestes te glorifient aujourd’hui.',
       'Je veux marcher dans ta volonté, chaque jour.',
       'Prends mes mains, mes pieds, ma vie pour ton service.',
@@ -265,7 +249,7 @@ const MOMENTS: Moment[] = [
       { t: 'Père, si tu voulais éloigner de moi cette coupe ! Toutefois, que ma volonté ne se fasse pas, mais la tienne.', r: 'Lc 22.42', a: 'Comme Jésus, je te dis : que ta volonté se fasse, et non la mienne.' },
       { t: 'Garde le silence devant l’Éternel, et espère en lui.', r: 'Ps 37.7', a: 'Je garde le silence devant toi, et j’espère en toi.' }
     ],
-    fin: 'Puis le silence.'
+    fin: 'Reste maintenant quelques instants en silence. Dieu parle par sa Parole et par son Esprit : laisse-le te parler.'
   }
 ];
 
@@ -352,7 +336,7 @@ export default async function PriereView({ date }: { date?: string }) {
       <header className="hero">
         <div className="eyebrow">Prière · {dateFr(shown)}</div>
         <h1>Prière</h1>
-        <p className="lede">Six moments, inspirés du Notre Père{day?.theme_title ? <>, avec le thème du jour&nbsp;: <b>{day.theme_title}</b></> : '.'}</p>
+        <p className="lede">Adorer, louer, demander, confesser, puis invoquer l’Esprit et l’écouter dans le silence{day?.theme_title ? <>. Avec le thème du jour&nbsp;: <b>{day.theme_title}</b></> : '.'}</p>
       </header>
 
       {recentDays.length > 0 && <DayNav days={recentDays} current={shown} base="/priere" />}
@@ -380,7 +364,6 @@ export default async function PriereView({ date }: { date?: string }) {
         return (
           <section key={m.id} className={`card np-phase ${m.cls}`} id={m.id}>
             <div className="ph-head"><span className="ph-num">{i + 1}</span><div><h2>{m.t}</h2><p>{m.s}</p></div></div>
-            {m.np?.map(k => <div className="npf" key={k}><h3>{NP[k]}</h3></div>)}
             <div className="npf">
               <div className="mo-pri">
                 {avant.map((l, j) => <p key={`a${j}`} dangerouslySetInnerHTML={{ __html: rich(l) }} />)}
@@ -396,11 +379,6 @@ export default async function PriereView({ date }: { date?: string }) {
         );
       })}
 
-      <section className="card np-phase ph-adoration np-end">
-        <div className="ph-head"><span className="ph-num">✦</span><div><h2>Finir en adorant</h2></div></div>
-        <div className="npf"><h3>{NP.gloire}</h3></div>
-        <div className="npf"><h3>{NP.amen}</h3></div>
-      </section>
 
       <Link href={date ? `/jour/${shown}` : '/pain'} className="to-pain">
         <span className="tp-k">Le pain quotidien</span>

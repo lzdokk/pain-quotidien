@@ -2,7 +2,7 @@
  * ENSEIGNEMENT SUR LA PRIÈRE
  *
  * Contenu stable, affiché sur l'onglet Prière au-dessus des prières du jour.
- * La trame théologique (les trois axes, le Notre Père comme matrice, la
+ * La trame théologique (les trois axes, la
  * distinction chronos / kairos) suit la synthèse des enseignements du site
  * theonoptie.org, reformulée ici. La source est citée sur la page.
  */
@@ -101,25 +101,6 @@ export const AXES_NOTE = [
   "D'où le mouvement de la prière. Quand je pose ma situation devant Dieu, la louange et l'adoration l'inondent de réalité spirituelle et lui rendent sa vraie grandeur. Alors seulement je peux intercéder. L'adoration et la louange sont les deux axes qui conduisent à la victoire."
 ];
 
-/** Le Notre Père, prière-modèle. */
-export const NOTRE_PERE_INTRO = [
-  "Jésus ne dit pas voici quoi réciter, mais voici comment prier. Le mot grec houto signifie de quelle manière. Le Notre Père est une matrice, un patron, pas une formule à débiter.",
-  "Il s'enracine dans la prière juive quotidienne : le qaddich, centré sur la sanctification du Nom, et la tephilah, la prière vertébrale dite trois fois par jour, matin, midi et soir, dont les dix-huit bénédictions recouvrent l'ensemble du Notre Père. Jésus en reprend la trame et l'accomplit.",
-  "Il commence par Notre : ni individualisme, ni égocentrisme, la prière est d'emblée communautaire. Et il ose ce que l'Ancienne Alliance n'osait pas : Dieu y est appelé Abba, papa, et non plus seulement abinou, notre Père. Par l'œuvre du Fils nous ne sommes plus serviteurs mais enfants."
-];
-
-export const NOTRE_PERE_DEMANDES = [
-  ['Que ton nom soit sanctifié', 'La gloire et la sanctification du Nom divin'],
-  ['Que ton règne vienne', 'La venue du Règne de Dieu'],
-  ['Que ta volonté soit faite', 'La soumission à la volonté du Père, sur la terre comme au ciel'],
-  ['Donne-nous notre pain quotidien', 'La dépendance confiante pour le besoin du jour'],
-  ['Pardonne-nous comme nous pardonnons', 'Le pardon reçu, lié au pardon accordé'],
-  ['Ne nous induis pas, délivre-nous du malin', "La préservation et la délivrance dans l'épreuve"],
-  ['À toi le règne, la puissance, la gloire', 'La doxologie : tout revient à Dieu'],
-  ['Amen', "L'adhésion de la foi à ce qui vient d'être dit"]
-];
-
-/** Les autres registres de la prière. */
 export const THEMES: Bloc[] = [
   {
     titre: 'La supplication',
@@ -158,4 +139,4 @@ export const THEMES: Bloc[] = [
 ];
 
 export const SOURCE_NOTE =
-  "Trame théologique de cette page : synthèse des enseignements du site theonoptie.org, principalement l'étude L'armure du chrétien, la prière (Éphésiens 6.18) et la série sur le Notre Père (Matthieu 6). Textes bibliques cités d'après la Bible Segond 1910, domaine public.";
+  "Trame théologique de cette page : synthèse des enseignements du site theonoptie.org, principalement l'étude L'armure du chrétien, la prière (Éphésiens 6.18). Textes bibliques cités d'après la Bible Segond 1910, domaine public.";

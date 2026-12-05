@@ -190,13 +190,11 @@ export async function GET(req: NextRequest) {
           prayer_axes: [
             { axis: 'Adorer', lines: day.prayers.adorer },
             { axis: 'Louer', lines: day.prayers.louer },
-            { axis: 'Confesser', lines: day.prayers.confesser },
             { axis: 'Demander', lines: day.prayers.demander },
+            { axis: 'Confesser', lines: day.prayers.confesser },
             { axis: 'Écouter', lines: [day.prayers.ecouter] }
           ],
-          prayer_notre_pere: day.prayers.notre_pere.map(d => ({
-            demande: d.demande, lines: d.lignes, prayer: d.lignes.join('\n')
-          })),
+          prayer_notre_pere: [],
           prayer_confession: day.prayers.confesser.join('\n'),
           prayer_supplication: day.prayers.demander.join('\n'),
           spirit_invitation: day.prayers.esprit.join('\n'),
