@@ -1,4 +1,5 @@
 'use client';
+import BookLoader from './BookLoader';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BOOKS } from '@/lib/refs';
@@ -132,7 +133,7 @@ export default function TroisLectures({ day, onRead, onNext, onDay }: {
         <span className="kicker">Votre lecture du jour · Jour {n} sur {prevu}</span>
         <button className="tl-plan" onClick={() => setPlan(true)}>Programme</button>
       </div>
-      {!d ? <div className="skel skel-card" /> : (
+      {!d ? <BookLoader /> : (
         <>
           {d.partie && <span className="tl-partie">{d.partie}</span>}
           <h2 className="tl-h">{d.theme}</h2>

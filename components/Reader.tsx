@@ -1,4 +1,5 @@
 'use client';
+import BookLoader from './BookLoader';
 import { parseShortRef } from '@/lib/refs';
 import { useUser } from '@/lib/useUser';
 import { Fragment, useCallback, useEffect, useMemo, useState, useRef } from 'react';
@@ -32,7 +33,7 @@ const StrongModal = dynamic(() => import('./StrongModal'), { ssr: false });
 const VerseImage = dynamic(() => import('./VerseImage'), { ssr: false });
 import { ThemeButton } from './ThemeSheet';
 import { FONDS, readLook, saveLook, readLookPhoto, saveLookPhoto, type Look, LOOK_DEFAULT } from '@/lib/reader-look';
-const EtudeLivres = dynamic(() => import('./EtudeLivres'), { ssr: false, loading: () => <div className="skel skel-card" /> });
+const EtudeLivres = dynamic(() => import('./EtudeLivres'), { ssr: false, loading: () => <BookLoader /> });
 import WordsBrowser from './WordsBrowser';
 import VerseTools from './VerseTools';
 import { getStudyList, getChapterStudy, kindLabel, type StudyList } from '@/lib/study-client';
@@ -929,7 +930,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
           {studyList
             ? <StudyIndex embedded plan={studyList.plan} ready={studyList.ready} sujets={studyList.sujets}
                           renvois={studyList.renvois} onOpen={setFiche} />
-            : <div className="skel skel-card" />}
+            : <BookLoader />}
         </>
       )}
 

@@ -1,4 +1,5 @@
 'use client';
+import BookLoader from './BookLoader';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MEDITER_QUESTIONS, MEDITER_ETAPES } from '@/lib/reading-guide';
@@ -202,7 +203,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
                 <span className="kicker">Comprendre ce chapitre</span>
                 {aide?.dating && <span className="md-dating">{aide.dating}</span>}
               </div>
-              {aide === undefined && <div className="skel" style={{ height: 54, borderRadius: 12 }} />}
+              {aide === undefined && <BookLoader />}
               {aide === null && etat !== 'cle' && (
                 <>
                   <p className="md-mute">L&rsquo;aide de ce chapitre n&rsquo;est pas encore écrite. Elle se prépare une seule fois, puis elle reste là pour tout le monde.</p>
