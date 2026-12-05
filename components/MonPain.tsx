@@ -1,26 +1,36 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { BOOKS } from '@/lib/refs';
 import { aiFetch, openAiSetup } from '@/lib/ai-key';
 import { getRemote, putRemote } from '@/lib/etude-sync';
+import { rich } from '@/lib/rich';
+import { plainText } from '@/lib/meditation-text';
+import { SITE_URL } from '@/lib/site';
 import BookLoader from './BookLoader';
+import VerseShareButton from './VerseShareButton';
 
 /**
- * MA MÉDITATION DU JOUR (sous le Pain du jour) :
+ * MA MÉDITATION DU JOUR (sous le Pain du jour) : un simple bouton qui ouvre une fenêtre.
  * 1. je choisis le verset des lectures qui m'a le plus parlé ;
- * 2. j'écris ce que je ressens, ce qu'il me dit pour aujourd'hui (gratuit, sans IA) ;
- * 3. si je veux, « Mon pain du jour » : le pain refait autour de MON verset (1 appel IA).
+ * 2. j'écris (ou je dicte au micro) ce que je ressens, ce qu'il me dit pour aujourd'hui (sans IA) ;
+ * 3. si je veux, « Mon pain du jour » : le pain refait autour de MON verset (1 appel IA), à partager en image.
  * Gardé sur l'appareil et sur le compte (clé « monpain:<date> »), donc l'IA ne tourne qu'une fois.
  */
 type Res = { titre: string; verset_dit: string; lien: string; pour_toi: string[]; a_retenir: string; priere: string };
 type Etat = { ri: number | null; v: number | null; ch?: number | null; note: string; res?: Res | null; t?: number };
 type Lecture = { reference: string; title?: string; book?: number; chapter?: number; verses?: Array<[number, string, number?]> };
 
-const vide: Etat = { ri: null, v: null, note: '' };
+/** Texte de l'IA affiché proprement : HTML échappé, seuls gras et italique gardés (balises ou **markdown**). */
+const joli = (s?: string | null) => rich(String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/&lt;(\/?)(b|strong|i|em)&gt;/gi, (_m, sl, t) => `<${sl}${/^(b|strong)$/i.test(t) ? 'strong' : 'em'}>`));
 
 export default function MonPain({ date, readings }: { date: string; readings: Lecture[] }) {
   const key = `monpain:${date}`;
-  const [e, setE] = useState<Etat>(vide);
+  const [open, setOpen] = useState(false);
+  const [e, setE] = useState<Etat>({ ri: null, v: null, note: '' });
+  const eRef = useRef(e); eRef.current = e;
   const [ri, setRi] = useState(0);
   const [etat, setEtat] = useState<'' | 'prep' | 'cle' | 'err'>('');
   const [msg, setMsg] = useState('');
@@ -54,7 +64,46 @@ export default function MonPain({ date, readings }: { date: string; readings: Le
   const vChoisi = choisie?.verses?.find(([n, , ch]) => n === e.v && (ch ?? null) === (e.ch ?? null));
   const refChoisie = choisie && vChoisi ? `${nom(choisie)} ${vChoisi[2] ?? choisie.chapter}.${vChoisi[0]}` : '';
 
-  const choisir = (n: number, ch?: number) => { garder({ ...e, ri, v: n, ch: ch ?? null, res: e.res && e.ri === ri && e.v === n ? e.res : null }, false); setSaved(false); };
+  const choisir = (n: number, ch?: number) => {
+    garder({ ...e, ri, v: n, ch: ch ?? null, res: e.res && e.ri === ri && e.v === n ? e.res : null }, false);
+    setSaved(false);
+  };
+
+  // ── Dictée au micro (reconnaissance vocale du navigateur, gratuite) ──
+  const recRef = useRef<any>(null);
+  const [ecoute, setEcoute] = useState(false);
+  const [micMsg, setMicMsg] = useState('');
+  const SR: any = typeof window !== 'undefined' ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) : null;
+  const dicter = () => {
+    if (ecoute) { recRef.current?.stop(); return; }
+    if (!SR) { setMicMsg('Ton navigateur ne propose pas la dictée ici : touche le micro de ton clavier pour parler.'); return; }
+    const rec = new SR();
+    rec.lang = 'fr-FR'; rec.continuous = true; rec.interimResults = true;
+    const base = eRef.current.note.trim() ? eRef.current.note.trimEnd() + ' ' : '';
+    let finals = '';
+    rec.onresult = (ev: any) => {
+      let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const t = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) finals += t; else interim += t;
+      }
+      setE(x => ({ ...x, note: (base + finals + interim).replace(/\s+/g, ' ') }));
+    };
+    rec.onerror = (er: any) => {
+      setEcoute(false);
+      if (er?.error === 'not-allowed' || er?.error === 'service-not-allowed') setMicMsg('Autorise le micro pour ce site, puis réessaie.');
+    };
+    rec.onend = () => { setEcoute(false); garder(eRef.current); };
+    try { rec.start(); recRef.current = rec; setEcoute(true); setMicMsg(''); setSaved(false); }
+    catch { setMicMsg('La dictée n’a pas pu démarrer : touche le micro de ton clavier pour parler.'); }
+  };
+  useEffect(() => () => { try { recRef.current?.stop(); } catch {} }, []);
+  useEffect(() => { if (!open) { try { recRef.current?.stop(); } catch {} } }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; };
+  }, [open]);
 
   const lancer = async () => {
     if (!vChoisi) return;
@@ -65,82 +114,124 @@ export default function MonPain({ date, readings }: { date: string; readings: Le
         body: JSON.stringify({ date, ref: refChoisie, verse: vChoisi[1], note: e.note })
       });
       const j = await r.json().catch(() => null);
-      if (r.ok && j?.titre) { garder({ ...e, res: j }); setEtat(''); return; }
+      if (r.ok && j?.titre) { garder({ ...eRef.current, res: j }); setEtat(''); return; }
       if (j?.needKey) { setEtat('cle'); setMsg(j.error ?? ''); return; }
       setEtat('err'); setMsg(j?.error ?? 'La préparation a échoué, réessaie dans un instant.');
     } catch { setEtat('err'); setMsg('La préparation a échoué, réessaie dans un instant.'); }
   };
 
+  // Le texte qui part sous l'image (le verset est déjà sur l'image).
+  const partage = e.res ? [
+    `✍️ ${plainText(e.res.titre)}`,
+    ...e.res.pour_toi.map(plainText),
+    `À RETENIR AUJOURD’HUI\n${plainText(e.res.a_retenir)}`,
+    `MA PRIÈRE\n${plainText(e.res.priere)}`,
+    `📖 Le pain du jour en entier :\n${SITE_URL}/jour/${date}`
+  ].join('\n\n') : '';
+
   if (!lectures.length) return null;
 
-  return (
-    <section className="card pad monpain" aria-labelledby="monpain-t">
-      <span className="kicker">Ma méditation du jour</span>
-      <h3 id="monpain-t" style={{ marginTop: 6 }}>Quel verset t’a le plus parlé ?</h3>
+  const fenetre = open && createPortal(
+    <div className="rsheet-back" onClick={() => setOpen(false)}>
+      <div className="rsheet md-sheet mp-sheet" onClick={ev => ev.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="mp-t">
+        <div className="rsheet-grip" />
+        <div className="md-top">
+          <span className="kicker">Ma méditation du jour</span>
+          <button className="vbar-x" onClick={() => setOpen(false)} aria-label="Fermer">✕</button>
+        </div>
+        <h3 id="mp-t" style={{ margin: '4px 0 0' }}>Quel verset t’a le plus parlé ?</h3>
 
-      <div className="mp-tabs" role="tablist">
-        {lectures.map((r, i) => (
-          <button key={i} role="tab" aria-selected={ri === i} className={`chip${ri === i ? ' on' : ''}`} onClick={() => setRi(i)}>
-            {nom(r)} {r.chapter}
+        <div className="mp-tabs" role="tablist">
+          {lectures.map((r, i) => (
+            <button key={i} role="tab" aria-selected={ri === i} className={`chip${ri === i ? ' on' : ''}`} onClick={() => setRi(i)}>
+              {nom(r)} {r.chapter}
+            </button>
+          ))}
+        </div>
+        <div className="mp-grid">
+          {lec?.verses?.map(([n, , ch]) => {
+            const on = e.ri === ri && e.v === n && (e.ch ?? null) === (ch ?? null);
+            return (
+              <button key={`${ch ?? ''}-${n}`} className={`mp-v${on ? ' on' : ''}`} onClick={() => choisir(n, ch)}
+                      aria-pressed={on} title={`${nom(lec)} ${ch ?? lec.chapter}.${n}`}>{ch ? `${ch}.${n}` : n}</button>
+            );
+          })}
+        </div>
+
+        {vChoisi
+          ? <blockquote className="mp-quote">« {vChoisi[1]} »<cite>{refChoisie}</cite></blockquote>
+          : <p className="ix-meta" style={{ marginTop: 10 }}>Touche un numéro pour choisir ton verset.</p>}
+
+        <div className="mp-lrow">
+          <label className="mp-l" htmlFor="mp-note">Ce que je ressens, ce que ce verset me dit pour aujourd’hui</label>
+          <button className={`mp-mic${ecoute ? ' on' : ''}`} onClick={dicter} aria-pressed={ecoute}
+                  aria-label={ecoute ? 'Arrêter la dictée' : 'Parler au lieu d’écrire'} title={ecoute ? 'Arrêter la dictée' : 'Parler au lieu d’écrire'}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" />
+            </svg>
+            <span>{ecoute ? 'J’écoute…' : 'Parler'}</span>
           </button>
-        ))}
-      </div>
-      <div className="mp-grid">
-        {lec?.verses?.map(([n, , ch]) => {
-          const on = e.ri === ri && e.v === n && (e.ch ?? null) === (ch ?? null);
-          return (
-            <button key={`${ch ?? ''}-${n}`} className={`mp-v${on ? ' on' : ''}`} onClick={() => choisir(n, ch)}
-                    aria-pressed={on} title={`${nom(lec)} ${ch ?? lec.chapter}.${n}`}>{ch ? `${ch}.${n}` : n}</button>
-          );
-        })}
-      </div>
-
-      {vChoisi && (
-        <blockquote className="mp-quote">
-          « {vChoisi[1]} »
-          <cite>{refChoisie}</cite>
-        </blockquote>
-      )}
-
-      <label className="mp-l" htmlFor="mp-note">Ce que je ressens, ce que ce verset me dit pour aujourd’hui</label>
-      <textarea id="mp-note" className="field" rows={4} value={e.note}
-                placeholder="Écris simplement, comme dans un carnet : ce qui te touche, ce qui te bouscule, ce que tu veux vivre aujourd’hui…"
-                onChange={ev => { setE({ ...e, note: ev.target.value }); setSaved(false); }}
-                onBlur={() => garder(e)} />
-
-      <div className="share-grid" style={{ marginTop: 12 }}>
-        <button className="btn" disabled={!vChoisi && !e.note.trim()} onClick={() => { garder(e); setSaved(true); }}>
-          {saved ? '✓ Méditation gardée' : 'Garder ma méditation'}
-        </button>
-        <button className="btn primary" disabled={!vChoisi || etat === 'prep'} onClick={lancer}>
-          {e.res ? '✦ Refaire mon pain du jour' : '✦ Mon pain du jour avec ce verset'}
-        </button>
-      </div>
-      {!vChoisi && <p className="ix-meta" style={{ marginTop: 8 }}>Touche un numéro de verset pour le choisir.</p>}
-
-      {etat === 'prep' && <BookLoader label="Préparation de ton pain du jour" />}
-      {etat === 'cle' && (
-        <div className="mp-msg">
-          <p>{msg || 'Ajoute ta clé Gemini gratuite pour préparer ton pain du jour.'}</p>
-          <button className="btn sm primary" onClick={openAiSetup}>Configurer mon assistant IA</button>
         </div>
-      )}
-      {etat === 'err' && <div className="mp-msg"><p>{msg}</p><button className="btn sm" onClick={lancer}>Réessayer</button></div>}
+        <textarea id="mp-note" className="field" rows={4} value={e.note}
+                  placeholder="Écris ou parle simplement, comme dans un carnet : ce qui te touche, ce qui te bouscule, ce que tu veux vivre aujourd’hui…"
+                  onChange={ev => { const note = ev.target.value; setE(x => ({ ...x, note })); setSaved(false); }}
+                  onBlur={() => garder(eRef.current)} />
+        {micMsg && <p className="ix-meta" style={{ marginTop: 6 }}>{micMsg}</p>}
 
-      {e.res && etat !== 'prep' && (
-        <div className="mp-res">
-          <span className="kicker">Mon pain du jour · {refChoisie}</span>
-          <h3>{e.res.titre}</h3>
-          <h4>Ce que dit ce verset</h4>
-          <p>{e.res.verset_dit}</p>
-          <h4>Le lien avec le pain du jour</h4>
-          <p>{e.res.lien}</p>
-          <h4>Pour toi, aujourd’hui</h4>
-          {e.res.pour_toi.map((p, i) => <p key={i}>{p}</p>)}
-          <div className="mp-retenir"><span className="kicker">À retenir</span><p>{e.res.a_retenir}</p></div>
-          <div className="mp-priere"><span className="kicker">Ma prière</span><p>{e.res.priere}</p></div>
+        <div className="share-grid" style={{ marginTop: 12 }}>
+          <button className="btn" disabled={!vChoisi && !e.note.trim()} onClick={() => { garder(eRef.current); setSaved(true); }}>
+            {saved ? '✓ Méditation gardée' : 'Garder ma méditation'}
+          </button>
+          <button className="btn primary" disabled={!vChoisi || etat === 'prep'} onClick={lancer}>
+            {e.res ? '✦ Refaire mon pain du jour' : '✦ Mon pain du jour avec ce verset'}
+          </button>
         </div>
-      )}
-    </section>
+
+        {etat === 'prep' && <BookLoader label="Préparation de ton pain du jour" />}
+        {etat === 'cle' && (
+          <div className="mp-msg">
+            <p>{msg || 'Ajoute ta clé Gemini gratuite pour préparer ton pain du jour.'}</p>
+            <button className="btn sm primary" onClick={openAiSetup}>Configurer mon assistant IA</button>
+          </div>
+        )}
+        {etat === 'err' && <div className="mp-msg"><p>{msg}</p><button className="btn sm" onClick={lancer}>Réessayer</button></div>}
+
+        {e.res && etat !== 'prep' && (
+          <div className="mp-res">
+            <span className="kicker">Mon pain du jour · {refChoisie}</span>
+            <h3 dangerouslySetInnerHTML={{ __html: joli(e.res.titre) }} />
+            <h4>Ce que dit ce verset</h4>
+            <p dangerouslySetInnerHTML={{ __html: joli(e.res.verset_dit) }} />
+            <h4>Le lien avec le pain du jour</h4>
+            <p dangerouslySetInnerHTML={{ __html: joli(e.res.lien) }} />
+            <h4>Pour toi, aujourd’hui</h4>
+            {e.res.pour_toi.map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: joli(p) }} />)}
+            <div className="mp-retenir"><span className="kicker">À retenir</span><p dangerouslySetInnerHTML={{ __html: joli(e.res.a_retenir) }} /></div>
+            <div className="mp-priere"><span className="kicker">Ma prière</span><p dangerouslySetInnerHTML={{ __html: joli(e.res.priere) }} /></div>
+            {vChoisi && (
+              <div className="mp-share">
+                <VerseShareButton text={vChoisi[1]} refLabel={refChoisie} message={partage}
+                                  label="Partager mon pain du jour · image + méditation" className="btn primary sm" />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body
+  );
+
+  return (
+    <div className="mp-entry">
+      <button className="btn mp-open" onClick={() => setOpen(true)}>
+        <span aria-hidden>✍️</span> Ma méditation
+      </button>
+      <p className="mp-hint">
+        {e.res && refChoisie
+          ? <>Ton pain du jour : <b dangerouslySetInnerHTML={{ __html: joli(e.res.titre) }} /> ({refChoisie})</>
+          : refChoisie ? <>Ton verset du jour : {refChoisie}</> : 'Choisis le verset qui t’a parlé, écris ou dis ce que tu ressens.'}
+      </p>
+      {fenetre}
+    </div>
   );
 }
