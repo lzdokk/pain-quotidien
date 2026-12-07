@@ -283,7 +283,7 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
     return cats ? PHOTOS.filter(ph => ph.cats?.some(c => cats.includes(c))) : PHOTOS;
   })();
   // Banque en ligne (Pexels, ou Openverse domaine public) : cherchée quand on tape un mot.
-  const [web, setWeb] = useState<{ q: string; photos: Array<{ id: string; thumb: string; full: string; credit: string }>; load: boolean; src?: string }>({ q: '', photos: [], load: false });
+  const [web, setWeb] = useState<{ q: string; photos: Array<{ id: string; thumb: string; full: string; credit: string; author?: string; authorUrl?: string; photoUrl?: string; dl?: string }>; load: boolean; src?: string }>({ q: '', photos: [], load: false });
   useEffect(() => {
     const q = gq.trim();
     if (!galerie || q.length < 2) { setWeb(w => ({ ...w, q, photos: q ? w.photos : [], load: false })); return; }
@@ -296,11 +296,14 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
     return () => clearTimeout(t);
   }, [gq, galerie]);
   const [webBusy, setWebBusy] = useState<string | null>(null);
-  const pickWeb = async (p: { id: string; full: string }) => {
+  // Crédit de la photo en ligne choisie (Unsplash exige de nommer le photographe, avec un lien).
+  const [credit, setCredit] = useState<{ author?: string; authorUrl?: string; photoUrl?: string; credit: string } | null>(null);
+  const pickWeb = async (p: { id: string; full: string; credit: string; author?: string; authorUrl?: string; photoUrl?: string; dl?: string }) => {
     setWebBusy(p.id);
+    if (p.dl) fetch('/api/photos/download', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dl: p.dl }) }).catch(() => {});
     const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = `/api/photos/img?u=${encodeURIComponent(p.full)}`; }).catch(() => null);
     setWebBusy(null);
-    if (img) { set({ photo: img, bg: `web:${p.id}` }); setGalerie(false); }
+    if (img) { set({ photo: img, bg: `web:${p.id}` }); setCredit(p); setGalerie(false); }
   };
   const pickLib = async (id: string) => {
     const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = photoUrl(id); }).catch(() => null);
@@ -414,6 +417,12 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
         </div>
         {scenes.length > 0 && (
           <>
+            {o.bg.startsWith('web:') && credit && (
+              <p className="vi-credit">
+                Photo&nbsp;: {credit.authorUrl ? <a href={credit.authorUrl} target="_blank" rel="noopener noreferrer">{credit.author}</a> : credit.credit}
+                {credit.photoUrl && <> sur <a href={credit.photoUrl} target="_blank" rel="noopener noreferrer">Unsplash</a></>}
+              </p>
+            )}
             <div className="vi-k vi-k-row">Fonds pour ce verset
               <button className="linkbtn vi-all" onClick={() => setGalerie(true)}>Toutes les images ›</button>
             </div>
@@ -471,6 +480,9 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
                             {webBusy === p.id && <span className="vi-gal-busy">…</span>}
                           </button>
                         ))}
+                        {web.src === 'Unsplash' && web.photos.length > 0 && (
+                          <p className="vi-gal-src">Photos fournies par <a href="https://unsplash.com/?utm_source=pain_de_vie&utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a> · touche longuement une photo pour voir son auteur.</p>
+                        )}
                         {!web.load && web.photos.length === 0 && galeriePhotos.length === 0 && <p className="ix-meta">Aucune image trouvée pour « {gq} ».</p>}
                       </div>
                     </>

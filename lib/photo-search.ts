@@ -3,10 +3,16 @@
  * - Pexels si la clé PEXELS_API_KEY est posée sur Vercel (photos libres, sans attribution obligatoire, recherche en français).
  * - Sinon Openverse (sans clé), limité au domaine public (CC0 / PDM) pour rester libre de droits.
  */
-export type WebPhoto = { id: string; thumb: string; full: string; credit: string; source: 'Pexels' | 'Openverse' };
+export type WebPhoto = {
+  id: string; thumb: string; full: string; credit: string; source: 'Unsplash' | 'Pexels' | 'Openverse';
+  /** Unsplash : lien vers le photographe et la photo (attribution obligatoire), et le « déclencheur » de téléchargement. */
+  author?: string; authorUrl?: string; photoUrl?: string; dl?: string;
+};
+/** Liens d'attribution Unsplash (paramètres demandés par leurs règles). */
+const UTM = 'utm_source=pain_de_vie&utm_medium=referral';
 
 /** Hôtes d'images autorisés pour le relais /api/photos/img (rien d'autre n'est chargé). */
-export const HOTES_OK = [/^images\.pexels\.com$/, /^live\.staticflickr\.com$/, /^farm\d+\.staticflickr\.com$/,
+export const HOTES_OK = [/^images\.unsplash\.com$/, /^images\.pexels\.com$/, /^live\.staticflickr\.com$/, /^farm\d+\.staticflickr\.com$/,
   /^upload\.wikimedia\.org$/, /^api\.openverse\.org$/, /^api\.openverse\.engineering$/];
 
 // Openverse indexe surtout des mots-clés anglais : petit dictionnaire des mots les plus utiles.
@@ -33,7 +39,24 @@ export const enAnglais = (q: string) => {
 };
 
 export const diag: Record<string, any> = {};
+/** Fournisseur actif : Unsplash (clé UNSPLASH_ACCESS_KEY), sinon Pexels (PEXELS_API_KEY), sinon Openverse. */
+export const sourcePhotos = () => process.env.UNSPLASH_ACCESS_KEY ? 'Unsplash' : process.env.PEXELS_API_KEY ? 'Pexels' : 'Openverse';
+
 export async function chercherPhotos(q: string): Promise<WebPhoto[]> {
+  const uk = process.env.UNSPLASH_ACCESS_KEY;
+  if (uk) {
+    const u = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&lang=fr&orientation=portrait&per_page=30&content_filter=high`;
+    const r = await fetch(u, { headers: { Authorization: `Client-ID ${uk}`, 'Accept-Version': 'v1' }, next: { revalidate: 86400 } });
+    if (r.ok) {
+      const j = await r.json();
+      return (j.results ?? []).map((p: any) => ({
+        id: `us${p.id}`, thumb: p.urls?.small, full: p.urls?.regular,
+        credit: `${p.user?.name ?? 'Unsplash'} · Unsplash`, source: 'Unsplash' as const,
+        author: p.user?.name, authorUrl: p.user?.links?.html ? `${p.user.links.html}?${UTM}` : undefined,
+        photoUrl: `https://unsplash.com/?${UTM}`, dl: p.links?.download_location
+      })).filter((p: WebPhoto) => p.thumb && p.full);
+    }
+  }
   const key = process.env.PEXELS_API_KEY;
   if (key) {
     const u = `https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&locale=fr-FR&orientation=portrait&per_page=40`;
