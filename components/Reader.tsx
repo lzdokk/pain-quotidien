@@ -34,6 +34,7 @@ const VerseImage = dynamic(() => import('./VerseImage'), { ssr: false });
 import { ThemeButton } from './ThemeSheet';
 import { FONDS, readLook, saveLook, readLookPhoto, saveLookPhoto, type Look, LOOK_DEFAULT } from '@/lib/reader-look';
 const EtudeLivres = dynamic(() => import('./EtudeLivres'), { ssr: false, loading: () => <BookLoader /> });
+const Atelier = dynamic(() => import('./Atelier'), { ssr: false, loading: () => <BookLoader /> });
 import WordsBrowser from './WordsBrowser';
 import VerseTools from './VerseTools';
 import { getStudyList, getChapterStudy, kindLabel, type StudyList } from '@/lib/study-client';
@@ -84,8 +85,11 @@ const chapterCache = new Map<string, Chap>();
 const svg = (d: JSX.Element, sw = 1.8) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
 const IC_ETUDE = svg(<><path d="M12 6.5C10.5 5 8 4.5 4 5v13c4-.5 6.5 0 8 1.5 1.5-1.5 4-2 8-1.5V5c-4-.5-6.5 0-8 1.5zM12 6.5V19" /></>);
 const IC_MEDITER = svg(<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0012 3z" />, 1.7);
-/** Bouton + : uniquement les outils GÉNÉRAUX. Tout ce qui touche au texte (verset ou chapitre) est dans le volet du verset. */
-const FABS: Array<{ k: 'importants' | 'search' | 'look' | 'theme'; l: string; ic: JSX.Element }> = [
+/** Bouton + : les outils du CHAPITRE (méditer, Bible d'étude, mots clés) puis les outils généraux. */
+const FABS: Array<{ k: 'method' | 'etude' | 'strong' | 'importants' | 'search' | 'look' | 'theme'; l: string; ic: JSX.Element }> = [
+  { k: 'method', l: 'Méditer le chapitre', ic: IC_MEDITER },
+  { k: 'etude', l: 'Bible d’étude', ic: IC_ETUDE },
+  { k: 'strong', l: 'Mots clés (Strong)', ic: <span className="fab-he">א</span> },
   { k: 'importants', l: 'Versets importants', ic: <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5 6.7 19.4l1.2-5.9L3.4 9.4l6-.7z" /></svg> },
   { k: 'search', l: 'Rechercher', ic: svg(<><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></>) },
   { k: 'look', l: 'Apparence de lecture', ic: svg(<><path d="M12 3a9 9 0 100 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6H16a5 5 0 005-5C21 6.6 17 3 12 3z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7.5" r="1" /><circle cx="14.5" cy="7.5" r="1" /></>) },
@@ -173,7 +177,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   const [sheet, setSheet] = useState<null | 'book' | 'version' | 'verse'>(null); // feuilles (livre / version / aller au verset)
   const [sheetBook, setSheetBook] = useState<number | null>(null); // livre deplie dans la feuille
   // Onglets de la page : lecture du jour / parcours / Bible.
-  type Tab = 'jour' | 'parcours' | 'bible' | 'recherche' | 'etude';
+  type Tab = 'jour' | 'parcours' | 'bible' | 'recherche' | 'etude' | 'atelier';
   const [tab, setTabState] = useState<Tab>('bible');
   const setTab = (t: Tab) => {
     const v: Tab = t === 'jour' ? 'parcours' : t;
@@ -517,8 +521,8 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
       const hasRef = qs.get('ref');
       const savedTab = sessionStorage.getItem('pq-tab');
       const wanted = qs.get('tab');
-      if (wanted === 'etude' || wanted === 'recherche' || wanted === 'parcours') setTabState(wanted as Tab);
-      else if (!hasRef && (savedTab === 'recherche' || savedTab === 'etude')) setTabState(savedTab as Tab);
+      if (wanted === 'etude' || wanted === 'recherche' || wanted === 'parcours' || wanted === 'atelier') setTabState(wanted as Tab);
+      else if (!hasRef && (savedTab === 'recherche' || savedTab === 'etude' || savedTab === 'atelier')) setTabState(savedTab as Tab);
       if (qs.get('vue') === 'livres') setTabState('parcours');
       if (qs.get('fiche')) setFiche(qs.get('fiche'));
       if (qs.get('lexique')) { setTabState('recherche'); setLexOpen(true); }
@@ -786,7 +790,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
       <div style={{ height: 18 }} />
 
       <div className="page-tabs four" role="tablist">
-        {([['bible', 'Bible'], ['etude', 'Étude'], ['recherche', 'Recherche'], ['parcours', 'Parcours']] as const).map(([k, l]) => (
+        {([['bible', 'Bible'], ['etude', 'Étude'], ['recherche', 'Recherche'], ['parcours', 'Parcours'], ['atelier', 'Atelier']] as const).map(([k, l]) => (
           <button key={k} role="tab" className="page-tab" aria-selected={tab === k}
                   onClick={() => { setTab(k); setBubble(null); }}>{l}</button>
         ))}
@@ -934,6 +938,10 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         </>
       )}
 
+      {tab === 'atelier' && (
+        <Atelier book={book} chapter={chapter} bookName={bookName}
+                 onRead={(b, c) => { setBook(b); setChapter(c); setTarget(null); setTab('bible'); setTimeout(() => document.getElementById('lecteur')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }} />
+      )}
       {tab === 'recherche' && (
         <>
           <div className="card pad srch-card">
@@ -1180,7 +1188,6 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         )}
         {!loading && verses.length > 0 && !compareWith && (
           <div className="chap-lu">
-            {outilsChapitre()}
             <button className={`btn${estLu(book, chapter) ? ' on' : ''}`} onClick={() => marquerLu(book, chapter, !estLu(book, chapter))}>
               {estLu(book, chapter) ? '✓ Chapitre lu' : 'J’ai lu ce chapitre'}
             </button>
@@ -1438,6 +1445,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                 setTimeout(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); (document.querySelector('.srch-card input') as HTMLInputElement | null)?.focus(); }, 80);
                 return;
               }
+              if (f.k === 'method') setMedInit(null);
               setBubble(f.k);
             }}>
               <span className="rfab-l">{f.l}</span>

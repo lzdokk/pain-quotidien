@@ -692,3 +692,54 @@ html[data-mode="soir"] .vi-chips button.on{color:#0E141A}
 .vi-credit{margin:10px 0 0;font-size:12.5px;color:var(--ink-3)}
 .vi-credit a,.vi-gal-src a{color:var(--accent);text-decoration:underline}
 .vi-gal-src{grid-column:1/-1;font-size:12px;color:var(--ink-3);margin:4px 0 0}
+
+/* Méditer : « ce que le texte me dit » (cases) et « Ma prière » */
+.md-find{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 6px}
+.md-find-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface);font:inherit;cursor:pointer;transition:background .2s,border-color .2s}
+.md-find-b b{font-size:14.5px;color:var(--ink)}
+.md-find-b span{font-size:12.5px;color:var(--ink-3)}
+.md-find-b.on{border-color:var(--accent);background:var(--accent-soft)}
+.md-priere{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--accent-soft)}
+.md-priere p{margin:0 0 6px;font-family:var(--serif);font-style:italic;font-size:16.5px;line-height:1.55}
+.md-priere .btn{margin-top:6px}
+.fab-he{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1}
+
+/* ── Atelier homilétique ── */
+.atelier{display:flex;flex-direction:column;gap:14px}
+.at-head h2{margin:6px 0 4px}
+.at-seg{display:flex;gap:6px;margin-top:14px;padding:4px;border-radius:99px;background:var(--surface-2);width:fit-content;max-width:100%}
+.at-seg button{border:0;background:transparent;padding:8px 14px;border-radius:99px;font:inherit;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.at-seg button.on{background:var(--accent);color:#fff}
+.at-seg button:disabled{opacity:.45;cursor:default}
+html[data-mode="soir"] .at-seg button.on{color:#0E141A}
+.at-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.at-row .field{flex:1 1 220px}
+.at-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.at-pass{display:grid;gap:10px;margin-top:10px}
+.at-p{padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.at-p b{font-family:var(--serif);font-size:18px}
+.at-p p{margin:6px 0;color:var(--ink-2);line-height:1.5}
+.at-p small{display:block;color:var(--accent);font-weight:600}
+.at-p-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.at-sh{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px}
+.at-sh .at-aide{flex:1 1 100%}
+.at-sh>div{flex:1;display:flex;flex-direction:column}
+.at-sh b{font-size:16.5px}
+.at-sh small{color:var(--ink-3);font-size:13px}
+.at-q{flex:none;width:30px;height:30px;border-radius:99px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:800;cursor:pointer}
+.at-q[aria-expanded="true"]{background:var(--accent);color:#fff}
+.at-aide{margin:10px 0 2px;padding:10px 14px;border-radius:14px;background:var(--accent-soft)}
+.at-aide ul{margin:0;padding-left:18px}
+.at-aide li{margin:4px 0;line-height:1.5}
+.at-step .ix-meta{margin:8px 0 4px}
+.at-f{display:block;margin-top:10px}
+.at-f>span{display:block;font-weight:600;font-size:14px;margin-bottom:5px;color:var(--ink)}
+.at-prog{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:14px}
+.at-prog span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.at-go{text-align:center}
+.at-go .btn{max-width:100%}
+.at-bilan h4{margin:12px 0 4px}
+.at-bilan ul{margin:0;padding-left:20px}
+.at-bilan li{margin:5px 0;line-height:1.5}
+.at-warn{color:#b4552d}
+.at-partage p{line-height:1.7;font-size:16px}

@@ -60,3 +60,26 @@ export const MEDITER_ETAPES: Array<[string, string]> = [
   ['M’examiner', 'faire une introspection'],
   ['Pratiquer', 'que dois-je changer dans ma vie aujourd’hui ?']
 ];
+
+/**
+ * LE CHEMIN DE MÉDITATION (d'après « Comment lire la Bible chaque jour ? ») :
+ * comprendre, trouver ce que dit le texte, garder le verset qui frappe, puis le prier.
+ */
+export const CHEMIN_COMPRENDRE: Array<[string, string]> = [
+  ['sujet', 'De quoi ou de qui parlent ces versets ?'],
+  ['dieu', 'Qu’est-ce que ce passage m’apprend sur Dieu ?']
+];
+export const CHEMIN_TROUVER: Array<[string, string, string]> = [
+  ['exemple', 'Un exemple', 'à suivre ou à ne pas suivre'],
+  ['ordre', 'Un ordre', 'auquel obéir'],
+  ['promesse', 'Une promesse', 'à recevoir'],
+  ['avertissement', 'Un avertissement', 'à prendre au sérieux'],
+  ['verite', 'Une vérité', 'que Dieu me révèle'],
+  ['echos', 'D’autres passages', 'qui m’aident à comprendre']
+];
+export const CHEMIN_PRIERE: Array<[string, string, string]> = [
+  ['repentir', 'Dont j’ai à me repentir', 'Ce que je confesse…'],
+  ['remercier', 'Pour lequel le remercier et le louer', 'Merci pour…'],
+  ['croire', 'Auquel croire et obéir', 'Je crois que… Je vais…'],
+  ['demander', 'À lui demander', 'Je te demande…']
+];

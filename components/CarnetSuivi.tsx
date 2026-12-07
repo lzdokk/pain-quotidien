@@ -11,6 +11,12 @@ const ETAPES_K = ['paraphraser', 'personnaliser', 'confesser', 'examiner', 'prat
 export function texteEntree(e: EntreeSuivi) {
   const l: string[] = [`${e.ref}${e.versets.length ? ` (v. ${etiquetteVersets(e.versets)})` : ''}`, `${jour(e.t)} · ${e.parcours.label}`, ''];
   if (e.versets.length) { l.push(...e.versets.map(([n, t]) => `${n}. ${t}`), ''); }
+  if (e.reponses) {
+    e.reponses.forEach(([q, a]) => l.push(`${q}\n${a}`, ''));
+    if (e.etapes.confesse) l.push('✓ Verset proclamé à haute voix', '');
+    if (e.priere) l.push('Ma prière', e.priere);
+    return l.join('\n').trim();
+  }
   MEDITER_QUESTIONS.forEach((q, i) => { if (e.questions[i]) l.push(`${q}\n${e.questions[i]}`, ''); });
   ETAPES_K.forEach((k, i) => {
     const v = e.etapes[k]; const titre = MEDITER_ETAPES[i + 1][0];
@@ -33,7 +39,7 @@ function Entree({ e, onGoto }: { e: EntreeSuivi; onGoto: (b: number, c: number) 
         <span className="cs-ref">{e.ref}{e.versets.length ? <small> · v. {etiquetteVersets(e.versets)}</small> : null}</span>
         <span className="cs-p">{e.parcours.label}</span>
         {!ouvert && (e.etapes.pratiquer || e.versets[0]) && (
-          <span className="cs-peek">{e.etapes.pratiquer ? `Pratiquer : ${e.etapes.pratiquer}` : `« ${e.versets[0][1]} »`}</span>
+          <span className="cs-peek">{e.etapes.pratiquer ? `${e.reponses ? 'Aujourd’hui' : 'Pratiquer'} : ${e.etapes.pratiquer}` : `« ${e.versets[0][1]} »`}</span>
         )}
         <i className="cs-chev">{ouvert ? '−' : '+'}</i>
       </button>
@@ -42,13 +48,21 @@ function Entree({ e, onGoto }: { e: EntreeSuivi; onGoto: (b: number, c: number) 
           {e.versets.length > 0 && (
             <div className="md-quote">{e.versets.map(([n, t]) => <p key={n}><sup>{n}</sup> {t}</p>)}</div>
           )}
-          {qs.length > 0 && (
+          {e.reponses && (
+            <>
+              <dl className="cs-dl">{e.reponses.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}
+                {e.etapes.confesse && <div><dt>Le verset</dt><dd>✓ Proclamé à haute voix</dd></div>}
+              </dl>
+              {e.priere && <div className="md-priere"><div className="md-k">Ma prière</div>{e.priere.split('\n').map((x, i) => <p key={i}>{x}</p>)}</div>}
+            </>
+          )}
+          {!e.reponses && qs.length > 0 && (
             <>
               <div className="md-k">Les questions</div>
               <dl className="cs-dl">{qs.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
             </>
           )}
-          {(et.length > 0 || e.etapes.confesse) && (
+          {!e.reponses && (et.length > 0 || e.etapes.confesse) && (
             <>
               <div className="md-k">Les étapes</div>
               <dl className="cs-dl">

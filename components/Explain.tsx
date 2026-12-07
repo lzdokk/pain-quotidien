@@ -5,7 +5,8 @@ import { aiFetch } from '@/lib/ai-key';
 import NeedKey from './NeedKey';
 import R from '@/components/R';
 import { rich } from '@/lib/rich';
-import { meditationText } from '@/lib/meditation-text';
+import { meditationText, plainText } from '@/lib/meditation-text';
+import { SITE_URL } from '@/lib/site';
 import dynamic from 'next/dynamic';
 const VerseImage = dynamic(() => import('./VerseImage'), { ssr: false });
 
@@ -44,6 +45,23 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
     if (nav?.share) { try { await nav.share({ title: reference, text: body }); return; } catch (e: any) { if (e?.name === 'AbortError') return; } }
     try { await nav?.clipboard?.writeText(body); setShared(true); setTimeout(() => setShared(false), 1800); } catch {}
   };
+
+  // Ma question et la réponse de l'assistant, prêtes à partager (le verset est sur l'image, ou en tête du texte).
+  const [imgQ, setImgQ] = useState(false);
+  const [sharedQ, setSharedQ] = useState(false);
+  const texteQR = (avecVerset: boolean) => [
+    avecVerset && text ? `« ${plainText(text)} » — ${reference}` : `📖 ${reference}`,
+    `❓ ${q.trim()}`,
+    plainText(answer ?? ''),
+    `Médité avec Pain de Vie : ${SITE_URL}`
+  ].filter(Boolean).join('\n\n');
+  const partagerQR = async () => {
+    const body = texteQR(true);
+    const nav: any = typeof navigator !== 'undefined' ? navigator : null;
+    if (nav?.share) { try { await nav.share({ title: reference, text: body }); return; } catch (e: any) { if (e?.name === 'AbortError') return; } }
+    try { await nav?.clipboard?.writeText(body); setSharedQ(true); setTimeout(() => setSharedQ(false), 1800); } catch {}
+  };
+  const joli = (x: string) => rich(x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 
   const ask = async () => {
     if (!q.trim() || asking) return;
@@ -179,7 +197,11 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
             {askKey && <NeedKey what="une réponse" />}
             {answer && (
               <div className="ex-answer">
-                {answer.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
+                {answer.split('\n').filter(Boolean).map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: joli(p) }} />)}
+                <div className="share-grid" style={{ marginTop: 10 }}>
+                  {text && <button className="btn sm primary" onClick={() => setImgQ(true)}>Image + ma question ›</button>}
+                  <button className="btn sm" onClick={partagerQR}>{sharedQ ? 'Copié ✓' : 'Partager ma question et la réponse ›'}</button>
+                </div>
               </div>
             )}
           </div>
@@ -188,7 +210,8 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
     </div>
   );
 
-  const imgSheet = img && text ? <VerseImage text={text} refLabel={reference} message={fullText()} onClose={() => setImg(false)} /> : null;
+  const imgSheet = img && text ? <VerseImage text={text} refLabel={reference} message={fullText()} onClose={() => setImg(false)} />
+    : imgQ && text ? <VerseImage text={text} refLabel={reference} message={texteQR(false)} onClose={() => setImgQ(false)} /> : null;
   // Volet sous le verset : pas d'overlay, le contenu se glisse dans le flux.
   if (inline) return <>{inner}{imgSheet}</>;
 

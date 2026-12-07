@@ -2,7 +2,7 @@
 import BookLoader from './BookLoader';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MEDITER_QUESTIONS, MEDITER_ETAPES } from '@/lib/reading-guide';
+import { CHEMIN_COMPRENDRE, CHEMIN_TROUVER, CHEMIN_PRIERE } from '@/lib/reading-guide';
 import { ficheChapitre } from '@/lib/fiches-chapitres';
 import { aiFetch } from '@/lib/ai-key';
 import { ajouter, entrees, abonner, etiquetteVersets, type EntreeSuivi } from '@/lib/suivi-carnet';
@@ -11,9 +11,10 @@ import R from './R';
 import { useSuivi } from './EtudierProgress';
 
 /**
- * MÉDITER UN CHAPITRE : l'aide du chapitre, une zone de réponse par question,
- * les six étapes (le verset choisi d'abord), puis « Valider » ajoute la méditation
- * au carnet de suivi, rattachée au parcours du jour.
+ * MÉDITER UN CHAPITRE, en suivant le chemin « Comment lire la Bible chaque jour ? » :
+ * 1. comprendre (2 questions) ; 2. ce que dit le texte (exemple, ordre, promesse, avertissement…) ;
+ * 3. le verset qui me frappe ; 4. pour ma prière (me repentir, remercier, croire et obéir, demander),
+ * qui compose MA prière ; 5. aujourd'hui. « Valider » l'ajoute au carnet de suivi.
  * Le brouillon reste sur l'appareil tant qu'il n'est pas validé.
  */
 export type Contexte = { id: string; label: string };
@@ -23,10 +24,28 @@ type Aide = {
   parler?: { phrase: string; question: string };
 };
 type Brouillon = {
-  q: string[]; sel: number[]; par: string; per: string; conf: string; confesse: boolean; exa: string; pra: string; ctx?: string;
+  sel: number[]; per: string; confesse: boolean; pra: string; ctx?: string;
+  r: Record<string, string>;        // réponses du chemin (sujet, dieu, exemple…, repentir…)
+  ouverts: string[];                // ce que j'ai trouvé dans le texte (cases touchées)
 };
-const VIDE: Brouillon = { q: ['', '', '', '', '', ''], sel: [], par: '', per: '', conf: '', confesse: false, exa: '', pra: '' };
-const CHAMPS = ['par', 'per', 'conf', 'exa', 'pra'] as const;
+const VIDE: Brouillon = { sel: [], per: '', confesse: false, pra: '', r: {}, ouverts: [] };
+
+/** MA prière, composée à partir de mes réponses (sans IA) : adorer, confesser, remercier, croire, demander. */
+export function composerPriere(r: Record<string, string>, per: string) {
+  const t = (k: string) => (r[k] ?? '').trim().replace(/[.\s]+$/, '');
+  const l: string[] = ['Seigneur, je t’adore.'];
+  if (per.trim()) l.push(per.trim().replace(/\s+$/, ''));
+  if (t('repentir')) l.push(`Je te confesse : ${t('repentir')}. Merci de me pardonner et de me relever.`);
+  if (t('remercier')) l.push(`Merci pour ${t('remercier').replace(/^merci (pour|de)\s*/i, '')}.`);
+  if (t('croire')) l.push(`Je crois ta Parole et je veux t’obéir : ${t('croire')}.`);
+  if (t('demander')) {
+    const d = t('demander').replace(/^je te demande\s*:?\s*/i, '');
+    l.push(/^(de |d’|d'|que |qu’|qu')/i.test(d) ? `Je te demande ${d}.` : `Je te demande : ${d}.`);
+  }
+  if (l.length === 1) return '';
+  l.push('Au nom de Yéshoua (Jésus), amen.');
+  return l.join('\n');
+}
 
 /** L'aide d'un chapitre : la fiche écrite à la main si elle existe, sinon celle préparée à la demande. */
 function useAide(book: number, chapter: number) {
@@ -105,7 +124,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
 
   useEffect(() => {
     let d: Brouillon = { ...VIDE };
-    try { const j = JSON.parse(localStorage.getItem(cle) || 'null'); if (j) d = { ...VIDE, ...j }; } catch {}
+    try { const j = JSON.parse(localStorage.getItem(cle) || 'null'); if (j) d = { ...VIDE, ...j, r: { ...(j.r ?? {}) }, ouverts: j.ouverts ?? [] }; } catch {}
     if (initialSel.length) d.sel = [...new Set([...d.sel, ...initialSel])].sort((x, y) => x - y);
     setB(d); setFait(null);
   }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -125,7 +144,10 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
   };
   const ctx = contextes.find(c => c.id === (b.ctx ?? defaut)) ?? contextes[0];
   const choisis = useMemo(() => b.sel.map(n => [n, verses.find(v => v.verse === n)?.text ?? ''] as [number, string]), [b.sel, verses]);
-  const rempli = b.sel.length > 0 || b.q.some(x => x.trim()) || CHAMPS.some(k => (b[k] as string).trim()) || b.confesse;
+  const rempli = b.sel.length > 0 || Object.values(b.r).some(x => x.trim()) || !!b.per.trim() || !!b.pra.trim() || b.confesse;
+  const priere = composerPriere(b.r, b.per);
+  const setR = (k: string, v: string) => maj({ r: { ...b.r, [k]: v } });
+  const [copiee, setCopiee] = useState(false);
 
   const valider = () => {
     const e: EntreeSuivi = {
@@ -134,8 +156,16 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
       parcours: { id: ctx.id, label: ctx.label },
       book, chapter, ref: `${bookName} ${chapter}`,
       versets: choisis,
-      questions: b.q.map(x => x.trim()),
-      etapes: { paraphraser: b.par.trim(), personnaliser: b.per.trim(), confesser: b.conf.trim(), confesse: b.confesse, examiner: b.exa.trim(), pratiquer: b.pra.trim() }
+      questions: [],
+      etapes: { paraphraser: '', personnaliser: b.per.trim(), confesser: '', confesse: b.confesse, examiner: '', pratiquer: b.pra.trim() },
+      reponses: [
+        ...CHEMIN_COMPRENDRE.map(([k, q]) => [q, b.r[k] ?? ''] as [string, string]),
+        ...CHEMIN_TROUVER.map(([k, t, d]) => [`${t} ${d}`, b.r[k] ?? ''] as [string, string]),
+        ['Le verset pour moi', b.per],
+        ...CHEMIN_PRIERE.map(([k, q]) => [`Ce que Dieu me montre ${q.charAt(0).toLowerCase()}${q.slice(1)}`, b.r[k] ?? ''] as [string, string]),
+        ['Aujourd’hui', b.pra]
+      ].map(([q, a]) => [q, a.trim()] as [string, string]).filter(([, a]) => a),
+      priere: priere || undefined
     };
     ajouter(e);
     lire(book, chapter); // méditer un chapitre le compte comme lu
@@ -232,54 +262,85 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
                   <button className="linkbtn md-more" onClick={() => setAideOuverte(o => !o)}>
                     {aideOuverte ? 'Réduire ‹' : 'Le découpage, où est Jésus, pour en parler ›'}
                   </button>
-                  <p className="md-note">Les boutons « Aide » sous chaque question montrent une piste. Écris d&rsquo;abord ta réponse.</p>
                 </>
               )}
             </section>
 
-            <p className="md-esprit">D&rsquo;abord, demande à l&rsquo;Esprit d&rsquo;ouvrir ton intelligence.</p>
+            <p className="md-esprit">D&rsquo;abord, prie : demande à l&rsquo;Esprit de t&rsquo;aider à comprendre sa Parole. Puis lis le passage avec soin.</p>
 
-            {/* ── Les questions ── */}
+            {/* ── 1. Comprendre ── */}
             <section className="md-card">
-              <div className="md-k">Se poser les questions</div>
-              {MEDITER_QUESTIONS.map((q, i) => (
-                <Champ key={q} n={i + 1} label={<b>{q}</b>} aide={aide?.questions[i]} value={b.q[i] ?? ''}
-                       onChange={v => maj({ q: b.q.map((x, j) => j === i ? v : x) })} />
+              <div className="md-k">1 · Comprendre le passage</div>
+              {CHEMIN_COMPRENDRE.map(([k, q], i) => (
+                <Champ key={k} n={i + 1} label={<b>{q}</b>} value={b.r[k] ?? ''} onChange={v => setR(k, v)} />
               ))}
             </section>
 
-            {/* ── Les six étapes ── */}
+            {/* ── 2. Ce que dit le texte ── */}
             <section className="md-card">
-              <div className="md-k">Puis, les six étapes</div>
-              <div className="md-champ">
-                <div className="md-l"><span className="md-n">1</span><span className="md-lt"><b>{MEDITER_ETAPES[0][0]}</b> {MEDITER_ETAPES[0][1]}</span></div>
-                {aide?.etapes[0] && <div className="md-aide md-aide-soft">Piste : <R t={aide.etapes[0]} /></div>}
-                {!choisis.length && (
-                  <p className="md-mute">Choisis tes versets dans <button className="linkbtn" onClick={() => document.querySelector('.md-sheet')?.scrollTo({ top: 0, behavior: 'smooth' })}>« Mes versets »</button>, en haut.</p>
-                )}
-                {choisis.length > 0 && (
-                  <div className="md-quote">
-                    {choisis.map(([n, txt]) => <p key={n}><sup>{n}</sup> {txt}</p>)}
-                    <span>{bookName} {chapter}.{etiquetteVersets(choisis)}</span>
-                  </div>
-                )}
+              <div className="md-k">2 · Ce que le texte me dit</div>
+              <p className="md-mute">Touche ce que tu trouves dans le passage, puis écris-le. Un seul suffit.</p>
+              <div className="md-find">
+                {CHEMIN_TROUVER.map(([k, t, d]) => {
+                  const on = b.ouverts.includes(k) || !!(b.r[k] ?? '').trim();
+                  return (
+                    <button key={k} className={`md-find-b${on ? ' on' : ''}`} aria-pressed={on}
+                            onClick={() => maj({ ouverts: on && !(b.r[k] ?? '').trim() ? b.ouverts.filter(x => x !== k) : [...new Set([...b.ouverts, k])] })}>
+                      <b>{t}</b><span>{d}</span>
+                    </button>
+                  );
+                })}
               </div>
-              {MEDITER_ETAPES.slice(1).map(([titre, desc], i) => {
-                const k = CHAMPS[i];
-                return (
-                  <div key={titre}>
-                    <Champ n={i + 2} label={<><b>{titre}</b> {desc}</>} aide={aide?.etapes[i + 1]} value={b[k] as string}
-                           ph={k === 'conf' ? 'Ce que je proclame…' : k === 'pra' ? 'Aujourd’hui, je…' : undefined}
-                           onChange={v => maj({ [k]: v } as any)} />
-                    {k === 'conf' && (
-                      <label className="md-check">
-                        <input type="checkbox" checked={b.confesse} onChange={e => maj({ confesse: e.target.checked })} />
-                        <span>Je l&rsquo;ai proclamé à haute voix</span>
-                      </label>
-                    )}
-                  </div>
-                );
-              })}
+              {CHEMIN_TROUVER.filter(([k]) => b.ouverts.includes(k) || (b.r[k] ?? '').trim()).map(([k, t, d]) => (
+                <div className="md-champ" key={k}>
+                  <div className="md-l"><span className="md-lt"><b>{t}</b> {d}</span></div>
+                  <textarea className="md-ta" rows={2} value={b.r[k] ?? ''} placeholder={k === 'echos' ? 'Ex. Jean 3.16, Psaume 23…' : 'Ce que je trouve…'}
+                            onChange={e => setR(k, e.target.value)} />
+                </div>
+              ))}
+            </section>
+
+            {/* ── 3. Le verset qui me frappe ── */}
+            <section className="md-card">
+              <div className="md-k">3 · Le verset qui me frappe le plus</div>
+              {!choisis.length && (
+                <p className="md-mute">Choisis-le dans <button className="linkbtn" onClick={() => document.querySelector('.md-sheet')?.scrollTo({ top: 0, behavior: 'smooth' })}>« Mes versets »</button>, en haut.</p>
+              )}
+              {choisis.length > 0 && (
+                <div className="md-quote">
+                  {choisis.map(([n, txt]) => <p key={n}><sup>{n}</sup> {txt}</p>)}
+                  <span>{bookName} {chapter}.{etiquetteVersets(choisis)}</span>
+                </div>
+              )}
+              <Champ n={1} label={<><b>Je le redis pour moi</b>, à la première personne</>} value={b.per} ph="Seigneur, tu es… / Tu me dis que…" onChange={v => maj({ per: v })} />
+              <label className="md-check">
+                <input type="checkbox" checked={b.confesse} onChange={e => maj({ confesse: e.target.checked })} />
+                <span>Je l&rsquo;ai proclamé à haute voix</span>
+              </label>
+            </section>
+
+            {/* ── 4. Pour ma prière ── */}
+            <section className="md-card">
+              <div className="md-k">4 · Pour ma prière, Dieu me montre quelque chose…</div>
+              {CHEMIN_PRIERE.map(([k, q, ph], i) => (
+                <Champ key={k} n={i + 1} label={<b>{q}</b>} value={b.r[k] ?? ''} ph={ph} onChange={v => setR(k, v)} />
+              ))}
+              {priere && (
+                <div className="md-priere">
+                  <div className="md-k">Ma prière</div>
+                  {priere.split('\n').map((l, i) => <p key={i}>{l}</p>)}
+                  <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(priere); setCopiee(true); setTimeout(() => setCopiee(false), 1500); }}>
+                    {copiee ? 'Copiée ✓' : 'Copier ma prière'}
+                  </button>
+                </div>
+              )}
+            </section>
+
+            {/* ── 5. Aujourd'hui ── */}
+            <section className="md-card">
+              <div className="md-k">5 · Aujourd&rsquo;hui</div>
+              <Champ n={1} label={<><b>J&rsquo;y pense pendant la journée</b>, je le redis à quelqu&rsquo;un et j&rsquo;obéis</>} value={b.pra}
+                     ph="Aujourd’hui, je… / Je le redirai à…" onChange={v => maj({ pra: v })} />
             </section>
 
             <p className="md-priv">Brouillon gardé sur cet appareil jusqu&rsquo;à la validation. Le carnet est privé et synchronisé avec ton compte.</p>

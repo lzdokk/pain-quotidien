@@ -13,6 +13,9 @@ export type EntreeSuivi = {
   versets: Array<[number, string]>;           // versets choisis, avec leur texte
   questions: string[];                        // réponses aux 6 questions
   etapes: { paraphraser: string; personnaliser: string; confesser: string; confesse: boolean; examiner: string; pratiquer: string };
+  /** Nouveau chemin (déc. 2026) : réponses étiquetées, dans l'ordre du chemin, et la prière qui en découle. */
+  reponses?: Array<[string, string]>;
+  priere?: string;
 };
 
 const KEY = 'pq-suivi-carnet';
