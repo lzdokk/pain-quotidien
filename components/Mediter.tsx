@@ -3,8 +3,7 @@ import BookLoader from './BookLoader';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CHEMIN_COMPRENDRE, CHEMIN_TROUVER, CHEMIN_PRIERE } from '@/lib/reading-guide';
-import { ficheChapitre } from '@/lib/fiches-chapitres';
-import { aiFetch } from '@/lib/ai-key';
+import { useAide } from '@/lib/chapitre-aide';
 import { ajouter, entrees, abonner, etiquetteVersets, type EntreeSuivi } from '@/lib/suivi-carnet';
 import NeedKey from './NeedKey';
 import R from './R';
@@ -18,11 +17,6 @@ import { useSuivi } from './EtudierProgress';
  * Le brouillon reste sur l'appareil tant qu'il n'est pas validé.
  */
 export type Contexte = { id: string; label: string };
-type Aide = {
-  title?: string; dating?: string; resume: string;
-  blocs: Array<[string, string]>; questions: string[]; jesus: string[]; etapes: string[];
-  parler?: { phrase: string; question: string };
-};
 type Brouillon = {
   sel: number[]; per: string; confesse: boolean; pra: string; ctx?: string;
   r: Record<string, string>;        // réponses du chemin (sujet, dieu, exemple…, repentir…)
@@ -46,46 +40,6 @@ export function composerPriere(r: Record<string, string>, per: string) {
   l.push('Au nom de Yéshoua (Jésus), amen.');
   return l.join('\n');
 }
-
-/** L'aide d'un chapitre : la fiche écrite à la main si elle existe, sinon celle préparée à la demande. */
-function useAide(book: number, chapter: number) {
-  const fixe = ficheChapitre(book, chapter);
-  const [aide, setAide] = useState<Aide | null | undefined>(undefined);
-  const [etat, setEtat] = useState<'' | 'prep' | 'cle' | 'err'>('');
-  const [msg, setMsg] = useState('');
-  useEffect(() => {
-    let vivant = true;
-    setEtat(''); setMsg('');
-    if (fixe) { setAide({ ...fixe }); return; }
-    setAide(undefined);
-    fetch(`/api/chapitre?b=${book}&c=${chapter}`).then(r => r.ok ? r.json() : null)
-      .then(j => { if (vivant) setAide(j ? norm(j) : null); }).catch(() => vivant && setAide(null));
-    return () => { vivant = false; };
-  }, [book, chapter]); // eslint-disable-line react-hooks/exhaustive-deps
-  const preparer = async () => {
-    setEtat('prep');
-    try {
-      const r = await aiFetch('/api/chapitre', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ book, chapter }) });
-      const j = await r.json().catch(() => null);
-      if (r.ok && j) { setAide(norm(j)); setEtat(''); return; }
-      if (j?.needKey) { setEtat('cle'); setMsg(j.error ?? ''); return; }
-      setEtat('err'); setMsg(j?.error ?? 'La préparation a échoué, réessaie.');
-    } catch { setEtat('err'); setMsg('La préparation a échoué, réessaie.'); }
-  };
-  useEffect(() => {
-    const on = () => { if (etat === 'cle') preparer(); };
-    window.addEventListener('pq-ai-key', on);
-    return () => window.removeEventListener('pq-ai-key', on);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
-  return { aide, etat, msg, preparer };
-}
-const norm = (j: any): Aide => ({
-  title: j.title, dating: j.dating, resume: j.resume ?? '',
-  blocs: (j.blocs ?? []).map((b: any) => Array.isArray(b) ? b : [b.v, b.idee]),
-  questions: j.questions ?? [], jesus: j.jesus ?? [],
-  // « 1. Choisir : … » → « … » (le numéro et le nom de l'étape sont déjà affichés)
-  etapes: (j.etapes ?? []).map((x: string) => String(x).replace(/^\s*\d+\s*[.)]\s*[^:]{2,24}:\s*/, '')), parler: j.parler
-});
 
 function Champ({ label, n, aide, value, onChange, ph }: {
   label: JSX.Element; n: number; aide?: string; value: string; onChange: (v: string) => void; ph?: string;
@@ -237,7 +191,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
               {aide === null && etat !== 'cle' && (
                 <>
                   <p className="md-mute">L&rsquo;aide de ce chapitre n&rsquo;est pas encore écrite. Elle se prépare une seule fois, puis elle reste là pour tout le monde.</p>
-                  <button className="btn sm primary" disabled={etat === 'prep'} onClick={preparer}>
+                  <button className="btn sm primary" disabled={etat === 'prep'} onClick={() => preparer()}>
                     {etat === 'prep' ? 'Préparation… (30 s environ)' : '✦ Préparer l’aide de ce chapitre'}
                   </button>
                   {etat === 'err' && <p className="md-err">{msg}</p>}
@@ -247,6 +201,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
               {aide && (
                 <>
                   {aide.title && <h3 className="md-help-t">{aide.title}</h3>}
+                  {aide.contexte && <p className="md-resume"><b>Le contexte : </b><R t={aide.contexte} /></p>}
                   <p className="md-resume"><R t={aide.resume} /></p>
                   {aideOuverte && (
                     <>
@@ -272,7 +227,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
             <section className="md-card">
               <div className="md-k">1 · Comprendre le passage</div>
               {CHEMIN_COMPRENDRE.map(([k, q], i) => (
-                <Champ key={k} n={i + 1} label={<b>{q}</b>} value={b.r[k] ?? ''} onChange={v => setR(k, v)} />
+                <Champ key={k} n={i + 1} label={<b>{q}</b>} aide={aide?.comprendre?.[k]} value={b.r[k] ?? ''} onChange={v => setR(k, v)} />
               ))}
             </section>
 
@@ -294,6 +249,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
               {CHEMIN_TROUVER.filter(([k]) => b.ouverts.includes(k) || (b.r[k] ?? '').trim()).map(([k, t, d]) => (
                 <div className="md-champ" key={k}>
                   <div className="md-l"><span className="md-lt"><b>{t}</b> {d}</span></div>
+                  {aide?.trouver?.[k] && <div className="md-aide md-piste"><b>Piste :</b> <R t={aide.trouver[k]} /></div>}
                   <textarea className="md-ta" rows={2} value={b.r[k] ?? ''} placeholder={k === 'echos' ? 'Ex. Jean 3.16, Psaume 23…' : 'Ce que je trouve…'}
                             onChange={e => setR(k, e.target.value)} />
                 </div>
@@ -303,6 +259,9 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
             {/* ── 3. Le verset qui me frappe ── */}
             <section className="md-card">
               <div className="md-k">3 · Le verset qui me frappe le plus</div>
+              {!choisis.length && aide?.verset?.ref && (
+                <p className="md-mute">Suggestion : <b>{aide.verset.ref}</b>{aide.verset.pourquoi ? ` — ${aide.verset.pourquoi}` : ''}</p>
+              )}
               {!choisis.length && (
                 <p className="md-mute">Choisis-le dans <button className="linkbtn" onClick={() => document.querySelector('.md-sheet')?.scrollTo({ top: 0, behavior: 'smooth' })}>« Mes versets »</button>, en haut.</p>
               )}
@@ -323,7 +282,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
             <section className="md-card">
               <div className="md-k">4 · Pour ma prière, Dieu me montre quelque chose…</div>
               {CHEMIN_PRIERE.map(([k, q, ph], i) => (
-                <Champ key={k} n={i + 1} label={<b>{q}</b>} value={b.r[k] ?? ''} ph={ph} onChange={v => setR(k, v)} />
+                <Champ key={k} n={i + 1} label={<b>{q}</b>} aide={aide?.priere?.[k]} value={b.r[k] ?? ''} ph={ph} onChange={v => setR(k, v)} />
               ))}
               {priere && (
                 <div className="md-priere">

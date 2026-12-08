@@ -206,7 +206,7 @@ entièrement rédigée par toi) :
   Pour un MOT hébreu ou araméen : sa racine, son sens premier et ses nuances,
   ce que le français ne rend pas ; sections conseillées « A. Sens et racine »,
   « B. Emplois marquants dans l'Ancien Testament », « C. Dans la bouche de
-  Yéchoua (Jésus) et des apôtres » (le mot français correspondant), « D. Pour
+  Yéshoua (Jésus) et des apôtres » (le mot français correspondant), « D. Pour
   notre vie ». Jamais de mot grec : le Nouveau Testament est cité en français.
 - RICHESSE : une fiche aussi complète qu'une vraie Bible d'étude. Pour un grand
   sujet (Alliance, Prière, Foi, Salut, Abraham, David, Jérusalem…) : 5 à 10
@@ -232,7 +232,7 @@ RÉFÉRENCES (RÈGLE ABSOLUE) :
 - Ne cite QUE des passages dont tu es CERTAIN qu'ils parlent bien de l'item.
   Mieux vaut moins de références que des références approximatives.
 - Ancien ET Nouveau Testament quand c'est pertinent, en montrant
-  l'accomplissement en Yéchoua (Jésus).
+  l'accomplissement en Yéshoua (Jésus).
 
 Réponds uniquement par un objet JSON conforme au schéma, sans texte autour.`;
 

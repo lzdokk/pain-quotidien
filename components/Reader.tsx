@@ -37,6 +37,8 @@ const EtudeLivres = dynamic(() => import('./EtudeLivres'), { ssr: false, loading
 const Atelier = dynamic(() => import('./Atelier'), { ssr: false, loading: () => <BookLoader /> });
 import WordsBrowser from './WordsBrowser';
 import VerseTools from './VerseTools';
+import { ChapitreCarte } from './ChapitreFiche';
+import { garderVerset, versetsGardes } from '@/lib/med-pick';
 import { getStudyList, getChapterStudy, kindLabel, type StudyList } from '@/lib/study-client';
 import R from '@/components/R';
 
@@ -274,6 +276,25 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     setSload(true); setSres(await findStrong(sq.trim())); setSload(false);
   };
   const [medInit, setMedInit] = useState<number[] | null>(null); // versets déjà cochés en ouvrant « Méditer le chapitre »
+  // Versets gardés pour la méditation de ce chapitre (brouillon de « Méditer le chapitre »).
+  const [gardes, setGardes] = useState<number[]>([]);
+  useEffect(() => {
+    const lire = () => setGardes(versetsGardes(book, chapter));
+    lire(); window.addEventListener('pq-med', lire);
+    return () => window.removeEventListener('pq-med', lire);
+  }, [book, chapter]);
+  // « Méditer ce chapitre » demandé depuis un Parcours (même page) : on ouvre le chapitre puis la méditation.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent).detail ?? {};
+      if (!d.book || !d.chapter) return;
+      setBook(d.book); setChapter(d.chapter); setTab('bible');
+      setMedInit(d.verse ? [d.verse] : null);
+      setTimeout(() => setBubble('method'), 60);
+    };
+    window.addEventListener('pq-mediter', on);
+    return () => window.removeEventListener('pq-mediter', on);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
   /** Les outils du CHAPITRE (méditation guidée, Bible d'étude, mots clés), rangés au même endroit que ceux du verset. */
   const outilsChapitre = (avant?: () => void) => (
     <div className="vt-chap">
@@ -486,7 +507,11 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
       if (p) {
         const sr = parseShortRef(p);
         const bb = sr && books.find((x: any) => x.id === sr.book);
-        if (sr && bb) { setBook(bb.id); setChapter(Math.min(sr.chapter, bb.chapters)); setTrad(preferred); setTabState('bible'); return; }
+        if (sr && bb) {
+          setBook(bb.id); setChapter(Math.min(sr.chapter, bb.chapters)); setTrad(preferred); setTabState('bible');
+          if (qs.get('mediter')) { setMedInit(sr.vStart ? [sr.vStart] : null); setTimeout(() => setBubble('method'), 80); }
+          return;
+        }
         const m = p.match(/^(.+?)\s+(\d+)/);
         if (m) {
           const norm = m[1].trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -1102,7 +1127,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         </div>
 
 
-        {intro && (
+        {intro && chapter === 1 && (
           <details className="bookintro">
             <summary>
               <span className="bi-sec">{intro.section}</span>
@@ -1126,6 +1151,12 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
               )}
             </div>
           </details>
+        )}
+
+        {book > 0 && (
+          <ChapitreCarte book={book} chapter={chapter} bookName={bookName}
+                         livre={chapter > 1 && intro ? { titre: `${intro.name} — ${intro.title}`, situ: intro.situ } : null}
+                         onMediter={() => { setMedInit(null); setBubble('method'); }} />
         )}
 
         {compareWith && (
@@ -1231,7 +1262,8 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                         onExplain={() => setExplain({ kind: 'v', verse: s })}
                         onStrong={() => setWbw(wbw === s ? null : s)}
                         onCompare={() => setCmp(cmp === s ? null : s)}
-                        onMulti={() => toggleMulti(s)} />
+                        onMulti={() => toggleMulti(s)}
+                        kept={gardes.includes(s)} onKeep={() => garderVerset(book, chapter, s, !gardes.includes(s))} />
             {outilsChapitre(() => { setMedInit(multi.size ? [...multi] : [s]); setSel(null); setEditing(false); })}
             {editing && (
               <div>

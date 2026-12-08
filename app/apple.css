@@ -747,3 +747,32 @@ html[data-mode="soir"] .at-seg button.on{color:#0E141A}
 /* Clavier ouvert (iPhone) : la barre du bas et les boutons flottants s'effacent, ils ne flottent plus au milieu */
 html.kb-open .tabbar,html.kb-open .rfabs{opacity:0;pointer-events:none;transition:opacity .15s}
 .rfabs{transform:translateY(var(--vv-shift,0px))}
+
+/* ── Verset gardé pour « Méditer le chapitre » (volet du verset) ── */
+.vt-keep{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vt-keep-b{flex:1 1 auto;min-height:40px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;
+  color:var(--ink-2);font:inherit;font-weight:600;font-size:13.5px;line-height:1.25;cursor:pointer;text-align:center}
+.vt-keep-b.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.vt-keep-b.go{flex:0 0 auto;background:var(--grad);border-color:transparent;color:#fff}
+html[data-mode="soir"] .vt-keep-b.go{color:#0E141A}
+
+/* ── Fiche d'un chapitre (Parcours, lecteur) ── */
+.cf-head{margin-bottom:12px}
+.cf-head.card{margin-bottom:12px}
+.cf-title{font-family:var(--serif);font-size:21px;line-height:1.25;color:var(--ink);margin:0}
+.cf-dating{font-size:13px;color:var(--ink-3);margin-top:4px}
+.cf-p{font-size:15px;line-height:1.62;color:var(--ink-2);margin-top:4px}
+.cf-mute{font-size:14px;line-height:1.55;color:var(--ink-3);margin:4px 0 10px}
+.cf-d{font-weight:400;color:var(--ink-3);font-size:12.5px}
+.cf-bloc{padding:12px 0;border-top:1px solid var(--accent-line)}
+.cf-bloc:first-of-type{border-top:0;padding-top:4px}
+.cf-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.cf-livre{margin-top:12px;border-top:1px solid var(--accent-line);padding-top:10px}
+.cf-livre>summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--accent);list-style:none}
+.cf-livre>summary::-webkit-details-marker{display:none}
+.chapintro .cf-head{margin-bottom:6px}
+.pe-chemin{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.pe-chemin b{color:var(--ink);margin-right:4px}
+.pe-garde{color:var(--accent);font-weight:600}
+.md-piste{margin:2px 0 8px}
+.vt-grid,.vt-keep,.vt-chap,.vt-head{font-family:var(--sans)}

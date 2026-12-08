@@ -5,7 +5,7 @@
 
 export const METHODE: Array<{ t: string; d: string; ref?: string }> = [
   { t: 'Un rendez-vous fixe', d: 'La même heure, le même endroit. Un petit moment chaque jour vaut mieux qu’une longue lecture de temps en temps.' },
-  { t: 'Prier d’abord', d: 'Demander au Ruah HaKodech (Saint-Esprit) d’ouvrir ton cœur : « Ouvre mes yeux, pour que je contemple les merveilles de ta loi. »', ref: 'Ps 119.18' },
+  { t: 'Prier d’abord', d: 'Demander au Ruah HaKodesh (Saint-Esprit) d’ouvrir ton cœur : « Ouvre mes yeux, pour que je contemple les merveilles de ta loi. »', ref: 'Ps 119.18' },
   { t: 'Lire avec soin', d: 'Un passage court, lu lentement, deux fois si besoin. Pas la quantité : la rencontre.' },
   { t: 'Réfléchir', d: 'Laisser le texte parler. Répondre à au moins une des questions ci-dessous.' },
   { t: 'Garder un verset', d: 'Choisir le verset ou les mots qui te touchent le plus.' },
@@ -17,7 +17,7 @@ export const METHODE: Array<{ t: string; d: string; ref?: string }> = [
 
 export const QUESTIONS: string[] = [
   'De quoi, ou de qui, parle ce passage ? Qui parle, et à qui ?',
-  'Que m’apprend-il sur Dieu : le Père, Yéchoua (Jésus), le Ruah HaKodech (Saint-Esprit) ?',
+  'Que m’apprend-il sur Dieu : le Père, Yéshoua (Jésus), le Ruah HaKodesh (Saint-Esprit) ?',
   'Y a-t-il un exemple à suivre, ou à ne pas suivre ?',
   'Y a-t-il un commandement à vivre ?',
   'Y a-t-il une promesse à recevoir ?',
@@ -36,7 +36,7 @@ export const POUR_PRIER: Array<{ t: string; q: string }> = [
 
 /** Version courte (bulle du lecteur) : les étapes, sans durée (chacun son rythme). */
 export const QUATRE_TEMPS: Array<[string, string]> = [
-  ['Demander l’Esprit', 'Ruah HaKodech (Saint-Esprit), ouvre mes yeux, mon intelligence et mon cœur : donne-moi de comprendre ta Parole (Ps 119.18 ; Lc 24.45).'],
+  ['Demander l’Esprit', 'Ruah HaKodesh (Saint-Esprit), ouvre mes yeux, mon intelligence et mon cœur : donne-moi de comprendre ta Parole (Ps 119.18 ; Lc 24.45).'],
   ['Lire', 'Que dit le texte ? Un passage court, lentement.'],
   ['Méditer', 'Que me dit Dieu à travers ce texte ? Garde un verset.'],
   ['Prier', 'Que vais-je lui répondre ? Transforme le verset en prière.'],
@@ -55,7 +55,7 @@ export const MEDITER_QUESTIONS: string[] = [
 export const MEDITER_ETAPES: Array<[string, string]> = [
   ['Choisir', 'le verset le plus parlant du chapitre'],
   ['Paraphraser', 'le redire avec mes mots'],
-  ['Personnaliser', 'le dire à la 1ʳᵉ personne'],
+  ['Personnaliser', 'le dire à la première personne'],
   ['Confesser', 'le proclamer à haute voix'],
   ['M’examiner', 'faire une introspection'],
   ['Pratiquer', 'que dois-je changer dans ma vie aujourd’hui ?']

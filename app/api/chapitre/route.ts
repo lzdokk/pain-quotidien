@@ -11,18 +11,19 @@ export const maxDuration = 60;
  * gardée en base pour tous les lecteurs suivants (table chapter_notes ; la fiche
  * complète est rangée dans la colonne jsonb « outline », marquée v: 2).
  * GET  /api/chapitre?b=45&c=2  → la fiche si elle existe (404 sinon), via le CDN.
- * POST { book, chapter }       → l'écrit avec la clé Gemini du lecteur, à sa demande.
+ * POST { book, chapter, maj? } → l'écrit avec la clé Gemini du lecteur, à sa demande ;
+ *                                maj = true réécrit une ancienne fiche (v2) au format v3.
+ * v2 : 6 questions + 6 étapes (ancienne méthode). v3 : le chemin de méditation
+ * (contexte du chapitre, comprendre, trouver, verset, prière). Le client lit les deux.
  */
-const CACHE = { 'Cache-Control': 'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=31536000' };
+const CACHE = { 'Cache-Control': 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800' };
 
 function vers(row: any) {
   const o = row?.outline;
-  if (!o || Array.isArray(o) || o.v !== 2) return null;
-  return {
-    title: row.title, dating: row.dating, resume: row.summary,
-    blocs: o.blocs ?? [], questions: o.questions ?? [], jesus: o.jesus ?? [],
-    etapes: o.etapes ?? [], parler: o.parler ?? { phrase: '', question: '' }
-  };
+  if (!o || Array.isArray(o) || (o.v !== 2 && o.v !== 3)) return null;
+  const base = { v: o.v, title: row.title, dating: row.dating, resume: row.summary, blocs: o.blocs ?? [], jesus: o.jesus ?? [], parler: o.parler ?? { phrase: '', question: '' } };
+  if (o.v === 3) return { ...base, contexte: o.contexte ?? '', comprendre: o.comprendre ?? {}, trouver: o.trouver ?? {}, verset: o.verset ?? null, priere: o.priere ?? {} };
+  return { ...base, questions: o.questions ?? [], etapes: o.etapes ?? [] };
 }
 
 export async function GET(req: NextRequest) {
@@ -36,13 +37,13 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const { book, chapter } = await req.json().catch(() => ({}));
+  const { book, chapter, maj } = await req.json().catch(() => ({}));
   if (!Number.isInteger(book) || !Number.isInteger(chapter) || book < 1 || book > 66 || chapter < 1 || chapter > 150)
     return NextResponse.json({ error: 'Chapitre inconnu' }, { status: 400 });
 
   const { data: cached } = await admin.from('chapter_notes').select('*').eq('book', book).eq('chapter', chapter).maybeSingle();
   const deja = vers(cached);
-  if (deja) return NextResponse.json(deja);
+  if (deja && (deja.v === 3 || !maj)) return NextResponse.json(deja);
 
   const access = await aiAccess(req);
   if (!access) return needKey();
@@ -58,14 +59,14 @@ export async function POST(req: NextRequest) {
     ({ data } = await callJSON(ChapitreSchema, {
       system: CHAPITRE_SYSTEM,
       user: `Chapitre : ${b?.name} ${chapter} (${vv.length} versets)\n\nTexte, Segond 1910 :\n${vv.map(v => `${v.verse}. ${v.text}`).join('\n')}`,
-      maxTokens: 5000,
+      maxTokens: 7000,
       userKey: access.userKey
     }));
   } catch (e) { return keyError(e); }
 
   const row = {
     book, chapter, title: data.title, dating: data.dating, summary: data.resume,
-    outline: { v: 2, blocs: data.blocs, questions: data.questions, jesus: data.jesus, etapes: data.etapes, parler: data.parler },
+    outline: { v: 3, contexte: data.contexte, blocs: data.blocs, comprendre: data.comprendre, trouver: data.trouver, verset: data.verset, priere: data.priere, jesus: data.jesus, parler: data.parler },
     reading_key: data.jesus.join('\n'), why_here: data.parler.phrase
   };
   await admin.from('chapter_notes').upsert(row);

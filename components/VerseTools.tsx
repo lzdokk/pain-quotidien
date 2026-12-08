@@ -18,6 +18,9 @@ type Props = {
   onCompare: () => void;
   onMulti: () => void;
   onShare?: () => void;                            // ouvre l'image du verset (sinon partage du texte)
+  kept?: boolean;                                  // verset gardé pour « Méditer le chapitre »
+  onKeep?: () => void;
+  onMediterChap?: () => void;                      // hors du lecteur : ouvre « Méditer le chapitre » avec ce verset
   children?: React.ReactNode;                      // note, explication, Strong, comparaison…
 };
 
@@ -71,6 +74,17 @@ export default function VerseTools(p: Props) {
         {btn('copy', copied ? 'Copié ✓' : 'Copier', <Ic d="M9 9h10v12H9zM5 15V3h10" />, copy)}
         {btn('multi', p.multiOn ? 'Retirer' : 'Plusieurs', <Ic d={p.multiOn ? 'M5 12h14' : 'M12 5v14M5 12h14'} />, p.onMulti, p.multiOn)}
       </div>
+
+      {(p.onKeep || p.onMediterChap) && (
+        <div className="vt-keep">
+          {p.onKeep && (
+            <button className={`vt-keep-b${p.kept ? ' on' : ''}`} onClick={p.onKeep} aria-pressed={!!p.kept}>
+              {p.kept ? '✓ Verset gardé pour méditer le chapitre' : 'Garder ce verset pour méditer le chapitre'}
+            </button>
+          )}
+          {p.onMediterChap && <button className="vt-keep-b go" onClick={p.onMediterChap}>Méditer le chapitre ›</button>}
+        </div>
+      )}
 
       {classer && (
         <div className="vt-colors">

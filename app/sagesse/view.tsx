@@ -11,7 +11,7 @@ import R from '@/components/R';
 const BEFORE = [
   'Père, je viens devant toi avec un cœur ouvert.',
   'Toi qui donnes la sagesse à celui qui la demande, parle-moi par ta Parole.',
-  'Ruah HaKodech (Saint-Esprit), éclaire ce que je vais lire et grave-le en moi.'
+  'Ruah HaKodesh (Saint-Esprit), éclaire ce que je vais lire et grave-le en moi.'
 ];
 const AFTER = [
   'Merci, Seigneur, pour ta Parole qui éclaire mon chemin.',

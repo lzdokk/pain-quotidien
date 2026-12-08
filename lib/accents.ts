@@ -49,20 +49,20 @@ export function fixAccentsDeep<T>(v: T): T {
    lui-meme entre parentheses (« Jésus (Yéchoua) »).
    ────────────────────────────────────────────────────────────────── */
 const GLOSS: Array<[string, string]> = [
-  ['Yéchoua le Messie', 'Jésus-Christ'], ['Chim\'on Kéfa', 'Simon Pierre'],
-  ['Ruah HaKodech', 'Saint-Esprit'], ['Brit Hadachah', 'Nouvelle Alliance'],
+  ['Yéshoua le Messie', 'Jésus-Christ'], ['Yéchoua le Messie', 'Jésus-Christ'], ['Chim\'on Kéfa', 'Simon Pierre'],
+  ['Ruah HaKodesh', 'Saint-Esprit'], ['Ruah HaKodech', 'Saint-Esprit'], ['Brit Hadachah', 'Nouvelle Alliance'],
   ['Yohanan l\'Immergeur', 'Jean-Baptiste'], ['Yom Kippour', 'Grand Pardon'],
-  ['Yéchoua', 'Jésus'], ['Yeshoua', 'Jésus'], ['Yeshua', 'Jésus'],
+  ['Yéshoua', 'Jésus'], ['Yéchoua', 'Jésus'], ['Yeshoua', 'Jésus'], ['Yeshua', 'Jésus'],
   ['ADONAÏ', 'l\'Éternel'], ['Adonaï', 'Seigneur'], ['Elohim', 'Dieu'],
   ['Abba', 'Papa'], ['Avraham', 'Abraham'], ['Yits\'hak', 'Isaac'],
-  ['Yossef', 'Joseph'], ['Moché', 'Moïse'], ['Aharon', 'Aaron'],
+  ['Yossef', 'Joseph'], ['Moshé', 'Moïse'], ['Moché', 'Moïse'], ['Aharon', 'Aaron'],
   ['Yéhochoua', 'Josué'], ['Chlomo', 'Salomon'], ['Éliyahou', 'Élie'],
-  ['Yécha\'yahou', 'Ésaïe'], ['Yirmeyahou', 'Jérémie'], ['Yonah', 'Jonas'],
+  ['Yésha\'yahou', 'Ésaïe'], ['Yécha\'yahou', 'Ésaïe'], ['Yirmeyahou', 'Jérémie'], ['Yonah', 'Jonas'],
   ['Miryam', 'Marie'], ['Yohanan', 'Jean'], ['Kéfa', 'Pierre'],
   ['Chaoul', 'Paul'], ['Mattityahou', 'Matthieu'], ['El\'azar', 'Lazare'],
   ['Yeroushalayim', 'Jérusalem'], ['Tsion', 'Sion'], ['Beit-Lé\'hem', 'Bethléem'],
   ['Natseret', 'Nazareth'], ['Galil', 'Galilée'], ['Yarden', 'Jourdain'],
-  ['Mitsraïm', 'Égypte'], ['Chabbat', 'sabbat'], ['Pessa\'h', 'Pâque'],
+  ['Mitsraïm', 'Égypte'], ['Shabbat', 'sabbat'], ['Chabbat', 'sabbat'], ['Pessa\'h', 'Pâque'],
   ['Chavouot', 'Pentecôte'], ['Soukkot', 'fête des Cabanes'], ['Torah', 'Loi'],
   ['Tanakh', 'Ancien Testament'], ['talmidim', 'disciples'], ['talmid', 'disciple'],
   ['Machia\'h', 'Messie'], ['Mashiah', 'Messie'], ['Shalom', 'paix'], ['Chalom', 'paix']

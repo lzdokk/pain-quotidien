@@ -8,9 +8,11 @@ import { BOOKS } from '@/lib/refs';
 import { GROUPES, PARCOURS, parcoursById, sectionDuChapitre, type Groupe } from '@/lib/parcours';
 import { FICHES_LIVRES } from '@/lib/fiches-livres';
 import { PLUS } from '@/lib/fiches-contexte';
-import { ficheChapitre, FICHES_CHAPITRES } from '@/lib/fiches-chapitres';
+import { FICHES_CHAPITRES } from '@/lib/fiches-chapitres';
 import R from '@/components/R';
-import { MEDITER_QUESTIONS, MEDITER_ETAPES, QUATRE_TEMPS } from '@/lib/reading-guide';
+import { QUATRE_TEMPS, CHEMIN_COMPRENDRE, CHEMIN_TROUVER, CHEMIN_PRIERE } from '@/lib/reading-guide';
+import ChapitreFiche from './ChapitreFiche';
+import { versetsGardes } from '@/lib/med-pick';
 import { TroisProgramme } from './TroisLectures';
 
 /**
@@ -354,11 +356,13 @@ export default function EtudeLivres({ onRead, plans, steps, activePlanId, active
   /* ───────── 4. Étude d'un chapitre ───────── */
   const { n, c } = view;
   const [, nom, chapitres] = BOOKS[n - 1];
-  const f = ficheChapitre(n, c);
   const lf = FICHES_LIVRES[n];
   const x = PLUS[n];
   const section = sectionDuChapitre(lf.pl, c);
   const lu = estLu(n, c);
+  const gardes = typeof window === 'undefined' ? [] : versetsGardes(n, c);
+  // Ouvre « Méditer le chapitre » dans le lecteur (même page), le verset gardé déjà coché.
+  const mediter = () => window.dispatchEvent(new CustomEvent('pq-mediter', { detail: { book: n, chapter: c } }));
   return (
     <div className="pe-wrap" id="mes-parcours"><div className="pe-view" key={key}>
       <Back label={nom} />
@@ -372,72 +376,40 @@ export default function EtudeLivres({ onRead, plans, steps, activePlanId, active
         <button className={`btn${lu ? ' on' : ''}`} onClick={() => lire(n, c, !lu)}>{lu ? '✓ Chapitre lu' : 'Marquer comme lu'}</button>
       </div>
       <section className="card pad">
-        <span className="kicker">① Avant de lire</span>
+        <span className="kicker">Avant de lire</span>
         <p><b>D&rsquo;abord, demande à l&rsquo;Esprit d&rsquo;ouvrir ton intelligence.</b> {QUATRE_TEMPS[0][1]}</p>
         <p>Lis ensuite le chapitre trois fois : d&rsquo;une traite, à voix haute, crayon en main.</p>
-        {x && (
-          <>
-            <span className="kicker" style={{ marginTop: 12, display: 'block' }}>Le contexte du livre</span>
-            <p>{x.ctx}</p>
-            <span className="kicker" style={{ marginTop: 12, display: 'block' }}>Ce qui se joue</span>
-            <p>{x.fil}</p>
-          </>
-        )}
+        {c > 1 && <button className="linkbtn" onClick={() => go({ t: 'livre', n })}>Revoir le livre de {nom} en bref ›</button>}
       </section>
-      {f ? (
-        <>
-          <section className="card pad">
-            <span className="kicker">② Le chapitre en bref</span>
-            <p>{<R t={f.resume} />}</p>
-            <dl className="pe-dl" style={{ marginTop: 8 }}>{f.blocs.map(([v, i]) => <div className="pe-row" key={v}><dt>v. {v}</dt><dd>{i}</dd></div>)}</dl>
-          </section>
-          <section className="card pad">
-            <span className="kicker">③ Se poser les questions</span>
-            <dl className="pe-dl">{MEDITER_QUESTIONS.map((q, i) => <div className="pe-row" key={q}><dt>{q}</dt><dd><R t={f.questions[i]} /></dd></div>)}</dl>
-          </section>
-          <section className="card pad">
-            <span className="kicker">④ Où est Jésus ? Comment Dieu me parle ?</span>
-            <ul className="pe-q">{f.jesus.map((q, i) => <li key={i}><R t={q} /></li>)}</ul>
-          </section>
-          <section className="card pad">
-            <span className="kicker">⑤ Puis, les six étapes</span>
-            <ol className="med-steps" style={{ gap: 10 }}>{MEDITER_ETAPES.map(([t, d], i) => <li key={t}><b>{t}</b> {d}<div style={{ marginTop: 3, color: 'var(--ink-2)' }}><R t={f.etapes[i]} /></div></li>)}</ol>
-          </section>
-          <section className="card pad">
-            <span className="kicker">⑥ Pour en parler autour de moi</span>
-            <p className="pe-big">{f.parler.phrase}</p>
-            <p><b>Question à poser :</b> {f.parler.question}</p>
-          </section>
-        </>
-      ) : (
-        <>
-          {x && (
-            <section className="card pad">
-              <span className="kicker">② Comment lire ce chapitre</span>
-              <p>{x.lire}</p>
-              <span className="kicker" style={{ marginTop: 12, display: 'block' }}>Les grands thèmes à repérer</span>
-              <ul className="pe-q">{x.th.map((t, i) => <li key={i}>{t}</li>)}</ul>
-            </section>
-          )}
-          <section className="card pad">
-            <span className="kicker">③ Méditer ce chapitre</span>
-            <div className="med-q">{MEDITER_QUESTIONS.map((q, i) => <span key={i}>{q}</span>)}</div>
-            <ol className="med-steps">{MEDITER_ETAPES.map(([t, d]) => <li key={t}><b>{t}</b> {d}</li>)}</ol>
-          </section>
-          <section className="card pad">
-            <span className="kicker">④ Où est Jésus ? Comment Dieu me parle ?</span>
-            <p>{lf.j}</p>
-            <p>{lf.dg}</p>
-            {x && <><span className="kicker" style={{ marginTop: 12, display: 'block' }}>Pour ma vie</span><p>{x.appl}</p></>}
-            <div className="share-grid" style={{ marginTop: 10 }}>
-              <button className="btn" onClick={() => go({ t: 'livre', n })}>Fiche complète du livre ›</button>
-            </div>
-          </section>
-        </>
+      {c === 1 && x && (
+        <section className="card pad">
+          <span className="kicker">Le livre de {nom} en bref</span>
+          <p>{x.ctx}</p>
+          <span className="kicker" style={{ marginTop: 12, display: 'block' }}>Ce qui se joue dans le livre</span>
+          <p>{x.fil}</p>
+          <div className="share-grid" style={{ marginTop: 10 }}>
+            <button className="btn" onClick={() => go({ t: 'livre', n })}>Fiche complète du livre ›</button>
+          </div>
+        </section>
       )}
+      <ChapitreFiche book={n} chapter={c} mode="etude" />
+      <section className="card pad">
+        <span className="kicker">Méditer ce chapitre</span>
+        <ol className="pe-chemin">
+          <li><b>Comprendre</b> {CHEMIN_COMPRENDRE.map(([, q]) => q).join(' ')}</li>
+          <li><b>Ce que le texte me dit</b> {CHEMIN_TROUVER.map(([, t]) => t.toLowerCase()).join(', ')}.</li>
+          <li><b>Le verset qui me frappe</b> je le redis pour moi et je le proclame.{gardes.length > 0 && <span className="pe-garde"> Gardé : v. {gardes.join(', ')}</span>}</li>
+          <li><b>Pour ma prière</b> {CHEMIN_PRIERE.map(([, q]) => q.toLowerCase()).join(' ; ')}.</li>
+          <li><b>Aujourd&rsquo;hui</b> j&rsquo;y pense, je le redis à quelqu&rsquo;un et j&rsquo;obéis.</li>
+        </ol>
+        <div className="share-grid" style={{ marginTop: 12 }}>
+          <button className="btn primary" onClick={mediter}>Méditer ce chapitre pas à pas ›</button>
+        </div>
+        <p className="pe-prog">Astuce : dans la Bible, touche un verset puis « Garder ce verset pour méditer le chapitre » : il sera déjà choisi ici.</p>
+      </section>
       <section className="card pad">
         <span className="kicker">Mon carnet</span>
-        <p className="pe-prog" style={{ marginTop: 0, marginBottom: 8 }}>Les six étapes, une par une : choisir, paraphraser, personnaliser, confesser, m&rsquo;examiner, pratiquer.</p>
+        <p className="pe-prog" style={{ marginTop: 0, marginBottom: 8 }}>Tes réponses sur le chemin de méditation, gardées pour ce chapitre.</p>
         <CarnetChapitre cle={`${n}-${c}`} placeholder="Mes notes sur ce chapitre…" />
       </section>
       <div className="pe-nav">

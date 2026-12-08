@@ -6,6 +6,7 @@ import { themeOf, suggestTheme } from '@/lib/highlight-themes';
 import Explain from './Explain';
 import WordByWord from './WordByWord';
 import VerseTools from './VerseTools';
+import { garderVerset, versetsGardes, lienMediter } from '@/lib/med-pick';
 import Compare from './Compare';
 
 type Props = {
@@ -24,6 +25,12 @@ type Props = {
 export default function VerseActions({ book, chapter, bookName, verses, user: userProp }: Props) {
   const user = useUser(userProp); // lu dans le navigateur
   const [sel, setSel] = useState<number | null>(null);
+  const [gardes, setGardes] = useState<number[]>([]);
+  useEffect(() => {
+    const lire = () => setGardes(book && chapter ? versetsGardes(book, chapter) : []);
+    lire(); window.addEventListener('pq-med', lire);
+    return () => window.removeEventListener('pq-med', lire);
+  }, [book, chapter]);
   const [hl, setHl] = useState<Record<number, number>>({});
   const [myNotes, setMyNotes] = useState<any[]>([]);
   const [editing, setEditing] = useState(false);
@@ -137,7 +144,10 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
                               onExplain={() => setExplain(explain === n ? null : n)}
                               onStrong={() => setWbw(wbw === n ? null : n)}
                               onCompare={() => setCmp(cmp === n ? null : n)}
-                              onMulti={() => toggleMulti(n)} />
+                              onMulti={() => toggleMulti(n)}
+                              kept={gardes.includes(n)}
+                              onKeep={book && chapter && !ch ? () => garderVerset(book, chapter, n, !gardes.includes(n)) : undefined}
+                              onMediterChap={book && chapter && !ch ? () => { garderVerset(book, chapter, n, true); location.href = lienMediter(bookName, chapter, n); } : undefined} />
 
                   {editing && (
                     <div>
