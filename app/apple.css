@@ -281,7 +281,7 @@ html[data-mode="soir"]{
 .tile.wide .tile-go{position:static;margin-left:auto;font-size:24px}
 
 /* Barre d'onglets en bas : îlot de verre flottant, la partie active prend sa couleur */
-.tabbar{display:flex!important;position:fixed;z-index:70;left:50%;transform:translateX(-50%);
+.tabbar{display:flex!important;position:fixed;z-index:70;left:50%;transform:translate(-50%,var(--vv-shift,0px));
  bottom:calc(12px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 20px));gap:2px;justify-content:space-around;
  padding:6px;border-radius:28px;background:var(--glass);border:1px solid var(--glass-line);
  box-shadow:var(--hi),0 18px 40px -16px rgba(30,48,66,.45),0 2px 6px -2px rgba(30,48,66,.12);
@@ -743,3 +743,7 @@ html[data-mode="soir"] .at-seg button.on{color:#0E141A}
 .at-bilan li{margin:5px 0;line-height:1.5}
 .at-warn{color:#b4552d}
 .at-partage p{line-height:1.7;font-size:16px}
+
+/* Clavier ouvert (iPhone) : la barre du bas et les boutons flottants s'effacent, ils ne flottent plus au milieu */
+html.kb-open .tabbar,html.kb-open .rfabs{opacity:0;pointer-events:none;transition:opacity .15s}
+.rfabs{transform:translateY(var(--vv-shift,0px))}

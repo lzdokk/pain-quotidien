@@ -49,6 +49,35 @@ export default function Nav(_props: { user?: any }) {
   // Jour choisi (Pain ou Prière d'un autre jour) : les onglets Pain et Prière
   // restent sur CE jour, pour prier avec le thème du jour sélectionné.
   const [selDay, setSelDay] = useState<string | null>(null);
+  // iPhone : après la fermeture du clavier, iOS laisse parfois la « fenêtre » réduite et la barre
+  // du bas reste coincée au milieu de l'écran. On la recale sur la vraie zone visible
+  // (visualViewport), on la cache pendant que le clavier est ouvert, et on force iOS à se recaler.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement;
+    const recaler = () => {
+      const decalage = Math.round(vv.offsetTop + vv.height - window.innerHeight);
+      const clavier = window.innerHeight - vv.height > 150 && !!document.activeElement?.matches?.('input, textarea, [contenteditable="true"]');
+      root.style.setProperty('--vv-shift', `${clavier ? 0 : decalage}px`);
+      root.classList.toggle('kb-open', clavier);
+    };
+    const apresSaisie = () => setTimeout(() => { window.scrollTo(window.scrollX, window.scrollY); recaler(); }, 120);
+    vv.addEventListener('resize', recaler);
+    vv.addEventListener('scroll', recaler);
+    window.addEventListener('orientationchange', apresSaisie);
+    document.addEventListener('focusout', apresSaisie);
+    document.addEventListener('focusin', recaler);
+    recaler();
+    return () => {
+      vv.removeEventListener('resize', recaler);
+      vv.removeEventListener('scroll', recaler);
+      window.removeEventListener('orientationchange', apresSaisie);
+      document.removeEventListener('focusout', apresSaisie);
+      document.removeEventListener('focusin', recaler);
+    };
+  }, []);
+
   useEffect(() => {
     const m = path.match(/^\/(jour|priere)\/(\d{4}-\d{2}-\d{2})$/);
     try {
