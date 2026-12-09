@@ -12,7 +12,8 @@ import VerseShareButton from './VerseShareButton';
 import Explain from './Explain';
 import { CHEMIN_PRIERE } from '@/lib/reading-guide';
 import { composerPriere } from './Mediter';
-import PriereComposee from './PriereComposee';
+import PriereComposee, { priereFinale } from './PriereComposee';
+import { noterMedite } from '@/lib/med-index';
 
 /**
  * MA MÉDITATION DU JOUR (sous le Pain du jour) : un simple bouton qui ouvre une fenêtre.
@@ -60,6 +61,9 @@ export default function MonPain({ date, readings, theme }: { date: string; readi
     const V = L?.verses?.find(([k, , c]) => k === n.v && (c ?? null) === (n.ch ?? null));
     const meta = L && V ? { ref: `${nomRef.current(L)} ${V[2] ?? L.chapter}.${V[0]}`, vt: V[1], book: L.book, chapter: V[2] ?? L.chapter } : {};
     const x = { ...n, ...meta, theme: theme ?? n.theme, t: Date.now() };
+    // Le verset médité porte ensuite un petit signe partout dans l'appli.
+    const ecrit = !!(x.note?.trim() || x.per?.trim() || x.pra?.trim() || x.res || Object.values(x.r ?? {}).some(t => t?.trim()));
+    if (sync && ecrit && L?.book && V) noterMedite(L.book, V[2] ?? L.chapter!, [V[0]], { id: `jour:${date}`, kind: 'jour', date });
     setE(x);
     try { localStorage.setItem('pq-' + key, JSON.stringify(x)); } catch {}
     if (sync) putRemote(key, JSON.stringify(x));
@@ -92,8 +96,10 @@ export default function MonPain({ date, readings, theme }: { date: string; readi
       setRi(i); choisir(V[0], V[2], i);
       if (d.ouvrir) setOpen(true);
     };
+    const ouvrir = (ev: Event) => { const d = (ev as CustomEvent).detail; if (d?.id === key.replace('monpain:', 'jour:')) { d.pris = true; setOpen(true); } };
     window.addEventListener('pq-monpain-choisir', on);
-    return () => window.removeEventListener('pq-monpain-choisir', on);
+    window.addEventListener('pq-ouvrir-med', ouvrir);
+    return () => { window.removeEventListener('pq-monpain-choisir', on); window.removeEventListener('pq-ouvrir-med', ouvrir); };
   }); // eslint-disable-line react-hooks/exhaustive-deps
   // Le verset choisi est annoncé au texte des lectures (coche « Mon verset du jour »).
   useEffect(() => {
@@ -275,6 +281,13 @@ export default function MonPain({ date, readings, theme }: { date: string; readi
               {CHEMIN_PRIERE.map(([k, q, ph], i) => mpChamp({ k: `r:${k}`, n: i + 1, label: <b>{q}</b>, ph }))}
               <PriereComposee brouillon={priere} propre={e.priereIA} onPropre={pp => garder({ ...eRef.current, priereIA: pp })}
                               refLabel={refChoisie} verset={vChoisi?.[1]} />
+              {priere && vChoisi && (
+                <div className="mp-share">
+                  <VerseShareButton text={vChoisi[1]} refLabel={refChoisie}
+                                    message={`🙏 MA PRIÈRE\n${priereFinale(priere, e.priereIA)}\n\n📖 ${refChoisie} · ${SITE_URL}/jour/${date}`}
+                                    label="Partager ma prière avec ce verset" className="btn sm" />
+                </div>
+              )}
             </section>
             <section className="md-card mp-card">
               <div className="md-k">4 · Aujourd&rsquo;hui</div>
@@ -318,6 +331,9 @@ export default function MonPain({ date, readings, theme }: { date: string; readi
               <div className="mp-share">
                 <VerseShareButton text={vChoisi[1]} refLabel={refChoisie} message={partage}
                                   label="Partager mon pain du jour · image + méditation" className="btn primary sm" />
+                <VerseShareButton text={vChoisi[1]} refLabel={refChoisie}
+                                  message={`🙏 MA PRIÈRE\n${plainText(e.res.priere)}\n\n📖 ${refChoisie} · ${SITE_URL}/jour/${date}`}
+                                  label="Partager ma prière avec ce verset" className="btn sm" />
               </div>
             )}
           </div>

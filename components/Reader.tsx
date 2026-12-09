@@ -38,6 +38,8 @@ const Atelier = dynamic(() => import('./Atelier'), { ssr: false, loading: () => 
 import WordsBrowser from './WordsBrowser';
 import VerseTools from './VerseTools';
 import { ChapitreCarte } from './ChapitreFiche';
+import MedMark from './MedMark';
+import { useMedites } from '@/lib/med-index';
 import { garderVerset, versetsGardes } from '@/lib/med-pick';
 import type { Meditation } from '@/lib/mes-meditations';
 import { getStudyList, getChapterStudy, kindLabel, type StudyList } from '@/lib/study-client';
@@ -280,6 +282,8 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     setSload(true); setSres(await findStrong(sq.trim())); setSload(false);
   };
   const [medInit, setMedInit] = useState<number[] | null>(null); // versets déjà cochés en ouvrant « Méditer le chapitre »
+  // Versets que j'ai médités (petit signe qui ouvre ma méditation).
+  const medites = useMedites(book, chapter);
   // Versets gardés pour la méditation de ce chapitre (brouillon de « Méditer le chapitre »).
   const [gardes, setGardes] = useState<number[]>([]);
   useEffect(() => {
@@ -1214,6 +1218,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                          if (deep) { setSel(null); setWbw(wbw === v.verse ? null : v.verse); return; }
                          setSel(sel === v.verse ? null : v.verse); setEditing(false); setNoteText(noteFor(v.verse)?.body ?? '');
                        }}>
+                   {medites[v.verse] && <MedMark m={medites[v.verse]} />}
                    {famous[v.verse] && <span className="vstar" title={`Verset connu · ${famous[v.verse]}`}>★</span>}
                    <span className="vn">{v.verse}</span>{v.text}
                    {etudeOn && studyMap[v.verse] && (

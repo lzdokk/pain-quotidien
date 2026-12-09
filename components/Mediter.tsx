@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { CHEMIN_COMPRENDRE, CHEMIN_TROUVER, CHEMIN_PRIERE } from '@/lib/reading-guide';
 import { useAide } from '@/lib/chapitre-aide';
 import PriereComposee, { priereFinale } from './PriereComposee';
+import { noterMedite } from '@/lib/med-index';
 import { ajouter, entrees, abonner, etiquetteVersets, type EntreeSuivi } from '@/lib/suivi-carnet';
 import NeedKey from './NeedKey';
 import R from './R';
@@ -123,6 +124,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
       priere: priereFinale(priere, b.priereIA) || undefined
     };
     ajouter(e);
+    noterMedite(book, chapter, b.sel, { id: `chap:${e.id}`, kind: 'chapitre' });
     lire(book, chapter); // méditer un chapitre le compte comme lu
     try { localStorage.removeItem(cle); window.dispatchEvent(new Event('pq-med')); } catch {}
     setB({ ...VIDE, ctx: b.ctx });

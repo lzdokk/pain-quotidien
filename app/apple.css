@@ -824,3 +824,9 @@ html[data-mode="soir"] .vt-keep-b.go{color:#0E141A}
 .md-ta{resize:vertical;overflow:auto;max-height:60vh}
 .mp-sheet .md-ta{min-height:88px;font-size:16px}
 .md-priere .pc-note{font-style:normal;font-family:var(--sans);font-size:12px;line-height:1.45}
+/* Verset médité : petit signe qui ouvre ma méditation */
+.vmed{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:5px;padding:0;border:0;border-radius:99px;cursor:pointer;
+ vertical-align:3px;background:var(--accent);color:#fff;box-shadow:0 2px 6px -2px rgba(30,48,66,.45)}
+.vmed svg{width:12px;height:12px}
+html[data-mode="soir"] .vmed{color:#0E141A}
+.mp-share{display:flex;flex-direction:column;align-items:center;gap:8px}

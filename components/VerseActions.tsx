@@ -7,6 +7,8 @@ import Explain from './Explain';
 import WordByWord from './WordByWord';
 import VerseTools from './VerseTools';
 import { garderVerset, versetsGardes, lienMediter } from '@/lib/med-pick';
+import MedMark from './MedMark';
+import { useMedites } from '@/lib/med-index';
 import Compare from './Compare';
 
 type Props = {
@@ -36,6 +38,7 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
     window.addEventListener('pq-monpain-etat', on);
     return () => window.removeEventListener('pq-monpain-etat', on);
   }, [monPain]);
+  const medites = useMedites(book, chapter);
   const [gardes, setGardes] = useState<number[]>([]);
   useEffect(() => {
     const lire = () => setGardes(book && chapter ? versetsGardes(book, chapter) : []);
@@ -140,6 +143,7 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
                       setSel(opening ? n : null); setEditing(false); setNoteText(noteFor(n)?.body ?? '');
                       if (deep) setWbw(opening ? n : null);
                     }}>
+                {!ch && medites[n] && <MedMark m={medites[n]} />}
                 <span className="vn">{ch ? `${ch}.${n}` : n}</span>{t}
                 {noteFor(n) && <span className="noteflag">note</span>}
               </span>
