@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { toutesMesMeditations, chercher, dateFr, type Meditation } from '@/lib/mes-meditations';
 import { rich } from '@/lib/rich';
 import BookLoader from './BookLoader';
+import { composerPriere } from './Mediter';
 
 const joli = (s?: string | null) => rich(String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/&lt;(\/?)(b|strong|i|em)&gt;/gi, (_m, sl, t) => `<${sl}${/^(b|strong)$/i.test(t) ? 'strong' : 'em'}>`));
@@ -57,7 +58,10 @@ export default function MesMeditations() {
                   {m.verset && <blockquote className="mp-quote">« {m.verset} »{m.ref && <cite>{m.ref}</cite>}</blockquote>}
                   {m.jour && <>
                     {m.jour.theme && <p className="mm-meta">Thème du jour : {m.jour.theme}</p>}
-                    {m.jour.note && <><h4>Ce que j’ai ressenti</h4><p className="mm-note">{m.jour.note}</p></>}
+                    {m.jour.note && <><h4>Ce que Dieu m’a dit</h4><p className="mm-note">{m.jour.note}</p></>}
+                    {m.jour.per && <><h4>Le verset pour moi</h4><p className="mm-note">{m.jour.per}</p></>}
+                    {composerPriere(m.jour.r ?? {}, '') && <div className="mp-priere"><span className="kicker">Ma prière</span><p className="mm-note">{composerPriere(m.jour.r ?? {}, m.jour.per ?? '')}</p></div>}
+                    {m.jour.pra && <><h4>Aujourd’hui</h4><p className="mm-note">{m.jour.pra}</p></>}
                     {m.jour.res && <>
                       <h4>Mon pain du jour</h4>
                       <p dangerouslySetInnerHTML={{ __html: joli(m.jour.res.verset_dit) }} />

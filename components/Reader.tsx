@@ -1294,8 +1294,8 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                         onStrong={() => setWbw(wbw === s ? null : s)}
                         onCompare={() => setCmp(cmp === s ? null : s)}
                         onMulti={() => toggleMulti(s)}
-                        kept={gardes.includes(s)} onKeep={() => garderVerset(book, chapter, s, !gardes.includes(s))} />
-            {outilsChapitre(() => { setMedInit(multi.size ? [...multi] : [s]); setSel(null); setEditing(false); })}
+                        kept={gardes.includes(s)} onKeep={() => garderVerset(book, chapter, s, !gardes.includes(s))}
+                        extra={outilsChapitre(() => { setMedInit(multi.size ? [...multi] : [s]); setSel(null); setEditing(false); })} />
             {editing && (
               <div>
                 <textarea className="field" style={{ marginTop: 12 }} autoFocus value={noteText}

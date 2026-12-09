@@ -794,3 +794,27 @@ html[data-mode="soir"] .vt-keep-b.go{color:#0E141A}
 .mp-vmed{margin-top:10px}
 .mp-vmed-b{width:100%}
 .mp-links{display:flex;justify-content:flex-end;margin-top:12px}
+
+/* ══ Volet d'un verset en bulle fine (déc. 2026) : 5 outils + « + » ══ */
+.vbar-inline{padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+.vt-bulle{position:relative;font-family:var(--sans)}
+.vt-bulle .vref{display:block;font-size:12px;font-weight:660;color:var(--accent);letter-spacing:.01em;padding:2px 40px 6px 4px}
+.vt-x{position:absolute;top:-2px;right:0;width:30px;height:30px}
+.vt-row{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.vt-row .vt-btn{padding:7px 0 5px;border-radius:14px;gap:2px}
+.vt-row .vt-ic{width:22px;height:22px}
+.vt-row .vt-ic svg{width:19px;height:19px}
+.vt-row .vt-l{font-size:10.5px}
+.vt-plus{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:6px;border-radius:16px;background:var(--surface-2);font-family:var(--sans);animation:deroule .3s var(--spring)}
+.vt-li{display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:11px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:560;text-align:left;cursor:pointer}
+.vt-li:active,.vt-li:hover{background:var(--surface)}
+.vt-li.on{color:var(--accent)}
+.vt-li-ic{width:22px;flex:none;text-align:center;color:var(--accent);font-weight:700}
+.vt-plus .vt-chap{margin-top:6px}
+.mp-card{margin-top:12px}
+.mp-mic.sm{margin-left:auto;padding:4px 9px;min-height:30px;font-size:12px}
+.mp-mic.sm svg{width:16px;height:16px}
+.md-l .mp-mic.sm{flex:none}
+.mp-toutes{margin-left:auto;margin-right:10px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none}
+.mp-vmed-b{margin-top:8px;font-size:13.5px}
+.mp-mic.sm{margin-bottom:0}

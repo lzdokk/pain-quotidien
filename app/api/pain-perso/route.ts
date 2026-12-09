@@ -16,7 +16,7 @@ export const maxDuration = 60;
 export async function POST(req: NextRequest) {
   const b = await req.json().catch(() => ({}));
   const date = String(b.date ?? ''), ref = String(b.ref ?? '').slice(0, 80);
-  const verse = String(b.verse ?? '').slice(0, 1200), note = String(b.note ?? '').slice(0, 2000);
+  const verse = String(b.verse ?? '').slice(0, 1200), note = String(b.note ?? '').slice(0, 4000);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !ref || !verse) return NextResponse.json({ error: 'Choisis d’abord un verset.' }, { status: 400 });
 
   const access = await aiAccess(req);
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     day ? `Thème : ${day.theme_title}\nAccroche : ${day.theme_lede ?? ''}\nMessage central : ${day.central_message ?? ''}\nVerset du jour : ${day.verse_ref ?? ''}\nÀ retenir : ${day.bread_close ?? ''}` : '(pain du jour indisponible)',
     `LECTURES DU JOUR\n${(lectures ?? []).map(l => `- ${l.reference} : ${l.title}`).join('\n') || '(aucune)'}`,
     `LE VERSET CHOISI PAR LE LECTEUR\n${ref} : « ${verse} »`,
-    `CE QU'IL A ÉCRIT\n${note.trim() || '(rien écrit)'}`
+    `CE QU'IL A ÉCRIT (sa méditation du verset : ce que Dieu lui dit, le verset à la première personne, sa prière, ce qu'il veut vivre)\n${note.trim() || '(rien écrit)'}`
   ].join('\n\n');
 
   try {
