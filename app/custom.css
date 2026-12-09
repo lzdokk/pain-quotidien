@@ -463,3 +463,23 @@ html[data-mode="soir"] .med-pill-i{color:#0E141A}
 .pb-chk.on{background:var(--accent);border-color:var(--accent)}
 html[data-mode="soir"] .pb-chk.on{color:#0E141A}
 .pb-par{font-size:11px;font-weight:600;color:var(--accent);text-decoration:underline;margin-top:2px}
+
+/* Personnaliser : bloc « Lecture de la Bible » + mode jour/nuit */
+.th-sec{margin-top:22px;padding:14px 14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface-2);scroll-margin-top:8px}
+.th-sec .th-k{margin-top:14px}
+.th-sec-t{font-size:16px;font-weight:680;letter-spacing:-.015em;color:var(--ink)}
+.th-mode button{font-size:14px}
+/* Barre du haut : loupe + personnaliser partout ; sur Lire (petit écran), on serre. */
+@media(max-width:560px){
+ .nav-in .icon-btn{width:32px;height:32px}
+ .nav-in{gap:6px}
+}
+/* Lire sur téléphone : la lune passe dans « Personnaliser › Mode » pour laisser le nom du livre lisible. */
+.nav-lire .nav-title:empty{display:none}
+.nav-lire .nav-srch{margin-left:auto}
+@media(max-width:560px){
+ .nav-lire .nav-mode{display:none}
+ .nav-lire .rp-v{padding:0 8px}
+ .nav-lire .rp-seg{padding:0 8px}
+ .nav-lire .rp-book{max-width:140px}
+}

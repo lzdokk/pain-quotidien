@@ -5,6 +5,7 @@ import HeroScene, { SCENES, THEMES, normScene, type SceneId } from './HeroScenes
 import { PHOTOS, photoThumb } from '@/lib/photos';
 import { prefsChanged, pullPrefs } from '@/lib/prefs-sync';
 import { supabase } from '@/lib/supabase/client';
+import { FONDS, LOOK_DEFAULT, readLook, saveLook, readLookPhoto, saveLookPhoto, lookChanged, type Look } from '@/lib/reader-look';
 
 type HomeBg = { mode: 'auto' | 'scene' | 'photo' | 'lib' | 'dessin'; scene?: SceneId; lib?: string; blur?: number };
 const readBg = (): HomeBg => { try { return JSON.parse(localStorage.getItem('pq-home-bg') ?? '{"mode":"auto"}'); } catch { return { mode: 'auto' }; } };
@@ -51,11 +52,35 @@ export default function ThemeSheet() {
       catch { setBgMsg('Photo trop lourde pour être gardée sur le téléphone : essaie une image plus petite.'); }
     } catch { setBgMsg('Photo illisible.'); }
   };
+  // Lecture de la Bible (Lire) : fond, taille, police du texte biblique.
+  const [look, setLookState] = useState<Look>(LOOK_DEFAULT);
+  const [lookPhoto, setLookPhoto] = useState<string | null>(null);
+  const [lookMsg, setLookMsg] = useState('');
+  const [mode, setModeState] = useState<'matin' | 'soir'>('matin');
+  const setLook = (p: Partial<Look>) => setLookState(l => { const n = { ...l, ...p }; saveLook(n); lookChanged(); prefsChanged(); return n; });
+  const pickLookPhoto = async (f?: File) => {
+    if (!f) return;
+    try {
+      const { loadPhoto } = await import('./VerseImage');
+      const { url } = await loadPhoto(f, 1400);
+      const ok = saveLookPhoto(url);
+      setLookPhoto(url); setLook({ fond: 'photo' });
+      setLookMsg(ok ? '' : 'Photo trop lourde pour être gardée : elle restera jusqu’à la fermeture.');
+    } catch { setLookMsg('Photo illisible.'); }
+  };
+  const setMode = (m: 'matin' | 'soir') => {
+    document.documentElement.dataset.mode = m; setModeState(m);
+    try { localStorage.setItem('pq-mode', m); } catch {}
+  };
   useEffect(() => {
     const on = () => {
       setT(readTheme()); setBgState(readBg());
+      setLookState(readLook()); setLookPhoto(readLookPhoto()); setLookMsg('');
+      setModeState(document.documentElement.dataset.mode === 'soir' ? 'soir' : 'matin');
       try { setHasPhoto(!!localStorage.getItem('pq-home-photo')); } catch {}
       setOpen(true);
+      // Depuis Lire : on arrive directement sur les réglages de lecture de la Bible.
+      if (location.pathname.startsWith('/lire')) setTimeout(() => document.getElementById('th-lecture')?.scrollIntoView({ block: 'start' }), 60);
     };
     window.addEventListener('pq-theme-open', on);
     return () => window.removeEventListener('pq-theme-open', on);
@@ -83,7 +108,13 @@ export default function ThemeSheet() {
           <h3>Personnaliser</h3>
           <button className="rbubble-x" style={{ position: 'static' }} onClick={() => setOpen(false)} aria-label="Fermer">×</button>
         </div>
-        <p className="th-sub">Ta couleur, ton ambiance, ta police : tout s’applique tout de suite, dans toute l’app.</p>
+        <p className="th-sub">Ta couleur, ton ambiance, ta police, ta lecture de la Bible : tout s’applique tout de suite.</p>
+
+        <div className="th-k" style={{ marginTop: 6 }}>Mode</div>
+        <div className="th-kind th-mode">
+          <button className={mode === 'matin' ? 'on' : ''} onClick={() => setMode('matin')}>☀︎ Jour</button>
+          <button className={mode === 'soir' ? 'on' : ''} onClick={() => setMode('soir')}>☾ Nuit</button>
+        </div>
 
         <div className="th-k">Fond de l’accueil</div>
         <div className="th-scenes th-modes2">
@@ -165,7 +196,7 @@ export default function ThemeSheet() {
         </div>
         <p className="fine" style={{ marginTop: 6 }}>Passe en mode nuit avec la lune, en haut, pour voir le résultat.</p>
 
-        <div className="th-k">Taille du texte</div>
+        <div className="th-k">Taille du texte de l’app</div>
         <div className="th-size">
           <button onClick={() => set({ size: Math.max(0.85, +((t.size ?? 1) - 0.05).toFixed(2)) })} aria-label="Texte plus petit">A−</button>
           <span>{Math.round((t.size ?? 1) * 100)} %</span>
@@ -181,6 +212,40 @@ export default function ThemeSheet() {
           ))}
         </div>
 
+        {/* LECTURE DE LA BIBLE : ce qui était dans Lire › + › Apparence de lecture. */}
+        <div id="th-lecture" className="th-sec">
+          <div className="th-sec-t">Lecture de la Bible</div>
+          <p className="fine" style={{ margin: '2px 0 0' }}>Seulement pour le texte biblique, dans Lire.</p>
+          <div className="th-k">Fond de lecture</div>
+          <div className="lk-fonds">
+            {FONDS.map(f => (
+              <button key={f.id} className={look.fond === f.id ? 'on' : ''} onClick={() => setLook({ fond: f.id })}>
+                <span className="lk-sw" style={{ background: f.swatch }} />{f.label}
+              </button>
+            ))}
+            <label className={look.fond === 'photo' ? 'on' : ''}>
+              <input type="file" accept="image/*" onChange={e => pickLookPhoto(e.target.files?.[0])} />
+              <span className="lk-sw lk-ph" style={lookPhoto ? { backgroundImage: `url(${lookPhoto})` } : undefined}>{lookPhoto ? '' : '+'}</span>Ma photo
+            </label>
+          </div>
+          {look.fond === 'photo' && lookPhoto && (
+            <label className="vi-range">Voile <input type="range" min="0.3" max="0.85" step="0.05" value={look.voile} onChange={e => setLook({ voile: +e.target.value })} /></label>
+          )}
+          {lookMsg && <p className="fine">{lookMsg}</p>}
+          <div className="th-k">Taille du texte biblique</div>
+          <div className="th-size">
+            <button onClick={() => setLook({ taille: Math.max(0.8, +(look.taille - 0.1).toFixed(2)) })} aria-label="Texte biblique plus petit">A−</button>
+            <span>{Math.round(look.taille * 100)} %</span>
+            <button onClick={() => setLook({ taille: Math.min(1.6, +(look.taille + 0.1).toFixed(2)) })} aria-label="Texte biblique plus grand">A+</button>
+          </div>
+          <div className="th-k">Police du texte biblique</div>
+          <div className="th-kind">
+            <button className={look.police === 'serif' ? 'on' : ''} style={{ fontFamily: 'var(--serif)' }} onClick={() => setLook({ police: 'serif' })}>Classique</button>
+            <button className={look.police === 'sans' ? 'on' : ''} style={{ fontFamily: 'var(--sans)' }} onClick={() => setLook({ police: 'sans' })}>Moderne</button>
+          </div>
+          <button className="linkbtn" style={{ marginTop: 12, fontSize: 13.5 }} onClick={() => setLook({ ...LOOK_DEFAULT })}>Lecture par défaut</button>
+        </div>
+
         <div className="th-prev">
           <div className="card">
             <span className="kicker">Aperçu · Matthieu 11.28</span>
@@ -189,8 +254,8 @@ export default function ThemeSheet() {
           </div>
         </div>
 
-        <button className="linkbtn th-reset" onClick={() => { set({ ...THEME_DEFAULT }); setBg({ mode: 'auto' }); }}>Revenir à l’apparence d’origine</button>
-        <p className="fine" style={{ marginTop: 10 }}>Le mode jour / soir se change avec la lune, en haut. Le fond de lecture de la Bible se règle dans Lire › + › Apparence de lecture.</p>
+        <button className="linkbtn th-reset" onClick={() => { set({ ...THEME_DEFAULT }); setBg({ mode: 'auto' }); setLook({ ...LOOK_DEFAULT }); }}>Revenir à l’apparence d’origine</button>
+        <p className="fine" style={{ marginTop: 10 }}>Ce bouton est en haut de chaque page, à côté de la loupe.</p>
       </div>
     </div>
   );

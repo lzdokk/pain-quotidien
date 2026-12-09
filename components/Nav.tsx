@@ -118,6 +118,12 @@ export default function Nav(_props: { user?: any }) {
     return t.href === '/' ? path === '/' : path.startsWith(t.href);
   };
 
+  // Sur Lire : on bascule directement sur l'onglet Recherche ; ailleurs on y va.
+  const openSearch = () => {
+    if (path === '/lire' || path.startsWith('/lire/')) { window.dispatchEvent(new Event('pq-recherche')); return; }
+    router.push('/lire?tab=recherche');
+  };
+
   const toggleMode = () => {
     const el = document.documentElement;
     const next = el.dataset.mode === 'soir' ? 'matin' : 'soir';
@@ -127,7 +133,7 @@ export default function Nav(_props: { user?: any }) {
 
   return (
     <>
-      <nav className={`nav${over ? ' over' : ''}`}>
+      <nav className={`nav${over ? ' over' : ''}${path.startsWith('/lire') ? ' nav-lire' : ''}`}>
         <div className="nav-in">
           {path === '/' ? (
             <Link href="/" className="brandmark">
@@ -143,15 +149,18 @@ export default function Nav(_props: { user?: any }) {
 
           <span className="nav-title">{TITLES.find(([p]) => path === p || path.startsWith(p + '/'))?.[1] ?? ''}</span>
 
-          {!path.startsWith('/lire') && (
-            <button className="icon-btn th-open" onClick={openTheme} aria-label="Personnaliser l’app">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3a9 9 0 100 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6H16a5 5 0 005-5C21 6.6 17 3 12 3z" />
-                <circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7.5" r="1" /><circle cx="14.5" cy="7.5" r="1" />
-              </svg>
-            </button>
-          )}
-          <button className="icon-btn" onClick={toggleMode} aria-label="Matin ou soir">
+          {/* Loupe : la recherche (Bible, fiches, Strong, mes méditations…) depuis n'importe quelle page. */}
+          <button className="icon-btn nav-srch" onClick={openSearch} aria-label="Rechercher">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
+          </button>
+          {/* Personnaliser (couleurs, fonds, police, lecture de la Bible) : partout, Lire compris. */}
+          <button className="icon-btn th-open" onClick={openTheme} aria-label="Personnaliser l’app">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3a9 9 0 100 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6H16a5 5 0 005-5C21 6.6 17 3 12 3z" />
+              <circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7.5" r="1" /><circle cx="14.5" cy="7.5" r="1" />
+            </svg>
+          </button>
+          <button className="icon-btn nav-mode" onClick={toggleMode} aria-label="Matin ou soir">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  strokeWidth="1.7" strokeLinecap="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" /></svg>
           </button>

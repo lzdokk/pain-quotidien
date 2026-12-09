@@ -22,7 +22,12 @@ export function readLook(): Look {
   try { return { ...LOOK_DEFAULT, ...JSON.parse(localStorage.getItem('pq-look') ?? '{}') }; } catch { return LOOK_DEFAULT; }
 }
 export function saveLook(l: Look) { try { localStorage.setItem('pq-look', JSON.stringify(l)); } catch {} }
-export function readLookPhoto(): string | null { try { return localStorage.getItem('pq-look-photo'); } catch { return null; } }
+// Photo trop lourde pour le téléphone : gardée en mémoire le temps de la visite.
+let memPhoto: string | null = null;
+export function readLookPhoto(): string | null { try { return localStorage.getItem('pq-look-photo') ?? memPhoto; } catch { return memPhoto; } }
 export function saveLookPhoto(url: string | null) {
+  memPhoto = url;
   try { url ? localStorage.setItem('pq-look-photo', url) : localStorage.removeItem('pq-look-photo'); return true; } catch { return false; }
 }
+/** Prévient le lecteur (Lire) qu'un réglage de lecture a changé. */
+export const lookChanged = () => { try { window.dispatchEvent(new Event('pq-look')); } catch {} };
