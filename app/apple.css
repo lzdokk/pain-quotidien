@@ -855,3 +855,23 @@ html[data-mode="soir"] .vmed{color:#0E141A}
 .vt-chip-ic{color:var(--accent);font-weight:700}
 .vbulle .vt-chap{margin-top:9px;padding-top:9px}
 .vbulle .vt-chap-b{padding:7px 4px 6px;font-size:11.5px}
+
+/* ══ Mes méditations dans la Recherche ══ */
+.filter-med{font-size:14px;color:var(--accent)}
+.filter-med.on{background:var(--accent);color:#fff;border-color:transparent}
+.msr-pan{margin-top:14px;font-family:var(--sans)}
+.msr-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.msr-top .kicker{margin:0}
+.msr-top .mp-toutes{margin-left:auto}
+.msr-kinds{margin:10px 0 4px;flex-wrap:wrap}
+.msr-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.msr-it{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);
+ border-radius:14px;background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer}
+.msr-it:active{transform:scale(.99)}
+.msr-it.k-jour{border-left-color:#c9a24a}
+.msr-it.k-chapitre{border-left-color:var(--ink-3)}
+.msr-k{font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.msr-t{font-family:var(--serif);font-size:17px;line-height:1.3;color:var(--ink)}
+.msr-ref{font-size:13px;font-weight:620;color:var(--accent)}
+.msr-ex{font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.msr-all{display:inline-block;margin:8px 0 4px}

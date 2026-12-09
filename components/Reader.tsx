@@ -43,6 +43,7 @@ import BulleVerset from './BulleVerset';
 import { useMedites } from '@/lib/med-index';
 import { garderVerset, versetsGardes } from '@/lib/med-pick';
 import type { Meditation } from '@/lib/mes-meditations';
+import { MedCartes, MedsPanneau } from './MedsRecherche';
 import { getStudyList, getChapterStudy, kindLabel, type StudyList } from '@/lib/study-client';
 import R from '@/components/R';
 
@@ -202,6 +203,9 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   // Mes méditations (Pain du jour, Méditer le chapitre) qui contiennent les mots cherchés.
   const [medHits, setMedHits] = useState<Meditation[]>([]);
   const mesMeds = useRef<Promise<Meditation[]> | null>(null);
+  const [medTotal, setMedTotal] = useState(0);
+  const [medPan, setMedPan] = useState(false);          // « ✎ Mes méditations » ouvert dans la recherche
+  useEffect(() => { const raz = () => { mesMeds.current = null; }; window.addEventListener('pq-med-index', raz); return () => window.removeEventListener('pq-med-index', raz); }, []);
   const [bookFamous, setBookFamous] = useState<Array<{ chapter: number; verse: number; title: string }>>([]);
   useEffect(() => {
     try { setEtudeOn(localStorage.getItem('pq-etude') === '1'); } catch {}
@@ -766,20 +770,26 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   const searchFamous = async () => {
     showResults();
     setThemeMode(true); setSearching(true); setResults([]); setSearchedIn('★ versets connus'); setDoneQ('★ versets connus');
-    const { data: fam } = await supabase.from('famous_verses')
-      .select('book, chapter, verse_start, title').order('book').order('chapter').limit(400);
-    const rows = fam ?? [];
-    if (rows.length === 0) { setResults([]); setSearching(false); return; }
-    const or = rows.slice(0, 400)
-      .map((h: any) => `and(book.eq.${h.book},chapter.eq.${h.chapter},verse.eq.${h.verse_start})`).join(',');
-    const { data: vs } = await supabase.from('verses')
-      .select('book, chapter, verse, text').eq('translation', 'FRLSG').or(or);
-    const tmap = new Map((vs ?? []).map((v: any) => [`${v.book}-${v.chapter}-${v.verse}`, v.text]));
-    setResults(rows.map((h: any) => ({
-      book: h.book, chapter: h.chapter, verse: h.verse_start,
-      text: tmap.get(`${h.book}-${h.chapter}-${h.verse_start}`) ?? h.title
-    })));
-    setSearching(false);
+    try {
+      const { data: fam } = await supabase.from('famous_verses')
+        .select('book, chapter, verse_start, title').order('book').order('chapter').limit(400);
+      const rows = fam ?? [];
+      if (rows.length === 0) { setResults([]); return; }
+      // Par paquets de 60 : une seule requête de 400 conditions était trop longue (la recherche restait bloquée).
+      const tmap = new Map<string, string>();
+      const paquets: any[][] = [];
+      for (let i = 0; i < rows.length; i += 60) paquets.push(rows.slice(i, i + 60));
+      await Promise.all(paquets.map(async p => {
+        const or = p.map((h: any) => `and(book.eq.${h.book},chapter.eq.${h.chapter},verse.eq.${h.verse_start})`).join(',');
+        const { data: vs } = await supabase.from('verses').select('book, chapter, verse, text').eq('translation', 'FRLSG').or(or);
+        for (const v of vs ?? []) tmap.set(`${v.book}-${v.chapter}-${v.verse}`, v.text);
+      }));
+      setResults(rows.map((h: any) => ({
+        book: h.book, chapter: h.chapter, verse: h.verse_start,
+        text: tmap.get(`${h.book}-${h.chapter}-${h.verse_start}`) ?? h.title
+      })));
+    } catch { setResults([]); }
+    finally { setSearching(false); }
   };
 
   const runSearch = async (qIn?: string) => {
@@ -787,12 +797,13 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     if (qIn !== undefined) setSearch(qIn);
     if (!q) { setResults(null); return; }
     remember(q);
+    setMedPan(false);
     if (q.startsWith('★')) { searchFamous(); return; }
     // En parallèle : mes méditations, puis les mots hébreux du lexique (sans attendre les versets).
     if (q.length >= 2) {
       import('@/lib/mes-meditations').then(async ({ toutesMesMeditations, chercher }) => {
         if (!mesMeds.current) mesMeds.current = toutesMesMeditations().catch(() => []);
-        setMedHits(chercher(await mesMeds.current, q).slice(0, 6));
+        const tous = chercher(await mesMeds.current, q); setMedTotal(tous.length); setMedHits(tous.slice(0, 4));
       }).catch(() => setMedHits([]));
     } else setMedHits([]);
     if (q.length >= 2) {
@@ -1009,6 +1020,8 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
               ))}
               <button className="filter-star" title="Versets connus (★)"
                       onClick={() => runSearch('★ versets connus')}>★</button>
+              <button className={`filter-star filter-med${medPan ? ' on' : ''}`} title="Mes méditations"
+                      onClick={() => setMedPan(o => !o)}>✎</button>
             </div>
 
             {qHist.length > 0 && (
@@ -1026,10 +1039,13 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
             )}
 
             <div className="srch-more">
+              <button className={`btn sm${medPan ? ' primary' : ''}`} onClick={() => setMedPan(o => !o)}>✎ Mes méditations</button>
               <button className="btn sm" onClick={() => setLexOpen(true)}>א Mots hébreux</button>
               <button className="btn sm" onClick={() => setTab('etude')}>Bible d&rsquo;étude</button>
             </div>
           </div>
+
+          {medPan && <MedsPanneau onClose={() => setMedPan(false)} />}
 
           {doneQ && !doneQ.startsWith('★') && (() => {
             const n = doneQ.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -1041,14 +1057,11 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
               <div className="card pad srch-groups">
                 {medHits.length > 0 && (
                   <>
-                    <div className="srch-k">Mes méditations</div>
-                    <div className="ix-chips">
-                      {medHits.map(m => (
-                        <a key={m.id} className="ix-chip" href={`/meditations?q=${encodeURIComponent(doneQ)}&id=${encodeURIComponent(m.id)}`}>
-                          {m.ref || m.titre.replace(/<[^>]+>/g, '')}<small className="chip-k"> · {m.date ? new Date(m.date + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : new Date(m.t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</small>
-                        </a>
-                      ))}
-                    </div>
+                    <div className="srch-k">Dans mes méditations · {medTotal}</div>
+                    <MedCartes list={medHits} q={doneQ} />
+                    {medTotal > medHits.length && (
+                      <a className="linkbtn msr-all" href={`/meditations?q=${encodeURIComponent(doneQ)}`}>Voir les {medTotal} méditations ›</a>
+                    )}
                   </>
                 )}
                 {fiches.length > 0 && (
