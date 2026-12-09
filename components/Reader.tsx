@@ -39,6 +39,7 @@ import WordsBrowser from './WordsBrowser';
 import VerseTools from './VerseTools';
 import { ChapitreCarte } from './ChapitreFiche';
 import { garderVerset, versetsGardes } from '@/lib/med-pick';
+import type { Meditation } from '@/lib/mes-meditations';
 import { getStudyList, getChapterStudy, kindLabel, type StudyList } from '@/lib/study-client';
 import R from '@/components/R';
 
@@ -195,6 +196,9 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   const [lexique, setLexique] = useState<any[] | null>(null);
   const [lexOpen, setLexOpen] = useState<boolean | string>(false); // true, ou le slug du mot à ouvrir directement
   const [wordHits, setWordHits] = useState<any[]>([]);
+  // Mes méditations (Pain du jour, Méditer le chapitre) qui contiennent les mots cherchés.
+  const [medHits, setMedHits] = useState<Meditation[]>([]);
+  const mesMeds = useRef<Promise<Meditation[]> | null>(null);
   const [bookFamous, setBookFamous] = useState<Array<{ chapter: number; verse: number; title: string }>>([]);
   useEffect(() => {
     try { setEtudeOn(localStorage.getItem('pq-etude') === '1'); } catch {}
@@ -779,7 +783,13 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     if (!q) { setResults(null); return; }
     remember(q);
     if (q.startsWith('★')) { searchFamous(); return; }
-    // En parallèle : mots hébreux du lexique (sans attendre les versets).
+    // En parallèle : mes méditations, puis les mots hébreux du lexique (sans attendre les versets).
+    if (q.length >= 2) {
+      import('@/lib/mes-meditations').then(async ({ toutesMesMeditations, chercher }) => {
+        if (!mesMeds.current) mesMeds.current = toutesMesMeditations().catch(() => []);
+        setMedHits(chercher(await mesMeds.current, q).slice(0, 6));
+      }).catch(() => setMedHits([]));
+    } else setMedHits([]);
     if (q.length >= 2) {
       loadLexique().then(list => {
         const n = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -1021,9 +1031,21 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
             const nm = (x: string) => (x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
             const fiches = studyList ? studyList.plan
               .filter(e => studyList.ready[e.slug] !== undefined && nm(e.title).includes(n)).slice(0, 8) : [];
-            if (!fiches.length && !wordHits.length && !strongHits.length) return null;
+            if (!fiches.length && !wordHits.length && !strongHits.length && !medHits.length) return null;
             return (
               <div className="card pad srch-groups">
+                {medHits.length > 0 && (
+                  <>
+                    <div className="srch-k">Mes méditations</div>
+                    <div className="ix-chips">
+                      {medHits.map(m => (
+                        <a key={m.id} className="ix-chip" href={`/meditations?q=${encodeURIComponent(doneQ)}&id=${encodeURIComponent(m.id)}`}>
+                          {m.ref || m.titre.replace(/<[^>]+>/g, '')}<small className="chip-k"> · {m.date ? new Date(m.date + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : new Date(m.t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</small>
+                        </a>
+                      ))}
+                    </div>
+                  </>
+                )}
                 {fiches.length > 0 && (
                   <>
                     <div className="srch-k">Dans la Bible d&rsquo;étude</div>

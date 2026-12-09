@@ -15,6 +15,8 @@ type Props = {
   bookName: string;
   verses: Array<[number, string, number?] | [number, string]>;
   user: any;
+  /** Pain du jour : propose « Choisir pour ma méditation » sur chaque verset. */
+  monPain?: boolean;
 };
 
 /**
@@ -22,9 +24,18 @@ type Props = {
  * du jour : le volet s'ouvre juste SOUS le verset tapé, avec surlignage,
  * thème, note, explication, mot-à-mot, comparaison, partage et multi-sélection.
  */
-export default function VerseActions({ book, chapter, bookName, verses, user: userProp }: Props) {
+export default function VerseActions({ book, chapter, bookName, verses, user: userProp, monPain }: Props) {
   const user = useUser(userProp); // lu dans le navigateur
   const [sel, setSel] = useState<number | null>(null);
+  // Pain du jour : le verset choisi pour « Ma méditation » (annoncé par MonPain).
+  const [mp, setMp] = useState<{ book: number; chapter: number; verse: number } | null>(null);
+  useEffect(() => {
+    if (!monPain) return;
+    setMp((window as any).__pqMonPain ?? null);
+    const on = (e: Event) => setMp((e as CustomEvent).detail ?? null);
+    window.addEventListener('pq-monpain-etat', on);
+    return () => window.removeEventListener('pq-monpain-etat', on);
+  }, [monPain]);
   const [gardes, setGardes] = useState<number[]>([]);
   useEffect(() => {
     const lire = () => setGardes(book && chapter ? versetsGardes(book, chapter) : []);
@@ -147,7 +158,9 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
                               onMulti={() => toggleMulti(n)}
                               kept={gardes.includes(n)}
                               onKeep={book && chapter && !ch ? () => garderVerset(book, chapter, n, !gardes.includes(n)) : undefined}
-                              onMediterChap={book && chapter && !ch ? () => { garderVerset(book, chapter, n, true); location.href = lienMediter(bookName, chapter, n); } : undefined} />
+                              onMediterChap={book && chapter && !ch && !monPain ? () => { garderVerset(book, chapter, n, true); location.href = lienMediter(bookName, chapter, n); } : undefined}
+                              monPainOn={!!mp && mp.book === book && mp.chapter === (ch ?? chapter) && mp.verse === n}
+                              onMonPain={monPain && book && chapter ? () => window.dispatchEvent(new CustomEvent('pq-monpain-choisir', { detail: { book, chapter: ch ?? chapter, verse: n, ouvrir: true } })) : undefined} />
 
                   {editing && (
                     <div>

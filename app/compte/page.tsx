@@ -36,6 +36,7 @@ export default async function Compte() {
         <AiKeyButton />
         <div style={{ margin: '10px 0' }}><ThemeButton /></div>
         <div className="profile-actions">
+          <a className="btn" href="/meditations">Mes méditations</a>
           <a className="btn" href="/surlignes">
             Versets surlignés{(highlights?.length ?? 0) ? ` · ${highlights!.length}` : ''}
           </a>

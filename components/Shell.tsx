@@ -102,7 +102,7 @@ export default function Shell({ day, readings, user, archive, recentDays, transl
 
         <h2 className="sect">Les lectures du jour</h2>
         <p className="sub">Touchez une lecture pour déplier le texte intégral et son résumé.</p>
-        <Readings readings={readings} user={user} translationName={translationName} />
+        <Readings readings={readings} user={user} translationName={translationName} monPain />
 
         <div className="card verse">
           <blockquote>{vText}</blockquote>
@@ -111,7 +111,7 @@ export default function Shell({ day, readings, user, archive, recentDays, transl
             <VerseShareButton text={vText} refLabel={day.verse_ref} message={breadShare(day)} />
           </div>
         </div>
-        <MonPain date={day.date} readings={readings} />
+        <MonPain date={day.date} readings={readings} theme={day.theme_title} />
 
         <h2 className="sect">Le pain quotidien</h2>
         <p className="sub">Ce que ce texte vient dire à votre journée.</p>

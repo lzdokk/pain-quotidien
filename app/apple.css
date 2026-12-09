@@ -776,3 +776,21 @@ html[data-mode="soir"] .vt-keep-b.go{color:#0E141A}
 .pe-garde{color:var(--accent);font-weight:600}
 .md-piste{margin:2px 0 8px}
 .vt-grid,.vt-keep,.vt-chap,.vt-head{font-family:var(--sans)}
+
+/* ── Mes méditations ── */
+.mm-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.mm-it{padding:0;overflow:hidden}
+.mm-head{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;padding:16px 18px;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.mm-k{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.mm-t{font-family:var(--serif);font-size:19px;line-height:1.3;color:var(--ink)}
+.mm-ref{font-size:13px;font-weight:600;color:var(--ink-3)}
+.mm-ex{font-size:14px;line-height:1.5;color:var(--ink-2)}
+.mm-body{padding:0 18px 18px}
+.mm-body h4{margin:14px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.mm-body p{font-size:15px;line-height:1.6;color:var(--ink-2)}
+.mm-note{white-space:pre-wrap}
+.mm-meta{font-size:13px;color:var(--ink-3)}
+.mm-qa{margin-top:10px}.mm-qa b{font-size:13.5px;color:var(--ink)}
+.mp-vmed{margin-top:10px}
+.mp-vmed-b{width:100%}
+.mp-links{display:flex;justify-content:flex-end;margin-top:12px}

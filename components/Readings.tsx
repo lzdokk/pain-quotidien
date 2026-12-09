@@ -5,8 +5,8 @@ import VerseActions from './VerseActions';
 import { BOOKS } from '@/lib/refs';
 
 /** Les lectures du jour. Un seul volet ouvert a la fois. */
-export default function Readings({ readings, user, translationName }:
-  { readings: any[]; user?: any; translationName?: string }) {
+export default function Readings({ readings, user, translationName, monPain }:
+  { readings: any[]; user?: any; translationName?: string; monPain?: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
   // La lecture touchée reste à sa place à l'écran, même si celle du dessus se referme.
   const anchor = useRef<{ el: HTMLElement; top: number } | null>(null);
@@ -54,7 +54,7 @@ export default function Readings({ readings, user, translationName }:
               {on && (
                 <VerseActions book={r.book ?? null} chapter={r.chapter ?? null}
                               bookName={(r.reference.match(/^(.*?)\s+\d+/) ?? [null, r.reference])[1]}
-                              verses={verses} user={user} />
+                              verses={verses} user={user} monPain={monPain} />
               )}
 
               {r.canon_note && (

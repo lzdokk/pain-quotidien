@@ -9,6 +9,7 @@ import { plainText } from '@/lib/meditation-text';
 import { SITE_URL } from '@/lib/site';
 import BookLoader from './BookLoader';
 import VerseShareButton from './VerseShareButton';
+import Explain from './Explain';
 
 /**
  * MA MÉDITATION DU JOUR (sous le Pain du jour) : un simple bouton qui ouvre une fenêtre.
@@ -17,8 +18,7 @@ import VerseShareButton from './VerseShareButton';
  * 3. si je veux, « Mon pain du jour » : le pain refait autour de MON verset (1 appel IA), à partager en image.
  * Gardé sur l'appareil et sur le compte (clé « monpain:<date> »), donc l'IA ne tourne qu'une fois.
  */
-type Res = { titre: string; verset_dit: string; lien: string; pour_toi: string[]; a_retenir: string; priere: string };
-type Etat = { ri: number | null; v: number | null; ch?: number | null; note: string; res?: Res | null; t?: number };
+import type { MonPainEtat as Etat } from '@/lib/mes-meditations';
 type Lecture = { reference: string; title?: string; book?: number; chapter?: number; verses?: Array<[number, string, number?]> };
 
 /** Texte de l'IA affiché proprement : HTML échappé, seuls gras et italique gardés (balises ou **markdown**). */
@@ -26,7 +26,7 @@ const joli = (s?: string | null) => rich(String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/&lt;(\/?)(b|strong|i|em)&gt;/gi, (_m, sl, t) => `<${sl}${/^(b|strong)$/i.test(t) ? 'strong' : 'em'}>`));
 
-export default function MonPain({ date, readings }: { date: string; readings: Lecture[] }) {
+export default function MonPain({ date, readings, theme }: { date: string; readings: Lecture[]; theme?: string }) {
   const key = `monpain:${date}`;
   const [open, setOpen] = useState(false);
   const [e, setE] = useState<Etat>({ ri: null, v: null, note: '' });
@@ -51,7 +51,12 @@ export default function MonPain({ date, readings }: { date: string; readings: Le
   }, [key]);
 
   const garder = (n: Etat, sync = true) => {
-    const x = { ...n, t: Date.now() };
+    // On garde aussi la référence, le texte du verset et le thème : la méditation se retrouve ensuite
+    // dans « Mes méditations » et dans la recherche.
+    const L = n.ri !== null ? lecturesRef.current[n.ri] : undefined;
+    const V = L?.verses?.find(([k, , c]) => k === n.v && (c ?? null) === (n.ch ?? null));
+    const meta = L && V ? { ref: `${nomRef.current(L)} ${V[2] ?? L.chapter}.${V[0]}`, vt: V[1], book: L.book, chapter: V[2] ?? L.chapter } : {};
+    const x = { ...n, ...meta, theme: theme ?? n.theme, t: Date.now() };
     setE(x);
     try { localStorage.setItem('pq-' + key, JSON.stringify(x)); } catch {}
     if (sync) putRemote(key, JSON.stringify(x));
@@ -59,21 +64,54 @@ export default function MonPain({ date, readings }: { date: string; readings: Le
 
   const lectures = useMemo(() => (readings ?? []).filter(r => r.verses?.length), [readings]);
   const nom = (r: Lecture) => (r.book && BOOKS[r.book - 1] ? BOOKS[r.book - 1][1] : r.reference.replace(/\s+\d.*$/, ''));
+  const lecturesRef = useRef(lectures); lecturesRef.current = lectures;
+  const nomRef = useRef(nom); nomRef.current = nom;
+  const [voirMed, setVoirMed] = useState(false);
   const lec = lectures[ri];
   const choisie = e.ri !== null ? lectures[e.ri] : undefined;
   const vChoisi = choisie?.verses?.find(([n, , ch]) => n === e.v && (ch ?? null) === (e.ch ?? null));
   const refChoisie = choisie && vChoisi ? `${nom(choisie)} ${vChoisi[2] ?? choisie.chapter}.${vChoisi[0]}` : '';
 
-  const choisir = (n: number, ch?: number) => {
-    garder({ ...e, ri, v: n, ch: ch ?? null, res: e.res && e.ri === ri && e.v === n ? e.res : null }, false);
-    setSaved(false);
+  const choisir = (n: number, ch?: number, i = ri) => {
+    const cur = eRef.current;
+    garder({ ...cur, ri: i, v: n, ch: ch ?? null, res: cur.res && cur.ri === i && cur.v === n ? cur.res : null }, true);
+    setSaved(false); setVoirMed(false);
   };
+
+  // Depuis le texte des lectures : « Choisir pour ma méditation » sur un verset.
+  useEffect(() => {
+    const on = (ev: Event) => {
+      const d = (ev as CustomEvent).detail ?? {};
+      const i = lecturesRef.current.findIndex(L => L.book === d.book && L.verses?.some(([k, , c]) => k === d.verse && (c ?? L.chapter) === d.chapter));
+      if (i < 0) return;
+      const L = lecturesRef.current[i];
+      const V = L.verses!.find(([k, , c]) => k === d.verse && (c ?? L.chapter) === d.chapter)!;
+      setRi(i); choisir(V[0], V[2], i);
+      if (d.ouvrir) setOpen(true);
+    };
+    window.addEventListener('pq-monpain-choisir', on);
+    return () => window.removeEventListener('pq-monpain-choisir', on);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+  // Le verset choisi est annoncé au texte des lectures (coche « Mon verset du jour »).
+  useEffect(() => {
+    const L = e.ri !== null ? lectures[e.ri] : undefined;
+    const V = L?.verses?.find(([k, , c]) => k === e.v && (c ?? null) === (e.ch ?? null));
+    const d = L && V ? { book: L.book, chapter: V[2] ?? L.chapter, verse: V[0] } : null;
+    (window as any).__pqMonPain = d;
+    window.dispatchEvent(new CustomEvent('pq-monpain-etat', { detail: d }));
+  }, [e.ri, e.v, e.ch, lectures]);
 
   // ── Dictée au micro (reconnaissance vocale du navigateur, gratuite) ──
   const recRef = useRef<any>(null);
   const [ecoute, setEcoute] = useState(false);
   const [micMsg, setMicMsg] = useState('');
   const SR: any = typeof window !== 'undefined' ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) : null;
+  // iPhone renvoie chaque phrase dictée sans espace devant : on recolle les morceaux avec un espace.
+  const colle = (a: string, b: string) => {
+    const t = b.trim(); if (!t) return a;
+    if (!a.trim()) return t.charAt(0).toUpperCase() + t.slice(1);
+    return /[\s(«'’-]$/.test(a) ? a + t : `${a} ${t}`;
+  };
   const dicter = () => {
     if (ecoute) { recRef.current?.stop(); return; }
     if (!SR) { setMicMsg('Ton navigateur ne propose pas la dictée ici : touche le micro de ton clavier pour parler.'); return; }
@@ -85,9 +123,9 @@ export default function MonPain({ date, readings }: { date: string; readings: Le
       let interim = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const t = ev.results[i][0].transcript;
-        if (ev.results[i].isFinal) finals += t; else interim += t;
+        if (ev.results[i].isFinal) finals = colle(finals, t); else interim = colle(interim, t);
       }
-      setE(x => ({ ...x, note: (base + finals + interim).replace(/\s+/g, ' ') }));
+      setE(x => ({ ...x, note: colle(base + finals, interim).replace(/\s+/g, ' ') }));
     };
     rec.onerror = (er: any) => {
       setEcoute(false);
@@ -160,7 +198,20 @@ export default function MonPain({ date, readings }: { date: string; readings: Le
 
         {vChoisi
           ? <blockquote className="mp-quote">« {vChoisi[1]} »<cite>{refChoisie}</cite></blockquote>
-          : <p className="ix-meta" style={{ marginTop: 10 }}>Touche un numéro pour choisir ton verset.</p>}
+          : <p className="ix-meta" style={{ marginTop: 10 }}>Touche un numéro pour choisir ton verset, ou, dans le texte des lectures, touche le verset puis « Choisir pour ma méditation ».</p>}
+
+        {vChoisi && choisie?.book && (
+          <div className="mp-vmed">
+            <button className={`btn sm mp-vmed-b${voirMed ? ' on' : ''}`} onClick={() => setVoirMed(x => !x)} aria-expanded={voirMed}>
+              {voirMed ? 'Masquer la méditation de ce verset' : 'Lire la méditation de ce verset (le mot, ce que dit le texte, pour aller plus loin)'}
+            </button>
+            {voirMed && (
+              <Explain inline book={choisie.book} chapter={vChoisi[2] ?? choisie.chapter!} verse={vChoisi[0]}
+                       bookName={nom(choisie)} text={vChoisi[1]} onClose={() => setVoirMed(false)}
+                       onGoto={(r: string) => { location.href = `/lire?ref=${encodeURIComponent(r)}`; }} />
+            )}
+          </div>
+        )}
 
         <div className="mp-lrow">
           <label className="mp-l" htmlFor="mp-note">Ce que je ressens, ce que ce verset me dit pour aujourd’hui</label>
@@ -195,6 +246,8 @@ export default function MonPain({ date, readings }: { date: string; readings: Le
           </div>
         )}
         {etat === 'err' && <div className="mp-msg"><p>{msg}</p><button className="btn sm" onClick={lancer}>Réessayer</button></div>}
+
+        <div className="mp-links"><a className="linkbtn" href="/meditations">Toutes mes méditations ›</a></div>
 
         {e.res && etat !== 'prep' && (
           <div className="mp-res">

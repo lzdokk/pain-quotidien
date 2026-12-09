@@ -21,6 +21,8 @@ type Props = {
   kept?: boolean;                                  // verset gardé pour « Méditer le chapitre »
   onKeep?: () => void;
   onMediterChap?: () => void;                      // hors du lecteur : ouvre « Méditer le chapitre » avec ce verset
+  monPainOn?: boolean;                             // Pain du jour : verset choisi pour « Ma méditation »
+  onMonPain?: () => void;
   children?: React.ReactNode;                      // note, explication, Strong, comparaison…
 };
 
@@ -75,8 +77,13 @@ export default function VerseTools(p: Props) {
         {btn('multi', p.multiOn ? 'Retirer' : 'Plusieurs', <Ic d={p.multiOn ? 'M5 12h14' : 'M12 5v14M5 12h14'} />, p.onMulti, p.multiOn)}
       </div>
 
-      {(p.onKeep || p.onMediterChap) && (
+      {(p.onKeep || p.onMediterChap || p.onMonPain) && (
         <div className="vt-keep">
+          {p.onMonPain && (
+            <button className={`vt-keep-b${p.monPainOn ? ' on' : ' go'}`} onClick={p.onMonPain} aria-pressed={!!p.monPainOn}>
+              {p.monPainOn ? '✓ Mon verset pour ma méditation · ouvrir' : 'Choisir pour ma méditation du jour'}
+            </button>
+          )}
           {p.onKeep && (
             <button className={`vt-keep-b${p.kept ? ' on' : ''}`} onClick={p.onKeep} aria-pressed={!!p.kept}>
               {p.kept ? '✓ Verset gardé pour méditer le chapitre' : 'Garder ce verset pour méditer le chapitre'}
