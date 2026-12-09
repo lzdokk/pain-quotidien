@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
  * « livre:chapitre:verset » → la méditation. Gardé sur l'appareil pour s'afficher tout de suite,
  * reconstruit une fois par visite à partir de « Mes méditations » (appareil + compte).
  */
-export type MedRef = { id: string; kind: 'jour' | 'chapitre'; date?: string };
+export type MedRef = { id: string; kind: 'jour' | 'chapitre' | 'verset'; date?: string };
 type Index = Record<string, MedRef>;
 const KEY = 'pq-med-index';
 const cle = (b: number, c: number, v: number) => `${b}:${c}:${v}`;
@@ -30,7 +30,7 @@ async function reconstruire() {
     const x: Index = {};
     // Les plus anciennes d'abord : la plus récente l'emporte sur un même verset.
     for (const m of [...list].reverse()) {
-      if (m.jour?.book && m.jour.chapter && m.jour.v) x[cle(m.jour.book, m.jour.chapter, m.jour.v)] = { id: m.id, kind: 'jour', date: m.date };
+      if (m.jour?.book && m.jour.chapter && m.jour.v) x[cle(m.jour.book, m.jour.chapter, m.jour.v)] = m.kind === 'verset' ? { id: m.id, kind: 'verset' } : { id: m.id, kind: 'jour', date: m.date };
       if (m.chap) for (const [v] of m.chap.versets ?? []) x[cle(m.chap.book, m.chap.chapter, v)] = { id: m.id, kind: 'chapitre' };
     }
     ecrire(x);

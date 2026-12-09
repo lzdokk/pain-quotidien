@@ -1301,6 +1301,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                         onCompare={() => setCmp(cmp === s ? null : s)}
                         onMulti={() => toggleMulti(s)}
                         kept={gardes.includes(s)} onKeep={() => garderVerset(book, chapter, s, !gardes.includes(s))}
+                        medVerset={{ book, chapter, verse: s, bookName, text: sv.text }}
                         extra={outilsChapitre(() => { setMedInit(multi.size ? [...multi] : [s]); setSel(null); setEditing(false); })} />
             {editing && (
               <div>

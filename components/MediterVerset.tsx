@@ -1,0 +1,212 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { getRemote, putRemote } from '@/lib/etude-sync';
+import { SITE_URL } from '@/lib/site';
+import { CHEMIN_PRIERE } from '@/lib/reading-guide';
+import { noterMedite } from '@/lib/med-index';
+import type { MonPainEtat } from '@/lib/mes-meditations';
+import { composerPriere } from './Mediter';
+import PriereComposee, { priereFinale } from './PriereComposee';
+import VerseShareButton from './VerseShareButton';
+import Explain from './Explain';
+
+/**
+ * MÉDITER CE VERSET : le même chemin que « Ma méditation du jour », mais pour n'importe quel verset,
+ * depuis la bulle du verset, partout dans l'appli.
+ * 1. ce que Dieu me dit · 2. le verset pour moi (proclamé) · 3. pour ma prière (×4 → ma prière) · 4. aujourd'hui.
+ * Gardé sur l'appareil et sur le compte (clé « medv:<livre>-<chapitre>-<verset> »), et retrouvé dans « Mes méditations ».
+ * On l'ouvre avec l'événement « pq-mediter-verset » { book, chapter, verse, bookName, text }.
+ */
+export type VersetCible = { book: number; chapter: number; verse: number; bookName: string; text: string };
+export const cleVerset = (b: number, c: number, v: number) => `medv:${b}-${c}-${v}`;
+export const ouvrirMediterVerset = (d: VersetCible) => window.dispatchEvent(new CustomEvent('pq-mediter-verset', { detail: d }));
+
+type Etat = MonPainEtat;
+const vide = (): Etat => ({ ri: null, v: null, note: '' });
+
+function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }) {
+  const { book, chapter, verse, bookName, text } = cible;
+  const key = cleVerset(book, chapter, verse);
+  const refLabel = `${bookName} ${chapter}.${verse}`;
+  const [e, setE] = useState<Etat>(vide);
+  const eRef = useRef(e); eRef.current = e;
+  const [saved, setSaved] = useState(false);
+  const [voirMed, setVoirMed] = useState(false);
+
+  // Reprise : appareil d'abord, puis compte s'il est plus récent.
+  useEffect(() => {
+    let loc: Etat | null = null;
+    try { loc = JSON.parse(localStorage.getItem('pq-' + key) || 'null'); } catch {}
+    setE(loc ?? vide());
+    getRemote(key).then(r => {
+      if (!r) return;
+      try {
+        const rem = JSON.parse(r.body) as Etat;
+        if (!loc || (rem.t ?? 0) > (loc.t ?? 0)) { setE(rem); localStorage.setItem('pq-' + key, r.body); }
+      } catch {}
+    });
+  }, [key]);
+
+  const garder = (n: Etat, sync = true) => {
+    const x: Etat = { ...n, v: verse, ref: refLabel, vt: text, book, chapter, t: Date.now() };
+    const ecrit = !!(x.note?.trim() || x.per?.trim() || x.pra?.trim() || Object.values(x.r ?? {}).some(t => t?.trim()));
+    setE(x);
+    if (!ecrit) return;
+    try { localStorage.setItem('pq-' + key, JSON.stringify(x)); } catch {}
+    if (sync) { putRemote(key, JSON.stringify(x)); noterMedite(book, chapter, [verse], { id: 'verset:' + key.slice(5), kind: 'verset' }); }
+  };
+
+  // Les champs : note (ce que Dieu me dit), per (le verset pour moi), r.* (pour ma prière), pra (aujourd'hui).
+  const lire = (x: Etat, k: string) => k.startsWith('r:') ? (x.r?.[k.slice(2)] ?? '') : String((x as any)[k] ?? '');
+  const avec = (x: Etat, k: string, v: string): Etat => k.startsWith('r:') ? { ...x, r: { ...(x.r ?? {}), [k.slice(2)]: v } } : { ...x, [k]: v };
+  const changer = (k: string, v: string) => { setE(x => avec(x, k, v)); setSaved(false); };
+
+  // Dictée au micro, champ par champ (reconnaissance vocale du navigateur).
+  const recRef = useRef<any>(null);
+  const [ecoute, setEcoute] = useState<string | null>(null);
+  const [micMsg, setMicMsg] = useState('');
+  const SR: any = typeof window !== 'undefined' ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) : null;
+  const colle = (a: string, b: string) => {
+    const t = b.trim(); if (!t) return a;
+    if (!a.trim()) return t.charAt(0).toUpperCase() + t.slice(1);
+    return /[\s(«'’-]$/.test(a) ? a + t : `${a} ${t}`;
+  };
+  const dicter = (champ: string) => {
+    if (ecoute) { recRef.current?.stop(); if (ecoute === champ) return; }
+    if (!SR) { setMicMsg('Ton navigateur ne propose pas la dictée ici : touche le micro de ton clavier pour parler.'); return; }
+    const rec = new SR();
+    rec.lang = 'fr-FR'; rec.continuous = true; rec.interimResults = true;
+    const avant = lire(eRef.current, champ);
+    const base = avant.trim() ? avant.trimEnd() + ' ' : '';
+    let finals = '';
+    rec.onresult = (ev: any) => {
+      let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const t = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) finals = colle(finals, t); else interim = colle(interim, t);
+      }
+      setE(x => avec(x, champ, colle(base + finals, interim).replace(/\s+/g, ' ')));
+    };
+    rec.onerror = (er: any) => {
+      setEcoute(null);
+      if (er?.error === 'not-allowed' || er?.error === 'service-not-allowed') setMicMsg('Autorise le micro pour ce site, puis réessaie.');
+    };
+    rec.onend = () => { setEcoute(c => (c === champ ? null : c)); garder(eRef.current); };
+    try { rec.start(); recRef.current = rec; setEcoute(champ); setMicMsg(''); setSaved(false); }
+    catch { setMicMsg('La dictée n’a pas pu démarrer : touche le micro de ton clavier pour parler.'); }
+  };
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; try { recRef.current?.stop(); } catch {} };
+  }, []);
+
+  const champ = ({ k, n, label, ph }: { k: string; n: number; label: JSX.Element; ph?: string }) => (
+    <div className="md-champ" key={k}>
+      <div className="md-l"><span className="md-n">{n}</span><span className="md-lt">{label}</span>
+        <button type="button" className={`mp-mic sm${ecoute === k ? ' on' : ''}`} onClick={() => dicter(k)} aria-pressed={ecoute === k}
+                aria-label={ecoute === k ? 'Arrêter la dictée' : 'Parler au lieu d’écrire'}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" />
+          </svg>
+          {ecoute === k && <span>J’écoute…</span>}
+        </button>
+      </div>
+      <textarea className="md-ta" rows={3} value={lire(e, k)} placeholder={ph ?? 'Ma réponse…'}
+                ref={el => { if (el) { el.style.height = 'auto'; el.style.height = Math.max(88, el.scrollHeight + 2) + 'px'; } }}
+                onChange={ev => changer(k, ev.target.value)} onBlur={() => garder(eRef.current)} />
+    </div>
+  );
+
+  const priere = composerPriere(e.r ?? {}, e.per ?? '');
+  const rempli = !!(e.note?.trim() || e.per?.trim() || e.pra?.trim() || Object.values(e.r ?? {}).some(x => x?.trim()));
+  const lien = `${SITE_URL}/lire?ref=${encodeURIComponent(`${bookName} ${chapter}`)}`;
+
+  return createPortal(
+    <div className="rsheet-back" onClick={onClose}>
+      <div className="rsheet md-sheet mp-sheet" onClick={ev => ev.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="mv-t">
+        <div className="rsheet-grip" />
+        <div className="md-top">
+          <span className="kicker">Méditer ce verset</span>
+          <a className="mp-toutes" href="/meditations">Mes méditations ›</a>
+          <button className="vbar-x" onClick={onClose} aria-label="Fermer">✕</button>
+        </div>
+        <h3 id="mv-t" style={{ margin: '4px 0 0' }}>{refLabel}</h3>
+        <blockquote className="mp-quote">« {text} »<cite>{refLabel}</cite></blockquote>
+
+        <div className="mp-vmed">
+          <button className="linkbtn mp-vmed-b" onClick={() => setVoirMed(x => !x)} aria-expanded={voirMed}>
+            {voirMed ? 'Masquer l’explication de ce verset' : '✦ L’explication de ce verset : le mot, ce que dit le texte…'}
+          </button>
+          {voirMed && (
+            <Explain inline book={book} chapter={chapter} verse={verse} bookName={bookName} text={text}
+                     onClose={() => setVoirMed(false)} onGoto={(r: string) => { location.href = `/lire?ref=${encodeURIComponent(r)}`; }} />
+          )}
+        </div>
+
+        <section className="md-card mp-card">
+          <div className="md-k">1 · Ce que Dieu me dit à travers ce verset</div>
+          {champ({ k: 'note', n: 1, label: <><b>Ce que je ressens</b>, ce que ce verset me dit pour aujourd’hui</>, ph: 'Écris ou parle simplement : ce qui te touche, ce qui te bouscule…' })}
+        </section>
+        <section className="md-card mp-card">
+          <div className="md-k">2 · Le verset pour moi</div>
+          {champ({ k: 'per', n: 1, label: <><b>Je le redis pour moi</b>, à la première personne</>, ph: 'Seigneur, tu es… / Tu me dis que…' })}
+          <label className="md-check">
+            <input type="checkbox" checked={!!e.confesse} onChange={ev => garder({ ...eRef.current, confesse: ev.target.checked })} />
+            <span>Je l&rsquo;ai proclamé à haute voix</span>
+          </label>
+        </section>
+        <section className="md-card mp-card">
+          <div className="md-k">3 · Pour ma prière, Dieu me montre quelque chose…</div>
+          {CHEMIN_PRIERE.map(([k, q, ph], i) => champ({ k: `r:${k}`, n: i + 1, label: <b>{q}</b>, ph }))}
+          <PriereComposee brouillon={priere} propre={e.priereIA} onPropre={pp => garder({ ...eRef.current, priereIA: pp })}
+                          refLabel={refLabel} verset={text} />
+          {priere && (
+            <div className="mp-share">
+              <VerseShareButton text={text} refLabel={refLabel}
+                                message={`🙏 MA PRIÈRE\n${priereFinale(priere, e.priereIA)}\n\n📖 ${refLabel} · ${lien}`}
+                                label="Partager ma prière avec ce verset" className="btn sm" />
+            </div>
+          )}
+        </section>
+        <section className="md-card mp-card">
+          <div className="md-k">4 · Aujourd&rsquo;hui</div>
+          {champ({ k: 'pra', n: 1, label: <><b>J&rsquo;y pense pendant la journée</b>, je le redis à quelqu&rsquo;un et j&rsquo;obéis</>, ph: 'Aujourd’hui, je… / Je le redirai à…' })}
+        </section>
+        {micMsg && <p className="ix-meta" style={{ marginTop: 6 }}>{micMsg}</p>}
+
+        <div className="share-grid" style={{ marginTop: 12 }}>
+          <button className="btn primary" disabled={!rempli} onClick={() => { garder(eRef.current); setSaved(true); }}>
+            {saved ? '✓ Méditation gardée' : 'Garder ma méditation'}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+/** Monté une fois dans la page : ouvre la fenêtre depuis n'importe quelle bulle de verset ou depuis le petit crayon. */
+export default function MediterVersetHost() {
+  const [cible, setCible] = useState<VersetCible | null>(null);
+  useEffect(() => {
+    const ouvrir = (ev: Event) => { const d = (ev as CustomEvent).detail as VersetCible; if (d?.book && d.chapter && d.verse) setCible(d); };
+    // Le petit crayon d'un verset médité ici : « verset:<livre>-<chapitre>-<verset> ».
+    const rouvrir = (ev: Event) => {
+      const d = (ev as CustomEvent).detail;
+      const m = String(d?.id ?? '').match(/^verset:(\d+)-(\d+)-(\d+)$/);
+      if (!m) return;
+      try {
+        const x = JSON.parse(localStorage.getItem(`pq-medv:${m[1]}-${m[2]}-${m[3]}`) || 'null') as Etat | null;
+        if (!x?.vt || !x.ref) return;
+        d.pris = true;
+        setCible({ book: +m[1], chapter: +m[2], verse: +m[3], bookName: x.ref.replace(/\s+\d+\.\d+$/, ''), text: x.vt });
+      } catch {}
+    };
+    window.addEventListener('pq-mediter-verset', ouvrir);
+    window.addEventListener('pq-ouvrir-med', rouvrir);
+    return () => { window.removeEventListener('pq-mediter-verset', ouvrir); window.removeEventListener('pq-ouvrir-med', rouvrir); };
+  }, []);
+  if (!cible) return null;
+  return <Fenetre key={`${cible.book}-${cible.chapter}-${cible.verse}`} cible={cible} onClose={() => setCible(null)} />;
+}

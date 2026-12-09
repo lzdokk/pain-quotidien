@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import { ouvrirMediterVerset } from './MediterVerset';
 import { toutesMesMeditations, chercher, dateFr, type Meditation } from '@/lib/mes-meditations';
 import { rich } from '@/lib/rich';
 import BookLoader from './BookLoader';
@@ -13,7 +14,7 @@ const joli = (s?: string | null) => rich(String(s ?? '').replace(/&/g, '&amp;').
 export default function MesMeditations() {
   const [list, setList] = useState<Meditation[] | null>(null);
   const [q, setQ] = useState('');
-  const [kind, setKind] = useState<'tout' | 'jour' | 'chapitre'>('tout');
+  const [kind, setKind] = useState<'tout' | 'jour' | 'verset' | 'chapitre'>('tout');
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
     try { const p = new URLSearchParams(location.search); if (p.get('q')) setQ(p.get('q')!); if (p.get('id')) setOpen(p.get('id')); } catch {}
@@ -33,7 +34,7 @@ export default function MesMeditations() {
         <input className="field" type="search" value={q} onChange={e => setQ(e.target.value)}
                placeholder="Chercher : repos, Matthieu 11, grâce, décembre…" aria-label="Chercher dans mes méditations" />
         <div className="chips" style={{ marginTop: 12 }}>
-          {([['tout', 'Tout'], ['jour', 'Ma méditation du jour'], ['chapitre', 'Méditer le chapitre']] as const).map(([k, l]) => (
+          {([['tout', 'Tout'], ['jour', 'Ma méditation du jour'], ['verset', 'Méditer un verset'], ['chapitre', 'Méditer le chapitre']] as const).map(([k, l]) => (
             <button key={k} className="chip" aria-selected={kind === k} onClick={() => setKind(k)}>{l}</button>
           ))}
         </div>
@@ -49,7 +50,7 @@ export default function MesMeditations() {
           return (
             <article key={m.id} data-med={m.id} className={`card mm-it${on ? ' open' : ''}`}>
               <button className="mm-head" onClick={() => setOpen(on ? null : m.id)} aria-expanded={on}>
-                <span className="mm-k">{m.kind === 'jour' ? 'Ma méditation du jour' : 'Méditer le chapitre'} · {d}</span>
+                <span className="mm-k">{m.kind === 'jour' ? 'Ma méditation du jour' : m.kind === 'verset' ? 'Méditer un verset' : 'Méditer le chapitre'} · {d}</span>
                 <span className="mm-t" dangerouslySetInnerHTML={{ __html: joli(m.titre) }} />
                 {m.ref && <span className="mm-ref">{m.ref}</span>}
                 {!on && m.note && <span className="mm-ex">{m.note.length > 140 ? m.note.slice(0, 140) + '…' : m.note}</span>}
@@ -77,6 +78,9 @@ export default function MesMeditations() {
                     {m.chap.priere && <div className="mp-priere"><span className="kicker">Ma prière</span><p className="mm-note">{m.chap.priere}</p></div>}
                   </>}
                   <div className="share-grid" style={{ marginTop: 12 }}>
+                    {m.kind === 'verset' && m.jour?.book && m.jour.chapter && m.jour.v && (
+                      <button className="btn sm primary" onClick={() => ouvrirMediterVerset({ book: m.jour!.book!, chapter: m.jour!.chapter!, verse: m.jour!.v!, bookName: m.ref.replace(/\s+\d+\.\d+$/, ''), text: m.verset ?? '' })}>Reprendre ma méditation</button>
+                    )}
                     <a className="btn sm" href={m.href}>{m.kind === 'jour' ? 'Revoir le pain de ce jour ›' : 'Relire le chapitre ›'}</a>
                   </div>
                 </div>

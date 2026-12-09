@@ -22,7 +22,7 @@ export type MonPainEtat = {
 };
 
 export type Meditation = {
-  id: string; kind: 'jour' | 'chapitre'; t: number; date?: string;
+  id: string; kind: 'jour' | 'chapitre' | 'verset'; t: number; date?: string;
   ref: string; titre: string; verset?: string; note?: string;
   jour?: MonPainEtat; chap?: EntreeSuivi;
   href: string; texte: string;                // texte complet, pour la recherche
@@ -54,6 +54,18 @@ function deChapitre(c: EntreeSuivi): Meditation {
   };
 }
 
+/** « Méditer ce verset » (bulle d'un verset, clé medv:<livre>-<chapitre>-<verset>). */
+function deVerset(k: string, e: MonPainEtat): Meditation | null {
+  if (!e || (!e.note?.trim() && !e.per?.trim() && !e.pra?.trim() && !Object.values(e.r ?? {}).some(x => x?.trim()))) return null;
+  const t = e.t ?? Date.now();
+  const texte = [jourFr(new Date(t).toISOString().slice(0, 10)), e.ref, e.vt, e.note, e.per, ...Object.values(e.r ?? {}), e.pra, e.priereIA?.texte].filter(Boolean).join(' \n ');
+  const livre = (e.ref ?? '').replace(/\s+\d+\.\d+$/, '');
+  return {
+    id: `verset:${k}`, kind: 'verset', t, ref: e.ref ?? '', titre: `Méditer ${e.ref ?? 'un verset'}`, verset: e.vt, note: e.note || e.per, jour: e,
+    href: `/lire?ref=${encodeURIComponent(`${livre} ${e.chapter ?? ''}`.trim())}`, texte
+  };
+}
+
 /** Toutes mes méditations, de la plus récente à la plus ancienne. */
 export async function toutesMesMeditations(): Promise<Meditation[]> {
   const jours = new Map<string, MonPainEtat>();
@@ -64,7 +76,23 @@ export async function toutesMesMeditations(): Promise<Meditation[]> {
       if (m) { try { jours.set(m[1], JSON.parse(localStorage.getItem(k) || 'null')); } catch {} }
     }
   } catch {}
-  const [dist] = await Promise.all([listRemote('monpain:'), synchroniser().catch(() => {})]);
+  const versets = new Map<string, MonPainEtat>();
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) ?? '';
+      const m = k.match(/^pq-medv:(\d+-\d+-\d+)$/);
+      if (m) { try { versets.set(m[1], JSON.parse(localStorage.getItem(k) || 'null')); } catch {} }
+    }
+  } catch {}
+  const [dist, distV] = await Promise.all([listRemote('monpain:'), listRemote('medv:').catch(() => []), synchroniser().catch(() => {})]);
+  for (const r of distV ?? []) {
+    const k = r.key.replace(/^medv:/, '');
+    try {
+      const e = JSON.parse(r.body) as MonPainEtat;
+      const loc = versets.get(k);
+      if (!loc || (e.t ?? 0) > (loc.t ?? 0)) versets.set(k, e);
+    } catch {}
+  }
   for (const r of dist) {
     const d = r.key.replace(/^monpain:/, '');
     try {
@@ -75,6 +103,7 @@ export async function toutesMesMeditations(): Promise<Meditation[]> {
   }
   const out: Meditation[] = [];
   for (const [d, e] of jours) { const m = deJour(d, e); if (m) out.push(m); }
+  for (const [k, e] of versets) { const m = deVerset(k, e); if (m) out.push(m); }
   for (const c of entrees()) out.push(deChapitre(c));
   return out.sort((a, b) => b.t - a.t);
 }

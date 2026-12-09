@@ -163,6 +163,7 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
                               onCompare={() => setCmp(cmp === n ? null : n)}
                               onMulti={() => toggleMulti(n)}
                               kept={gardes.includes(n)}
+                              medVerset={book && (ch ?? chapter) ? { book, chapter: (ch ?? chapter)!, verse: n, bookName, text: t } : null}
                               onKeep={book && chapter && !ch ? () => garderVerset(book, chapter, n, !gardes.includes(n)) : undefined}
                               onMediterChap={book && chapter && !ch && !monPain ? () => { garderVerset(book, chapter, n, true); location.href = lienMediter(bookName, chapter, n); } : undefined}
                               monPainOn={!!mp && mp.book === book && mp.chapter === (ch ?? chapter) && mp.verse === n}

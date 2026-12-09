@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { HL_THEMES, themeOf } from '@/lib/highlight-themes';
+import { ouvrirMediterVerset, type VersetCible } from './MediterVerset';
 
 type Props = {
   refLabel: string;
@@ -23,7 +24,9 @@ type Props = {
   onMediterChap?: () => void;                      // hors du lecteur : ouvre « Méditer le chapitre » avec ce verset
   monPainOn?: boolean;                             // Pain du jour : verset choisi pour « Ma méditation »
   onMonPain?: () => void;
-  /** Outils en plus (ex. outils du chapitre), montrés seulement après « + ». */
+  /** Le verset, pour « Méditer » (ma méditation du verset, avec ma prière). */
+  medVerset?: VersetCible | null;
+  /** Outils en plus (ex. outils du chapitre), montrés en bas de la bulle. */
   extra?: React.ReactNode;
   children?: React.ReactNode;                      // note, explication, Strong, comparaison…
 };
@@ -40,8 +43,7 @@ const Ic = ({ d }: { d: string }) => (
 export default function VerseTools(p: Props) {
   const [classer, setClasser] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [plus, setPlus] = useState(false);
-  useEffect(() => { setClasser(false); setPlus(false); }, [p.refLabel]);
+  useEffect(() => { setClasser(false); }, [p.refLabel]);
 
   const full = `« ${p.text} » ${p.refLabel}`;
   const share = async () => {
@@ -61,41 +63,41 @@ export default function VerseTools(p: Props) {
     </button>
   );
 
-  // Une bulle fine : la référence, 5 outils et « + » qui déplie le reste.
+  // Tout est affiché dans la bulle : 8 outils, puis les choix pour la méditation et le chapitre.
   return (
     <>
       <div className="vt-bulle">
         <span className="vref">{p.refLabel}</span>
-        <div className="vt-row">
-          {btn('explain', 'Méditer', <Ic d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />, p.onExplain, !!p.open?.explain)}
-          {btn('classer', cur ? 'Classé' : 'Classer', <span className={`vt-dot${p.color ? ` s${p.color}` : ''}`} />, () => setClasser(o => !o), classer)}
+        <div className="vt-row vt-row4">
+          {p.medVerset && btn('mediter', 'Méditer', <Ic d="M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z" />, () => { ouvrirMediterVerset(p.medVerset!); p.onClose(); })}
+          {btn('explain', 'Expliquer', <Ic d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />, p.onExplain, !!p.open?.explain)}
+          {btn('classer', cur ? 'Classé' : 'Classer', (p.color ? <span className={`vt-dot s${p.color}`} /> : <Ic d="M9 11l-5 5v4h4l5-5M14 4l6 6-7 7-6-6zM15 21h6" />), () => setClasser(o => !o), classer)}
           {btn('note', p.hasNote ? 'Ma note' : 'Note', <Ic d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />, p.onNote, !!p.open?.note)}
           {btn('strong', 'Strong', <span className="vt-he">א</span>, p.onStrong, !!p.open?.strong)}
           {btn('share', 'Partager', <Ic d="M12 3v12M8 7l4-4 4 4M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" />, p.onShare ?? share)}
-          {btn('plus', plus ? 'Moins' : 'Plus', <Ic d={plus ? 'M5 12h14' : 'M12 5v14M5 12h14'} />, () => setPlus(o => !o), plus)}
+          {btn('compare', 'Comparer', <Ic d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4" />, p.onCompare, !!p.open?.compare)}
+          {btn('copy', copied ? 'Copié ✓' : 'Copier', <Ic d="M9 9h10v12H9zM5 15V3h10" />, copy, copied)}
         </div>
         <button className="vbar-x vt-x" onClick={p.onClose} aria-label="Fermer">✕</button>
       </div>
 
-      {plus && (
-        <div className="vt-plus">
-          {p.onMonPain && (
-            <button className={`vt-li${p.monPainOn ? ' on' : ''}`} onClick={() => { p.onMonPain!(); setPlus(false); }}>
-              <span className="vt-li-ic">✦</span>{p.monPainOn ? 'Mon verset pour ma méditation · ouvrir' : 'Choisir pour ma méditation du jour'}
-            </button>
-          )}
-          {p.onKeep && (
-            <button className={`vt-li${p.kept ? ' on' : ''}`} onClick={p.onKeep}>
-              <span className="vt-li-ic">{p.kept ? '✓' : '＋'}</span>{p.kept ? 'Verset gardé pour méditer le chapitre' : 'Garder pour méditer le chapitre'}
-            </button>
-          )}
-          {p.onMediterChap && <button className="vt-li" onClick={p.onMediterChap}><span className="vt-li-ic">›</span>Méditer le chapitre avec ce verset</button>}
-          <button className={`vt-li${p.open?.compare ? ' on' : ''}`} onClick={p.onCompare}><span className="vt-li-ic">⇄</span>Comparer les versions</button>
-          <button className="vt-li" onClick={copy}><span className="vt-li-ic">⧉</span>{copied ? 'Copié ✓' : 'Copier le verset'}</button>
-          <button className={`vt-li${p.multiOn ? ' on' : ''}`} onClick={p.onMulti}><span className="vt-li-ic">{p.multiOn ? '−' : '＋'}</span>{p.multiOn ? 'Retirer de la sélection' : 'Sélectionner plusieurs versets'}</button>
-          {p.extra}
-        </div>
-      )}
+      <div className="vt-choix">
+        {p.onMonPain && (
+          <button className={`vt-chip${p.monPainOn ? ' on' : ''}`} onClick={p.onMonPain}>
+            <span className="vt-chip-ic">✦</span>{p.monPainOn ? 'Mon verset du jour · ouvrir' : 'Pour ma méditation du jour'}
+          </button>
+        )}
+        {p.onKeep && (
+          <button className={`vt-chip${p.kept ? ' on' : ''}`} onClick={p.onKeep}>
+            <span className="vt-chip-ic">{p.kept ? '✓' : '＋'}</span>{p.kept ? 'Gardé pour le chapitre' : 'Garder pour méditer le chapitre'}
+          </button>
+        )}
+        {p.onMediterChap && <button className="vt-chip" onClick={p.onMediterChap}><span className="vt-chip-ic">›</span>Méditer le chapitre avec ce verset</button>}
+        <button className={`vt-chip${p.multiOn ? ' on' : ''}`} onClick={p.onMulti}>
+          <span className="vt-chip-ic">{p.multiOn ? '−' : '＋'}</span>{p.multiOn ? 'Retirer de la sélection' : 'Plusieurs versets'}
+        </button>
+      </div>
+      {p.extra}
 
       {classer && (
         <div className="vt-colors">
