@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import R from '@/components/R';
 
 /**
@@ -7,10 +7,17 @@ import R from '@/components/R';
  * Mickael A. Recherche + filtre par theme, chaque mot depliable pour lire le
  * sens profond et son accomplissement en Christ.
  */
-export default function WordsBrowser({ words, embedded = false }: { words: any[]; embedded?: boolean }) {
+export default function WordsBrowser({ words, embedded = false, focus }: { words: any[]; embedded?: boolean; focus?: string }) {
   const [theme, setTheme] = useState('Tout');
-  const [q, setQ] = useState('');
-  const [open, setOpen] = useState<string | null>(null);
+  // Ouvert depuis un mot précis (recherche) : le mot est cherché et déplié directement.
+  const cible = focus ? words.find(w => w.slug === focus) : null;
+  const [q, setQ] = useState(cible?.translit ?? '');
+  const [open, setOpen] = useState<string | null>(cible?.slug ?? null);
+  useEffect(() => {
+    if (!cible) return;
+    const t = setTimeout(() => document.querySelector(`[data-word="${CSS.escape(cible.slug)}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120);
+    return () => clearTimeout(t);
+  }, [cible?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const themes = useMemo(
     () => ['Tout', ...Array.from(new Set(words.map(w => w.theme)))],
@@ -56,7 +63,7 @@ export default function WordsBrowser({ words, embedded = false }: { words: any[]
         {list.map(w => {
           const on = open === w.slug;
           return (
-            <article className={`word${on ? ' open' : ''}`} key={w.slug}>
+            <article className={`word${on ? ' open' : ''}`} key={w.slug} data-word={w.slug}>
               <button className="word-head" onClick={() => setOpen(on ? null : w.slug)}>
                 <span className={`wterm ${langClass(w.lang)}`}>{w.term || w.translit}</span>
                 <span className="word-id">

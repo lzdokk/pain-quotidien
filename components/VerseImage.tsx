@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PHOTOS, PHOTO_CATS, photoThumb, photoUrl } from '@/lib/photos';
 
+/** Fonds dessinés à partir d'une photo (ma photo, fond du jour, dessin, bibliothèque, photo en ligne). */
+const estPhoto = (bg: string) => bg === 'photo' || bg === 'day' || /^(scene|lib|web):/.test(bg);
+
 /**
  * IMAGE DE VERSET À PARTAGER : un visuel soigné (Instagram, Story, WhatsApp).
  * Dessinée dans le téléphone (canvas), rien n'est envoyé au serveur.
@@ -79,7 +82,7 @@ function draw(cv: HTMLCanvasElement, text: string, ref: string, o: Opts) {
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d')!;
   const bg = BGS.find(b => b.id === o.bg);
-  const isPhoto = (o.bg === 'photo' || o.bg === 'day' || o.bg.startsWith('scene:') || o.bg.startsWith('lib:')) && o.photo;
+  const isPhoto = estPhoto(o.bg) && o.photo;
   const ink = isPhoto ? '#FFFFFF' : bg?.ink ?? '#222';
   const sub = isPhoto ? 'rgba(255,255,255,.78)' : bg?.sub ?? 'rgba(0,0,0,.6)';
 
@@ -197,23 +200,27 @@ export async function loadPhoto(file: File, max = 1600): Promise<{ img: HTMLImag
   return { img, url };
 }
 
-export default function VerseImage({ text, refLabel, onClose, message, bcv, bookName, dayBg: dayIn }: {
+export default function VerseImage({ text, refLabel, onClose, message, legende: legIn, bcv, bookName, dayBg: dayIn }: {
   text: string; refLabel: string; onClose: () => void;
   /** Fond affiché sur l'accueil (photo ou dessin du jour) : proposé en premier. */
   dayBg?: { photo?: string | null; svg?: string | null; blur?: number };
   /** Méditation déjà prête à joindre au message */
   message?: string;
+  /** Texte placé sous l'image partagée (« Pour aller plus loin ») ; la méditation complète reste pour « texte ». */
+  legende?: string;
   /** Sinon : verset à chercher (méditation déjà écrite, lue en cache) */
   bcv?: { b: number; c: number; v: number }; bookName?: string;
 }) {
   const [medit, setMedit] = useState<string | null>(message ?? null);
+  const [legende, setLegende] = useState<string>(legIn ?? '');
   const [attach, setAttach] = useState(true);
   useEffect(() => {
     if (message || !bcv) return;
     let alive = true;
     fetch(`/api/explain?b=${bcv.b}&c=${bcv.c}&v=${bcv.v}`).then(r => r.ok ? r.json() : null).then(async d => {
       if (!alive || !d) return;
-      const { meditationText } = await import('@/lib/meditation-text');
+      const { meditationText, plainText } = await import('@/lib/meditation-text');
+      setLegende(plainText(d.development));
       setMedit(meditationText({ reference: refLabel, verseText: text, data: d, bookName: bookName ?? refLabel.replace(/\s+\d+.*$/, ''), chapter: bcv.c }));
     }).catch(() => null);
     return () => { alive = false; };
@@ -348,22 +355,28 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
     }
     return `${out}\n\n📖 La méditation complète suit dans le message suivant${link ? ` · ${link.replace(/^Pain de Vie · /, '')}` : ''}`;
   };
+  // La légende « Pour aller plus loin » : coupée à la fin d'une phrase si elle dépasse la limite.
+  const courte = (t: string) => {
+    if (t.length <= LIMIT) return t;
+    const cut = t.slice(0, LIMIT); const k = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    return (k > 200 ? cut.slice(0, k + 1) : cut.replace(/\s+\S*$/, '') + '…');
+  };
   const [afterShare, setAfterShare] = useState(false);
   const shareImg = async () => {
     setBusy(true); setMsg(''); setAfterShare(false);
-    if (attach && medit) { try { await navigator.clipboard.writeText(medit); } catch {} }
+    if (attach && medit && !legende) { try { await navigator.clipboard.writeText(medit); } catch {} }
     try {
       const b = await blob(); if (!b) return;
       const file = new File([b], fileName, { type: 'image/jpeg' });
       const nav: any = navigator;
       const withText = attach && medit;
       if (nav.canShare?.({ files: [file] })) {
-        await nav.share(withText ? { files: [file], title: refLabel, text: shortText(medit!) } : { files: [file], title: refLabel });
+        await nav.share(withText ? { files: [file], title: refLabel, text: legende ? courte(legende) : shortText(medit!) } : { files: [file], title: refLabel });
       } else download(b);
-      if (withText && medit!.length > LIMIT) setAfterShare(true);
+      if (withText && !legende && medit!.length > LIMIT) setAfterShare(true);
     } catch (e: any) {
       if (e?.name !== 'AbortError') setMsg('Partage impossible : utilise « Enregistrer ».');
-      else if (attach && medit && medit.length > LIMIT) setAfterShare(true);
+      else if (attach && medit && !legende && medit.length > LIMIT) setAfterShare(true);
     }
     finally { setBusy(false); }
   };
@@ -493,7 +506,7 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
             )}
           </>
         )}
-        {(o.bg === 'photo' || o.bg === 'day' || o.bg.startsWith('scene:') || o.bg.startsWith('lib:')) && o.photo && (
+        {estPhoto(o.bg) && o.photo && (
           <>
             <label className="vi-range">Voile <input type="range" min="0.1" max="0.8" step="0.05" value={o.veil} onChange={e => set({ veil: +e.target.value })} /></label>
             <label className="vi-range">Flou <input type="range" min="0" max="12" step="1" value={o.blur} onChange={e => set({ blur: +e.target.value })} /></label>
@@ -515,7 +528,7 @@ export default function VerseImage({ text, refLabel, onClose, message, bcv, book
         <label className="vi-sign"><input type="checkbox" checked={o.sign} onChange={e => set({ sign: e.target.checked })} /> Signature « Pain de Vie »</label>
         <label className={`vi-sign${medit ? '' : ' off'}`}>
           <input type="checkbox" checked={attach && !!medit} disabled={!medit} onChange={e => setAttach(e.target.checked)} />
-          {medit ? (medit.length <= LIMIT ? 'Joindre le message sous l’image' : 'Joindre la méditation complète au message') : 'Méditation pas encore écrite pour ce verset (ouvre « Méditer » d’abord)'}
+          {medit ? (legende ? 'Joindre « Pour aller plus loin » sous l’image' : medit.length <= LIMIT ? 'Joindre le message sous l’image' : 'Joindre la méditation complète au message') : 'Méditation pas encore écrite pour ce verset (ouvre « Méditer » d’abord)'}
         </label>
 
         <div className="vi-actions">

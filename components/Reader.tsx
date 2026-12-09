@@ -193,7 +193,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   const [studyVerses, setStudyVerses] = useState<Set<number>>(new Set());
   const [studyMap, setStudyMap] = useState<Record<number, string>>({});
   const [lexique, setLexique] = useState<any[] | null>(null);
-  const [lexOpen, setLexOpen] = useState(false);
+  const [lexOpen, setLexOpen] = useState<boolean | string>(false); // true, ou le slug du mot à ouvrir directement
   const [wordHits, setWordHits] = useState<any[]>([]);
   const [bookFamous, setBookFamous] = useState<Array<{ chapter: number; verse: number; title: string }>>([]);
   useEffect(() => {
@@ -784,7 +784,16 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
       loadLexique().then(list => {
         const n = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const nm = (x: string) => (x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        setWordHits(list.filter((w: any) => nm(`${w.translit} ${w.term} ${w.gloss}`).includes(n)).slice(0, 8));
+        // Un même mot peut venir de plusieurs livrets (Nefech, Nephech, Nephesh) : on n'en garde qu'un,
+        // de préférence la graphie de l'appli (sh).
+        const cle = (x: string) => nm(x).replace(/[’'ʼ]/g, '').replace(/sh|ch/g, 's').replace(/ph|f/g, 'f').replace(/q|k/g, 'k').replace(/h$/, '');
+        const vus = new Map<string, any>();
+        for (const w of list.filter((w: any) => nm(`${w.translit} ${w.term} ${w.gloss}`).includes(n))) {
+          const k = cle(w.translit ?? w.term ?? '');
+          const deja = vus.get(k);
+          if (!deja || (/sh/i.test(w.translit) && !/sh/i.test(deja.translit))) vus.set(k, w);
+        }
+        setWordHits([...vus.values()].slice(0, 8));
       });
     } else setWordHits([]);
     if (q.length >= 2 && !/\S\s+\d/.test(q)) {
@@ -1044,7 +1053,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                     <div className="srch-k">Mots hébreux</div>
                     <div className="ix-chips">
                       {wordHits.map((w: any) => (
-                        <button key={w.slug} className="ix-chip" onClick={() => setLexOpen(true)}>
+                        <button key={w.slug} className="ix-chip" onClick={() => setLexOpen(w.slug)}>
                           {w.translit}<small className="chip-k"> · {w.gloss}</small>
                         </button>
                       ))}
@@ -1741,7 +1750,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
             <div className="rsheet-grip" />
             <div className="fiche-top"><span className="kicker">Mots hébreux et araméens</span>
               <button className="vbar-x" onClick={() => setLexOpen(false)} aria-label="Fermer">✕</button></div>
-            {lexique ? <WordsBrowser words={lexique} embedded /> : <p className="empty">Ouverture du lexique…</p>}
+            {lexique ? <WordsBrowser words={lexique} embedded focus={typeof lexOpen === 'string' ? lexOpen : undefined} /> : <p className="empty">Ouverture du lexique…</p>}
           </div>
         </div>
       )}

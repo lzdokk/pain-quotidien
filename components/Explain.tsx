@@ -210,7 +210,7 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
     </div>
   );
 
-  const imgSheet = img && text ? <VerseImage text={text} refLabel={reference} message={fullText()} onClose={() => setImg(false)} />
+  const imgSheet = img && text ? <VerseImage text={text} refLabel={reference} message={fullText()} legende={plainText(data?.development) || undefined} onClose={() => setImg(false)} />
     : imgQ && text ? <VerseImage text={text} refLabel={reference} message={texteQR(false)} onClose={() => setImgQ(false)} /> : null;
   // Volet sous le verset : pas d'overlay, le contenu se glisse dans le flux.
   if (inline) return <>{inner}{imgSheet}</>;
