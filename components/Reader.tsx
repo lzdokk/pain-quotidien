@@ -39,6 +39,7 @@ import WordsBrowser from './WordsBrowser';
 import VerseTools from './VerseTools';
 import { ChapitreCarte } from './ChapitreFiche';
 import MedMark from './MedMark';
+import BulleVerset from './BulleVerset';
 import { useMedites } from '@/lib/med-index';
 import { garderVerset, versetsGardes } from '@/lib/med-pick';
 import type { Meditation } from '@/lib/mes-meditations';
@@ -1287,7 +1288,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         if (!sv) return null;
         const sug = suggestTheme(sv.text);
         return (
-          <div className="vbar-inline">
+          <BulleVerset anchor={`v-${s}`} onClose={() => { setSel(null); setEditing(false); }}>
             <VerseTools refLabel={`${bookName} ${chapter}.${s}`} text={sv.text} color={hl[key(s)] ?? 0}
                         onShare={() => setImgShare({ text: sv.text, ref: `${bookName} ${chapter}.${s}`, v: s })}
                         suggestion={sug} hasNote={!!noteFor(s)} multiOn={multi.has(s)}
@@ -1311,7 +1312,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                 </div>
               </div>
             )}
-          </div>
+          </BulleVerset>
         );
       })()}
 

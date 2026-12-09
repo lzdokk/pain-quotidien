@@ -830,3 +830,15 @@ html[data-mode="soir"] .vt-keep-b.go{color:#0E141A}
 .vmed svg{width:12px;height:12px}
 html[data-mode="soir"] .vmed{color:#0E141A}
 .mp-share{display:flex;flex-direction:column;align-items:center;gap:8px}
+
+/* ══ Bulle d'un verset (au lieu du volet du bas) ══ */
+.vbulle{position:fixed;z-index:76;animation:vbpop .22s var(--spring,ease-out);transform-origin:var(--ax) top}
+.vbulle.up{transform-origin:var(--ax) bottom}
+@keyframes vbpop{from{opacity:0;transform:scale(.94) translateY(-4px)}to{opacity:1;transform:none}}
+.vbulle .vb-in{position:static!important;left:auto;right:auto;bottom:auto;margin:0;max-width:none;width:100%;
+ border:1px solid var(--line);border-radius:20px!important;padding:8px 10px 10px!important;overflow-y:auto;
+ box-shadow:0 18px 48px -10px rgba(20,32,44,.38),0 2px 8px rgba(20,32,44,.12);animation:none}
+.vbulle-pointe{position:absolute;left:calc(var(--ax) - 9px);top:-8px;width:18px;height:18px;transform:rotate(45deg);
+ background:var(--surface);border-left:1px solid var(--line);border-top:1px solid var(--line);border-radius:4px 0 0 0;z-index:1}
+.vbulle.up .vbulle-pointe{top:auto;bottom:-8px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 0 4px 0}
+.vbulle .vb-in{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}

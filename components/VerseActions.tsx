@@ -1,6 +1,6 @@
 'use client';
 import { useUser } from '@/lib/useUser';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useId, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { themeOf, suggestTheme } from '@/lib/highlight-themes';
 import Explain from './Explain';
@@ -8,6 +8,7 @@ import WordByWord from './WordByWord';
 import VerseTools from './VerseTools';
 import { garderVerset, versetsGardes, lienMediter } from '@/lib/med-pick';
 import MedMark from './MedMark';
+import BulleVerset from './BulleVerset';
 import { useMedites } from '@/lib/med-index';
 import Compare from './Compare';
 
@@ -27,6 +28,7 @@ type Props = {
  * thème, note, explication, mot-à-mot, comparaison, partage et multi-sélection.
  */
 export default function VerseActions({ book, chapter, bookName, verses, user: userProp, monPain }: Props) {
+  const uid = 'va' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const user = useUser(userProp); // lu dans le navigateur
   const [sel, setSel] = useState<number | null>(null);
   // Pain du jour : le verset choisi pour « Ma méditation » (annoncé par MonPain).
@@ -137,7 +139,7 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
           const c = hl[n];
           return (
             <Fragment key={`${ch ?? ''}-${n}`}>
-              <span className={`vs${c ? ` h${c}` : ''}${sel === n ? ' sel' : ''}${multi.has(n) ? ' multi' : ''}`}
+              <span id={`${uid}-${ch ?? ''}-${n}`} className={`vs${c ? ` h${c}` : ''}${sel === n ? ' sel' : ''}${multi.has(n) ? ' multi' : ''}`}
                     onClick={() => {
                       const opening = sel !== n;
                       setSel(opening ? n : null); setEditing(false); setNoteText(noteFor(n)?.body ?? '');
@@ -149,7 +151,7 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
               </span>
 
               {sel === n && (
-                <div className="vbar-inline">
+                <BulleVerset anchor={`${uid}-${ch ?? ''}-${n}`} onClose={() => { setSel(null); setEditing(false); }}>
                   <VerseTools refLabel={`${bookName} ${chapter}.${n}`} text={t} color={hl[n] ?? 0}
                               suggestion={suggestTheme(t)} hasNote={!!noteFor(n)} multiOn={multi.has(n)}
                               open={{ note: editing, strong: wbw === n, compare: cmp === n, explain: explain === n }}
@@ -188,7 +190,7 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
                              onClose={() => setExplain(null)}
                              onGoto={(ref) => { location.href = `/lire?ref=${encodeURIComponent(ref)}`; }} />
                   )}
-                </div>
+                </BulleVerset>
               )}
             </Fragment>
           );
