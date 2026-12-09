@@ -12,6 +12,7 @@ import VerseShareButton from './VerseShareButton';
 import Explain from './Explain';
 import { CHEMIN_PRIERE } from '@/lib/reading-guide';
 import { composerPriere } from './Mediter';
+import PriereComposee from './PriereComposee';
 
 /**
  * MA MÉDITATION DU JOUR (sous le Pain du jour) : un simple bouton qui ouvre une fenêtre.
@@ -201,7 +202,8 @@ export default function MonPain({ date, readings, theme }: { date: string; readi
             {ecoute === k && <span>J’écoute…</span>}
           </button>
         </div>
-        <textarea className="md-ta" rows={2} value={v} placeholder={ph ?? 'Ma réponse…'}
+        <textarea className="md-ta" rows={3} value={v} placeholder={ph ?? 'Ma réponse…'}
+                  ref={el => { if (el) { el.style.height = 'auto'; el.style.height = Math.max(88, el.scrollHeight + 2) + 'px'; } }}
                   onChange={ev => changer(k, ev.target.value)} onBlur={() => garder(eRef.current)} />
       </div>
     );
@@ -271,12 +273,8 @@ export default function MonPain({ date, readings, theme }: { date: string; readi
             <section className="md-card mp-card">
               <div className="md-k">3 · Pour ma prière, Dieu me montre quelque chose…</div>
               {CHEMIN_PRIERE.map(([k, q, ph], i) => mpChamp({ k: `r:${k}`, n: i + 1, label: <b>{q}</b>, ph }))}
-              {priere && (
-                <div className="md-priere">
-                  <div className="md-k">Ma prière</div>
-                  {priere.split('\n').map((l, i) => <p key={i}>{l}</p>)}
-                </div>
-              )}
+              <PriereComposee brouillon={priere} propre={e.priereIA} onPropre={pp => garder({ ...eRef.current, priereIA: pp })}
+                              refLabel={refChoisie} verset={vChoisi?.[1]} />
             </section>
             <section className="md-card mp-card">
               <div className="md-k">4 · Aujourd&rsquo;hui</div>

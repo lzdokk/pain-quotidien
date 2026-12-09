@@ -818,3 +818,9 @@ html[data-mode="soir"] .vt-keep-b.go{color:#0E141A}
 .mp-toutes{margin-left:auto;margin-right:10px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none}
 .mp-vmed-b{margin-top:8px;font-size:13.5px}
 .mp-mic.sm{margin-bottom:0}
+/* Ma prière au propre ; champs qui grandissent avec le texte et qu'on peut étirer */
+.pc-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pc-note{font-size:12px;color:var(--ink-4,var(--ink-3));margin-top:8px}
+.md-ta{resize:vertical;overflow:auto;max-height:60vh}
+.mp-sheet .md-ta{min-height:88px;font-size:16px}
+.md-priere .pc-note{font-style:normal;font-family:var(--sans);font-size:12px;line-height:1.45}

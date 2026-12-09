@@ -4,6 +4,7 @@ import { toutesMesMeditations, chercher, dateFr, type Meditation } from '@/lib/m
 import { rich } from '@/lib/rich';
 import BookLoader from './BookLoader';
 import { composerPriere } from './Mediter';
+import { priereFinale } from './PriereComposee';
 
 const joli = (s?: string | null) => rich(String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/&lt;(\/?)(b|strong|i|em)&gt;/gi, (_m, sl, t) => `<${sl}${/^(b|strong)$/i.test(t) ? 'strong' : 'em'}>`));
@@ -60,7 +61,7 @@ export default function MesMeditations() {
                     {m.jour.theme && <p className="mm-meta">Thème du jour : {m.jour.theme}</p>}
                     {m.jour.note && <><h4>Ce que Dieu m’a dit</h4><p className="mm-note">{m.jour.note}</p></>}
                     {m.jour.per && <><h4>Le verset pour moi</h4><p className="mm-note">{m.jour.per}</p></>}
-                    {composerPriere(m.jour.r ?? {}, '') && <div className="mp-priere"><span className="kicker">Ma prière</span><p className="mm-note">{composerPriere(m.jour.r ?? {}, m.jour.per ?? '')}</p></div>}
+                    {composerPriere(m.jour.r ?? {}, '') && <div className="mp-priere"><span className="kicker">Ma prière</span><p className="mm-note">{priereFinale(composerPriere(m.jour.r ?? {}, m.jour.per ?? ''), m.jour.priereIA)}</p></div>}
                     {m.jour.pra && <><h4>Aujourd’hui</h4><p className="mm-note">{m.jour.pra}</p></>}
                     {m.jour.res && <>
                       <h4>Mon pain du jour</h4>

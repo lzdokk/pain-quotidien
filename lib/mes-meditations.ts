@@ -17,6 +17,8 @@ export type MonPainEtat = {
   ref?: string; vt?: string; theme?: string; book?: number; chapter?: number;
   /** Chemin de méditation du verset : le verset pour moi, proclamé, pour ma prière, aujourd'hui. */
   per?: string; confesse?: boolean; r?: Record<string, string>; pra?: string;
+  /** Ma prière mise au propre (IA), avec le brouillon dont elle vient. */
+  priereIA?: { pour: string; texte: string } | null;
 };
 
 export type Meditation = {
@@ -35,7 +37,7 @@ function deJour(date: string, e: MonPainEtat): Meditation | null {
   if (!e || (!e.note?.trim() && !e.per?.trim() && !e.res && e.v == null)) return null;
   const r = e.res;
   const titre = r?.titre ? sans(r.titre) : e.theme || 'Ma méditation du jour';
-  const texte = [jourFr(date), date, e.ref, e.vt, e.theme, e.note, e.per, ...Object.values(e.r ?? {}), e.pra, r?.titre, r?.verset_dit, r?.lien, ...(r?.pour_toi ?? []), r?.a_retenir, r?.priere].filter(Boolean).join(' \n ');
+  const texte = [jourFr(date), date, e.ref, e.vt, e.theme, e.note, e.per, ...Object.values(e.r ?? {}), e.pra, e.priereIA?.texte, r?.titre, r?.verset_dit, r?.lien, ...(r?.pour_toi ?? []), r?.a_retenir, r?.priere].filter(Boolean).join(' \n ');
   return { id: `jour:${date}`, kind: 'jour', t: e.t ?? Date.parse(date), date, ref: e.ref ?? '', titre, verset: e.vt, note: e.note, jour: e, href: `/jour/${date}`, texte };
 }
 

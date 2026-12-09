@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CHEMIN_COMPRENDRE, CHEMIN_TROUVER, CHEMIN_PRIERE } from '@/lib/reading-guide';
 import { useAide } from '@/lib/chapitre-aide';
+import PriereComposee, { priereFinale } from './PriereComposee';
 import { ajouter, entrees, abonner, etiquetteVersets, type EntreeSuivi } from '@/lib/suivi-carnet';
 import NeedKey from './NeedKey';
 import R from './R';
@@ -19,6 +20,7 @@ import { useSuivi } from './EtudierProgress';
 export type Contexte = { id: string; label: string };
 type Brouillon = {
   sel: number[]; per: string; confesse: boolean; pra: string; ctx?: string;
+  priereIA?: { pour: string; texte: string } | null;
   r: Record<string, string>;        // réponses du chemin (sujet, dieu, exemple…, repentir…)
   ouverts: string[];                // ce que j'ai trouvé dans le texte (cases touchées)
 };
@@ -46,7 +48,7 @@ function Champ({ label, n, aide, value, onChange, ph }: {
 }) {
   const [voir, setVoir] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { const t = ref.current; if (t) { t.style.height = 'auto'; t.style.height = Math.max(54, t.scrollHeight) + 'px'; } }, [value]);
+  useEffect(() => { const t = ref.current; if (t) { t.style.height = 'auto'; t.style.height = Math.max(70, t.scrollHeight + 2) + 'px'; } }, [value]);
   return (
     <div className="md-champ">
       <div className="md-l"><span className="md-n">{n}</span><span className="md-lt">{label}</span>
@@ -101,7 +103,6 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
   const rempli = b.sel.length > 0 || Object.values(b.r).some(x => x.trim()) || !!b.per.trim() || !!b.pra.trim() || b.confesse;
   const priere = composerPriere(b.r, b.per);
   const setR = (k: string, v: string) => maj({ r: { ...b.r, [k]: v } });
-  const [copiee, setCopiee] = useState(false);
 
   const valider = () => {
     const e: EntreeSuivi = {
@@ -119,7 +120,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
         ...CHEMIN_PRIERE.map(([k, q]) => [`Ce que Dieu me montre ${q.charAt(0).toLowerCase()}${q.slice(1)}`, b.r[k] ?? ''] as [string, string]),
         ['Aujourd’hui', b.pra]
       ].map(([q, a]) => [q, a.trim()] as [string, string]).filter(([, a]) => a),
-      priere: priere || undefined
+      priere: priereFinale(priere, b.priereIA) || undefined
     };
     ajouter(e);
     lire(book, chapter); // méditer un chapitre le compte comme lu
@@ -284,15 +285,9 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
               {CHEMIN_PRIERE.map(([k, q, ph], i) => (
                 <Champ key={k} n={i + 1} label={<b>{q}</b>} aide={aide?.priere?.[k]} value={b.r[k] ?? ''} ph={ph} onChange={v => setR(k, v)} />
               ))}
-              {priere && (
-                <div className="md-priere">
-                  <div className="md-k">Ma prière</div>
-                  {priere.split('\n').map((l, i) => <p key={i}>{l}</p>)}
-                  <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(priere); setCopiee(true); setTimeout(() => setCopiee(false), 1500); }}>
-                    {copiee ? 'Copiée ✓' : 'Copier ma prière'}
-                  </button>
-                </div>
-              )}
+              <PriereComposee brouillon={priere} propre={b.priereIA} onPropre={pp => maj({ priereIA: pp })}
+                              refLabel={choisis.length ? `${bookName} ${chapter}.${etiquetteVersets(choisis)}` : undefined}
+                              verset={choisis.map(([, t]) => t).join(' ') || undefined} />
             </section>
 
             {/* ── 5. Aujourd'hui ── */}
