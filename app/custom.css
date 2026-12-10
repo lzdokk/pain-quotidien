@@ -559,3 +559,5 @@ html[data-mode="soir"] .pb-chk.on{color:#0E141A}
 .pli-lite .pli-a{font-size:15px;-webkit-line-clamp:1}
 .pli-lite .pli-chev{width:26px;height:26px}
 .pli-lite .pli-in::before{height:8px}
+.pli{overflow-anchor:none}
+.pli.net .pli-b,.pli.net .pli-in,.pli.net .pli-chev{transition:none}
