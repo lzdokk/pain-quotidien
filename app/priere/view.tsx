@@ -5,6 +5,7 @@ import { polishDeep } from '@/lib/accents';
 import { rich } from '@/lib/rich';
 import RefChip from '@/components/RefChip';
 import DayNav from '@/components/DayNav';
+import Pli from '@/components/Pli';
 
 
 /* Une proclamation : le verset (Segond 1910, domaine public) et ce que
@@ -362,8 +363,8 @@ export default async function PriereView({ date }: { date?: string }) {
           apres = [corps[2], m.clot[(d + i * 2) % m.clot.length]];
         }
         return (
-          <section key={m.id} className={`card np-phase ${m.cls}`} id={m.id}>
-            <div className="ph-head"><span className="ph-num">{i + 1}</span><div><h2>{m.t}</h2><p>{m.s}</p></div></div>
+          <Pli key={m.id} className={`card np-phase pli-np ${m.cls}`} id={m.id}
+               tete={<div className="ph-head"><span className="ph-num">{i + 1}</span><div><h2>{m.t}</h2><p>{m.s}</p></div></div>}>
             <div className="npf">
               <div className="mo-pri">
                 {avant.map((l, j) => <p key={`a${j}`} dangerouslySetInnerHTML={{ __html: rich(l) }} />)}
@@ -375,7 +376,7 @@ export default async function PriereView({ date }: { date?: string }) {
               </div>
             </div>
             {m.fin && <div className="npf"><p className="mo-silence">{m.fin}</p></div>}
-          </section>
+          </Pli>
         );
       })}
 

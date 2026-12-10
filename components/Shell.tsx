@@ -8,6 +8,8 @@ import DayLoadButton from './DayLoadButton';
 import { rich } from '@/lib/rich';
 import AdminOnly from './AdminOnly';
 import R from '@/components/R';
+import Pli from './Pli';
+import { brut } from '@/lib/brut';
 
 type Props = {
   day: any; readings: any[]; user: any; archive?: boolean;
@@ -88,17 +90,15 @@ export default function Shell({ day, readings, user, archive, recentDays, transl
           </div>
         </AdminOnly>
 
-        <div className="prayer opening">
-          <span className="kicker">Prière d&rsquo;ouverture</span>
+        <Pli className="prayer opening" titre="Prière d’ouverture" apercu={brut(prayerLines(day.prayer_open)[0], 90)}>
           {prayerLines(day.prayer_open).map((l, i) =>
             <p key={i} className="pl" dangerouslySetInnerHTML={{ __html: rich(l) }} />)}
-        </div>
+        </Pli>
 
-        <div className="card pad">
-          <span className="kicker">Le centre du message</span>
+        <Pli className="card pad" titre="Le centre du message" apercu={brut(day.central_message, 90)}>
           <p style={{ fontFamily: 'var(--serif)', fontSize: 21, lineHeight: 1.55, color: 'var(--ink)' }}
              dangerouslySetInnerHTML={{ __html: rich(day.central_message) }} />
-        </div>
+        </Pli>
 
         <h2 className="sect">Les lectures du jour</h2>
         <p className="sub">Touchez une lecture pour déplier le texte intégral et son résumé.</p>
@@ -115,13 +115,13 @@ export default function Shell({ day, readings, user, archive, recentDays, transl
 
         <h2 className="sect">Le pain quotidien</h2>
         <p className="sub">Ce que ce texte vient dire à votre journée.</p>
-        <div className="card pad pq">
+        <Pli className="card pad pq" titre="Ce que dit le texte" apercu={brut(day.bread_lead, 90)}>
           <p className="lead" dangerouslySetInnerHTML={{ __html: rich(day.bread_lead) }} />
-          <h3>Ce que dit le texte</h3>
           {(day.bread_says as string[]).map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: rich(p) }} />)}
-          <h3>Ce que ça touche en nous</h3>
+        </Pli>
+        <Pli className="card pad pq" titre="Ce que ça touche en nous" apercu={brut((day.bread_touches as string[])?.[0], 90)}>
           {(day.bread_touches as string[]).map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: rich(p) }} />)}
-        </div>
+        </Pli>
 
         {day.bread_close && (
           <div className="card pad bread-close">
@@ -134,19 +134,17 @@ export default function Shell({ day, readings, user, archive, recentDays, transl
                             label="Partager le pain du jour · image + méditation" className="btn primary sm" />
         </div>
 
-        <div className="prayer closing">
-          <span className="kicker">Prière de fermeture</span>
+        <Pli className="prayer closing" titre="Prière de fermeture" apercu={brut(closingPrayer(day)[0], 90)}>
           {closingPrayer(day).map((l, i) =>
             <p key={i} className="pl" dangerouslySetInnerHTML={{ __html: rich(l) }} />)}
-        </div>
+        </Pli>
 
         {day.objection_q && (
-          <div className="card pad" style={{ marginTop: 12 }}>
-            <span className="kicker">L&rsquo;objection du jour</span>
-            <h3 style={{ marginTop: 6 }}>{<R t={day.objection_q} />}</h3>
+          <Pli className="card pad" titre="L’objection du jour" apercu={brut(day.objection_q, 110)}>
+            <h3 style={{ marginTop: 2 }}>{<R t={day.objection_q} />}</h3>
             {(day.objection_a as string[]).map((p, i) =>
               <p key={i} style={{ marginTop: 12 }} dangerouslySetInnerHTML={{ __html: rich(p) }} />)}
-          </div>
+          </Pli>
         )}
       </main>
     </>

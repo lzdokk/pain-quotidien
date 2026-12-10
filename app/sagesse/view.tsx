@@ -5,6 +5,8 @@ import { rich } from '@/lib/rich';
 import { polishDeep } from '@/lib/accents';
 import { getProverbe } from '@/lib/cache';
 import R from '@/components/R';
+import Pli from '@/components/Pli';
+import { brut } from '@/lib/brut';
 
 
 // Si la fiche du chapitre n'est pas encore redigee : prieres simples.
@@ -60,10 +62,9 @@ export default async function SagesseView({ chapter }: { chapter?: number }) {
           ))}
         </nav>
 
-        <div className="prayer pv-prayer">
-          <span className="kicker">1 · Avant de lire</span>
+        <Pli className="prayer pv-prayer" titre="1 · Avant de lire" apercu={brut(before[0], 90)}>
           {before.map((l, i) => <p key={i} dangerouslySetInnerHTML={{ __html: rich(l) }} />)}
-        </div>
+        </Pli>
 
         <div className="card pad pv-read">
           <span className="kicker">2 · Lire Proverbes {ch}</span>
@@ -75,8 +76,7 @@ export default async function SagesseView({ chapter }: { chapter?: number }) {
         </div>
 
         {f && (
-          <div className="card pad pq">
-            <span className="kicker">3 · Méditer</span>
+          <Pli className="card pad pq" titre="3 · Méditer" apercu={brut(f.retenir || (f.meditation as string[])?.[0], 90)}>
             {key && (
               <div className="keyv" style={{ marginTop: 6 }}>
                 <p>{key[1]}<br /><span className="ref-inline">Proverbes {ch}.{key[0]}</span></p>
@@ -90,13 +90,12 @@ export default async function SagesseView({ chapter }: { chapter?: number }) {
                 <b dangerouslySetInnerHTML={{ __html: rich(f.retenir) }} />
               </div>
             )}
-          </div>
+          </Pli>
         )}
 
-        <div className="prayer pv-prayer">
-          <span className="kicker">{f ? '4' : '3'} · Après la lecture</span>
+        <Pli className="prayer pv-prayer" titre={`${f ? '4' : '3'} · Après la lecture`} apercu={brut(after[0], 90)}>
           {after.map((l, i) => <p key={i} dangerouslySetInnerHTML={{ __html: rich(l) }} />)}
-        </div>
+        </Pli>
 
         <div className="pv-nav">
           {ch > 1 && <Link className="btn sm" href={`/sagesse/${ch - 1}`}>‹ Proverbes {ch - 1}</Link>}

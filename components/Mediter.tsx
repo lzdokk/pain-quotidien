@@ -9,6 +9,8 @@ import { noterMedite } from '@/lib/med-index';
 import { ajouter, entrees, abonner, etiquetteVersets, type EntreeSuivi } from '@/lib/suivi-carnet';
 import NeedKey from './NeedKey';
 import R from './R';
+import Pli from './Pli';
+import { brut } from '@/lib/brut';
 import { useSuivi } from './EtudierProgress';
 
 /**
@@ -169,8 +171,8 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
             </div>
 
             {/* ── Les versets, tout de suite : on les touche puis on reprend la lecture ── */}
-            <section className="md-card md-pick">
-              <div className="md-k">Mes versets</div>
+            <Pli className="md-card md-pick" ouvert titre="Mes versets"
+                 apercu={b.sel.length ? `${b.sel.length} verset${b.sel.length > 1 ? 's' : ''} choisi${b.sel.length > 1 ? 's' : ''}` : 'Touche les versets qui te parlent'}>
               <p className="md-mute">Touche les versets qui te parlent, puis continue ta lecture : ta méditation t&rsquo;attend.</p>
               <div className="md-vgrid md-vgrid-top">
                 {verses.map(v => (
@@ -182,14 +184,12 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
                 <span>{b.sel.length ? `${b.sel.length} verset${b.sel.length > 1 ? 's' : ''} : v. ${etiquetteVersets(choisis)}` : 'Aucun verset choisi'}</span>
                 <button className="btn sm primary" onClick={onClose}>Continuer ma lecture ›</button>
               </div>
-            </section>
+            </Pli>
 
             {/* ── L'aide du chapitre ── */}
-            <section className="md-card md-help">
-              <div className="md-help-h">
-                <span className="kicker">Comprendre ce chapitre</span>
-                {aide?.dating && <span className="md-dating">{aide.dating}</span>}
-              </div>
+            <Pli className="md-card md-help" titre="Comprendre ce chapitre"
+                 apercu={aide ? (aide.title || brut(aide.resume, 90)) : 'Le contexte, le résumé, où est Jésus'}>
+              {aide?.dating && <div className="md-help-h"><span className="md-dating">{aide.dating}</span></div>}
               {aide === undefined && <BookLoader />}
               {aide === null && etat !== 'cle' && (
                 <>
@@ -222,21 +222,19 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
                   </button>
                 </>
               )}
-            </section>
+            </Pli>
 
             <p className="md-esprit">D&rsquo;abord, prie : demande à l&rsquo;Esprit de t&rsquo;aider à comprendre sa Parole. Puis lis le passage avec soin.</p>
 
             {/* ── 1. Comprendre ── */}
-            <section className="md-card">
-              <div className="md-k">1 · Comprendre le passage</div>
+            <Pli className="md-card" n={1} fait={CHEMIN_COMPRENDRE.some(([k]) => !!(b.r[k] ?? '').trim())} titre="Comprendre le passage" apercu={'Les questions pour bien saisir le texte'}>
               {CHEMIN_COMPRENDRE.map(([k, q], i) => (
                 <Champ key={k} n={i + 1} label={<b>{q}</b>} aide={aide?.comprendre?.[k]} value={b.r[k] ?? ''} onChange={v => setR(k, v)} />
               ))}
-            </section>
+            </Pli>
 
             {/* ── 2. Ce que dit le texte ── */}
-            <section className="md-card">
-              <div className="md-k">2 · Ce que le texte me dit</div>
+            <Pli className="md-card" n={2} fait={CHEMIN_TROUVER.some(([k]) => !!(b.r[k] ?? '').trim())} titre="Ce que le texte me dit" apercu={'Un exemple, un ordre, une promesse, une vérité…'}>
               <p className="md-mute">Touche ce que tu trouves dans le passage, puis écris-le. Un seul suffit.</p>
               <div className="md-find">
                 {CHEMIN_TROUVER.map(([k, t, d]) => {
@@ -257,11 +255,10 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
                             onChange={e => setR(k, e.target.value)} />
                 </div>
               ))}
-            </section>
+            </Pli>
 
             {/* ── 3. Le verset qui me frappe ── */}
-            <section className="md-card">
-              <div className="md-k">3 · Le verset qui me frappe le plus</div>
+            <Pli className="md-card" n={3} fait={!!b.per.trim()} titre="Le verset qui me frappe le plus" apercu={choisis.length ? `${bookName} ${chapter}.${etiquetteVersets(choisis)}` : 'Je le redis pour moi et je le proclame'}>
               {!choisis.length && aide?.verset?.ref && (
                 <p className="md-mute">Suggestion : <b>{aide.verset.ref}</b>{aide.verset.pourquoi ? ` — ${aide.verset.pourquoi}` : ''}</p>
               )}
@@ -279,25 +276,23 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
                 <input type="checkbox" checked={b.confesse} onChange={e => maj({ confesse: e.target.checked })} />
                 <span>Je l&rsquo;ai proclamé à haute voix</span>
               </label>
-            </section>
+            </Pli>
 
             {/* ── 4. Pour ma prière ── */}
-            <section className="md-card">
-              <div className="md-k">4 · Pour ma prière, Dieu me montre quelque chose…</div>
+            <Pli className="md-card" n={4} fait={CHEMIN_PRIERE.some(([k]) => !!(b.r[k] ?? '').trim())} titre="Pour ma prière, Dieu me montre quelque chose…" apercu={'Ma prière avec mes mots, tirée du passage'}>
               {CHEMIN_PRIERE.map(([k, q, ph], i) => (
                 <Champ key={k} n={i + 1} label={<b>{q}</b>} aide={aide?.priere?.[k]} value={b.r[k] ?? ''} ph={ph} onChange={v => setR(k, v)} />
               ))}
               <PriereComposee brouillon={priere} propre={b.priereIA} onPropre={pp => maj({ priereIA: pp })}
                               refLabel={choisis.length ? `${bookName} ${chapter}.${etiquetteVersets(choisis)}` : undefined}
                               verset={choisis.map(([, t]) => t).join(' ') || undefined} />
-            </section>
+            </Pli>
 
             {/* ── 5. Aujourd'hui ── */}
-            <section className="md-card">
-              <div className="md-k">5 · Aujourd&rsquo;hui</div>
+            <Pli className="md-card" n={5} fait={!!b.pra.trim()} titre="Aujourd’hui" apercu={'Je le vis et je le redis à quelqu’un'}>
               <Champ n={1} label={<><b>J&rsquo;y pense pendant la journée</b>, je le redis à quelqu&rsquo;un et j&rsquo;obéis</>} value={b.pra}
                      ph="Aujourd’hui, je… / Je le redirai à…" onChange={v => maj({ pra: v })} />
-            </section>
+            </Pli>
 
             <p className="md-priv">Brouillon gardé sur cet appareil jusqu&rsquo;à la validation. Le carnet est privé et synchronisé avec ton compte.</p>
             <div className="md-foot">
