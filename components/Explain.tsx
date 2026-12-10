@@ -8,8 +8,6 @@ import { rich } from '@/lib/rich';
 import { meditationText, plainText } from '@/lib/meditation-text';
 import { SITE_URL } from '@/lib/site';
 import dynamic from 'next/dynamic';
-import Pli from './Pli';
-import { brut } from '@/lib/brut';
 const VerseImage = dynamic(() => import('./VerseImage'), { ssr: false });
 
 type P = {
@@ -136,18 +134,14 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
         <>
           <h3>{data.title}</h3>
           <div className="msub">{data.dating}</div>
-          <Pli className="pli-lite" titre="Ce que fait ce chapitre" apercu={brut(data.summary, 80)}>
-            <p dangerouslySetInnerHTML={{ __html: rich(data.summary) }} />
-          </Pli>
-          <Pli className="pli-lite" titre="Le découpage" apercu={`${(data.outline ?? []).length} parties`}>
-            <ul className="mlist">{(data.outline as string[]).map((x, i) => <li key={i}>{x}</li>)}</ul>
-          </Pli>
-          <Pli className="pli-lite" titre="La clé de lecture" apercu={brut(data.reading_key, 80)}>
-            <div className="par">{<R t={data.reading_key} />}</div>
-          </Pli>
-          <Pli className="pli-lite" titre="Pourquoi il est là" apercu={brut(data.why_here, 80)}>
-            <p dangerouslySetInnerHTML={{ __html: rich(data.why_here) }} />
-          </Pli>
+          <h4>Ce que fait ce chapitre</h4>
+          <p dangerouslySetInnerHTML={{ __html: rich(data.summary) }} />
+          <h4>Le découpage</h4>
+          <ul className="mlist">{(data.outline as string[]).map((x, i) => <li key={i}>{x}</li>)}</ul>
+          <h4>La clé de lecture</h4>
+          <div className="par">{<R t={data.reading_key} />}</div>
+          <h4>Pourquoi il est là</h4>
+          <p dangerouslySetInnerHTML={{ __html: rich(data.why_here) }} />
         </>
       )}
 
@@ -157,30 +151,27 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
           <div className="msub">Méditer ce verset</div>
           <div className="quoted">{text}</div>
           {data.word_term && (
-            <Pli className="pli-lite" titre="Le mot" apercu={`${data.word_term} · ${data.word_lang ?? ''}`}>
+            <>
+              <h4>Le mot</h4>
               <div className="wordbox">
                 <span className="wt">{data.word_term}</span>
                 <span className="wl">{data.word_lang}</span>
                 <span className="ws">{<R t={data.word_sense} />}</span>
               </div>
-            </Pli>
+            </>
           )}
-          <Pli className="pli-lite" titre="Ce que dit le texte" apercu={brut(data.says, 80)}>
-            <p dangerouslySetInnerHTML={{ __html: rich(data.says) }} />
-          </Pli>
-          <Pli className="pli-lite" titre="Une image" apercu={brut(data.parable, 80)}>
-            <div className="par">{<R t={data.parable} />}</div>
-          </Pli>
-          <Pli className="pli-lite" titre="Pour aller plus loin" apercu={brut(data.development, 80)}>
-            <p dangerouslySetInnerHTML={{ __html: rich(data.development) }} />
-          </Pli>
-          <Pli className="pli-lite" titre="À croiser" apercu={(data.cross_refs as string[] ?? []).slice(0, 3).join(' · ')}>
-            <div className="vrefs">
-              {(data.cross_refs as string[]).map(r => (
-                <button key={r} onClick={() => onGoto(r)}>{r}</button>
-              ))}
-            </div>
-          </Pli>
+          <h4>Ce que dit le texte</h4>
+          <p dangerouslySetInnerHTML={{ __html: rich(data.says) }} />
+          <h4>Une image</h4>
+          <div className="par">{<R t={data.parable} />}</div>
+          <h4>Pour aller plus loin</h4>
+          <p dangerouslySetInnerHTML={{ __html: rich(data.development) }} />
+          <h4>À croiser</h4>
+          <div className="vrefs">
+            {(data.cross_refs as string[]).map(r => (
+              <button key={r} onClick={() => onGoto(r)}>{r}</button>
+            ))}
+          </div>
         </>
       )}
 

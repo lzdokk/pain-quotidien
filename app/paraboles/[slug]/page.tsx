@@ -7,7 +7,6 @@ import ReadingLinks from '@/components/ReadingLinks';
 import ShareButton from '@/components/ShareButton';
 import { MarkParableRead } from '@/components/ParableRead';
 import R from '@/components/R';
-import Pli from '@/components/Pli';
 
 export const revalidate = 86400;
 // Pages générées à la première visite puis gardées en cache (instantanées ensuite).
@@ -44,16 +43,18 @@ export default async function Episode({ params }: { params: Promise<{ slug: stri
           <ShareButton title={p.title} text={`${p.title} — ${p.hook}`} />
         </div>
 
-        <Pli className="card pad pq" titre={<>La parabole</>}>
+        <div className="card pad pq">
+          <span className="kicker">La parabole</span>
           {(p.story as string[]).map((par, i) => (
             <p key={i} className={i === 0 ? 'lead' : ''} dangerouslySetInnerHTML={{ __html: rich(par) }} />
           ))}
-        </Pli>
+        </div>
 
         {(p.unpacking as Array<{ h: string; p: string[] }>).map((sec, i) => (
-          <Pli className="card pad pq" key={i} titre={<>{sec.h}</>}>
+          <div className="card pad pq" key={i}>
+            <span className="kicker">{sec.h}</span>
             {sec.p.map((x, j) => <p key={j} dangerouslySetInnerHTML={{ __html: rich(x) }} />)}
-          </Pli>
+          </div>
         ))}
 
         <div className="card verse">
@@ -61,19 +62,21 @@ export default async function Episode({ params }: { params: Promise<{ slug: stri
           <cite>{p.key_verse_ref?.toUpperCase()} · {kv.name.toUpperCase()}</cite>
         </div>
 
-        <Pli className="card pad" titre={<>Pour se situer</>}>
+        <div className="card pad">
+          <span className="kicker">Pour se situer</span>
           <ul className="steps">
             {(p.questions as string[]).map((q, i) => (
               <li key={i}><span className="st-txt" dangerouslySetInnerHTML={{ __html: rich(q) }} /></li>
             ))}
           </ul>
-        </Pli>
+        </div>
 
-        <Pli className="card pad" titre={<>Pour aller plus loin</>}>
+        <div className="card pad">
+          <span className="kicker">Pour aller plus loin</span>
           <ul className="mlist">
             {(p.refs as string[]).map((r, i) => <li key={i}><ReadingLinks text={r} from={`/paraboles/${slug}`} /></li>)}
           </ul>
-        </Pli>
+        </div>
 
         <div className="pnav">
           {prev ? (

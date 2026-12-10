@@ -23,7 +23,6 @@ import { noterMedite } from '@/lib/med-index';
  * Gardé sur l'appareil et sur le compte (clé « monpain:<date> »), donc l'IA ne tourne qu'une fois.
  */
 import type { MonPainEtat as Etat } from '@/lib/mes-meditations';
-import Pli from './Pli';
 type Lecture = { reference: string; title?: string; book?: number; chapter?: number; verses?: Array<[number, string, number?]> };
 
 /** Texte de l'IA affiché proprement : HTML échappé, seuls gras et italique gardés (balises ou **markdown**). */
@@ -265,17 +264,20 @@ export default function MonPain({ date, readings, theme }: { date: string; readi
 
         {vChoisi && (
           <>
-            <Pli className="md-card mp-card" n={1} fait={!!(e.note ?? '').trim()} titre="Ce que Dieu me dit à travers ce verset" apercu={(e.note ?? '').trim() || 'Ce que je ressens, ce qui me touche'}>
+            <section className="md-card mp-card">
+              <div className="md-k">1 · Ce que Dieu me dit à travers ce verset</div>
               {mpChamp({ k: 'note', n: 1, label: <><b>Ce que je ressens</b>, ce que ce verset me dit pour aujourd’hui</>, ph: 'Écris ou parle simplement : ce qui te touche, ce qui te bouscule…' })}
-            </Pli>
-            <Pli className="md-card mp-card" n={2} fait={!!(e.per ?? '').trim()} titre="Le verset pour moi" apercu={(e.per ?? '').trim() || 'Je le redis à la première personne'}>
+            </section>
+            <section className="md-card mp-card">
+              <div className="md-k">2 · Le verset pour moi</div>
               {mpChamp({ k: 'per', n: 1, label: <><b>Je le redis pour moi</b>, à la première personne</>, ph: 'Seigneur, tu es… / Tu me dis que…' })}
               <label className="md-check">
                 <input type="checkbox" checked={!!e.confesse} onChange={ev => garder({ ...eRef.current, confesse: ev.target.checked })} />
                 <span>Je l&rsquo;ai proclamé à haute voix</span>
               </label>
-            </Pli>
-            <Pli className="md-card mp-card" n={3} fait={!!priere} titre="Pour ma prière, Dieu me montre quelque chose…" apercu="Ma prière avec mes mots">
+            </section>
+            <section className="md-card mp-card">
+              <div className="md-k">3 · Pour ma prière, Dieu me montre quelque chose…</div>
               {CHEMIN_PRIERE.map(([k, q, ph], i) => mpChamp({ k: `r:${k}`, n: i + 1, label: <b>{q}</b>, ph }))}
               <PriereComposee brouillon={priere} propre={e.priereIA} onPropre={pp => garder({ ...eRef.current, priereIA: pp })}
                               refLabel={refChoisie} verset={vChoisi?.[1]} />
@@ -286,10 +288,11 @@ export default function MonPain({ date, readings, theme }: { date: string; readi
                                     label="Partager ma prière avec ce verset" className="btn sm" />
                 </div>
               )}
-            </Pli>
-            <Pli className="md-card mp-card" n={4} fait={!!(e.pra ?? '').trim()} titre="Aujourd’hui" apercu={(e.pra ?? '').trim() || 'Je le vis et je le redis à quelqu’un'}>
+            </section>
+            <section className="md-card mp-card">
+              <div className="md-k">4 · Aujourd&rsquo;hui</div>
               {mpChamp({ k: 'pra', n: 1, label: <><b>J&rsquo;y pense pendant la journée</b>, je le redis à quelqu&rsquo;un et j&rsquo;obéis</>, ph: 'Aujourd’hui, je… / Je le redirai à…' })}
-            </Pli>
+            </section>
             {micMsg && <p className="ix-meta" style={{ marginTop: 6 }}>{micMsg}</p>}
           </>
         )}

@@ -6,7 +6,6 @@ import { getChapterStudy } from '@/lib/study-client';
 import { rich } from '@/lib/rich';
 import { plainText } from '@/lib/meditation-text';
 import BookLoader from './BookLoader';
-import Pli from '@/components/Pli';
 
 /**
  * ATELIER HOMILÉTIQUE (onglet « Atelier » du lecteur)
@@ -154,7 +153,8 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
 
   return (
     <div className="atelier">
-      <Pli className="card pad at-head" titre={<>Atelier homilétique</>}>
+      <div className="card pad at-head">
+        <span className="kicker">Atelier homilétique</span>
         <h2>Méditer, puis partager le message</h2>
         <p className="ix-meta">1. Explorer un thème dans la Bible · 2. Préparer un partage solide, fidèle au texte, pour tes proches ou tes frères et sœurs.</p>
         <div className="seg at-seg">
@@ -162,7 +162,7 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
           <button className={e.phase === 'atelier' ? 'on' : ''} disabled={!e.ref} onClick={() => garder({ phase: 'atelier' })}>2. Atelier</button>
           <button onClick={nouveau}>Nouveau</button>
         </div>
-      </Pli>
+      </div>
 
       {err === 'cle' && (
         <div className="card pad"><p>Ajoute ta clé Gemini gratuite pour utiliser l’atelier.</p><button className="btn sm primary" onClick={openAiSetup}>Configurer mon assistant IA</button></div>
@@ -171,7 +171,8 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
 
       {e.phase === 'theme' && (
         <>
-          <Pli className="card pad" ouvert titre={<>Phase 1 · Recherche biblique</>}>
+          <div className="card pad">
+            <div className="md-k">Phase 1 · Recherche biblique</div>
             <h3 style={{ margin: '4px 0 6px' }}>Quel thème médites-tu ?</h3>
             <p className="ix-meta">Le couple, la responsabilité, le pardon, l’anxiété, la grâce… Je te donne les chapitres entiers à lire et leurs versets clés.</p>
             <form className="at-row" onSubmit={ev => { ev.preventDefault(); chercher(e.theme); }}>
@@ -179,9 +180,10 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
               <button className="btn primary" disabled={!e.theme.trim() || busy === 'themes'}>Trouver</button>
             </form>
             <div className="at-chips">{IDEES.map(i => <button key={i} className="chip" onClick={() => chercher(i)}>{i}</button>)}</div>
-          </Pli>
+          </div>
 
-          <Pli className="card pad" titre={<>Ou pars du chapitre que tu lis</>}>
+          <div className="card pad">
+            <div className="md-k">Ou pars du chapitre que tu lis</div>
             <button className="btn" onClick={() => choisir({ book, chapter, label: `${bookName} ${chapter}` }, '')}>Travailler sur {bookName} {chapter} ›</button>
             {themesChap.length > 0 && (
               <>
@@ -191,11 +193,12 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                 </div>
               </>
             )}
-          </Pli>
+          </div>
 
           {busy === 'themes' && <BookLoader label="Recherche des chapitres et des versets clés" />}
           {e.passages && busy !== 'themes' && (
-            <Pli className="card pad" ouvert titre={<>Passages recommandés · {e.theme}</>}>
+            <div className="card pad">
+              <div className="md-k">Passages recommandés · {e.theme}</div>
               <p className="ix-meta">Lis le chapitre entier avant de lancer l’atelier : le contexte protège le sens.</p>
               <div className="at-pass">
                 {e.passages.map(p => (
@@ -210,14 +213,15 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                   </div>
                 ))}
               </div>
-            </Pli>
+            </div>
           )}
         </>
       )}
 
       {e.phase === 'atelier' && e.ref && (
         <>
-          <Pli className="card pad" ouvert titre={<>Phase 2 · Atelier · {ref}{e.theme ? ` · ${e.theme}` : ''}</>}>
+          <div className="card pad">
+            <div className="md-k">Phase 2 · Atelier · {ref}{e.theme ? ` · ${e.theme}` : ''}</div>
             {e.ref.versets?.length ? <p className="ix-meta">Versets clés : {e.ref.versets.join(' · ')}</p> : null}
             <div className="at-row">
               <button className="btn sm" onClick={() => onRead(e.ref!.book, e.ref!.chapter)}>Lire {ref} ›</button>
@@ -229,7 +233,7 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
             </label>
             <div className="at-prog"><span style={{ width: `${remplis * 20}%` }} /></div>
             <p className="ix-meta">{remplis} / 5 étapes remplies · sauvegarde automatique</p>
-          </Pli>
+          </div>
 
           <div className="card pad at-step">
             <div className="at-sh"><span className="md-n">1</span><div><b>Ce qui est écrit</b><small>Observer le texte sans filtre</small></div><Aide etape="observer" ref={ref} theme={e.theme} notes={e.n.observer} /></div>
@@ -274,7 +278,8 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
 
           {e.res && busy !== 'partage' && (
             <>
-              <Pli className="card pad at-bilan" ouvert titre={<>Bilan et cohérence doctrinale</>}>
+              <div className="card pad at-bilan">
+                <div className="md-k">Bilan et cohérence doctrinale</div>
                 <p className="ix-meta">Fidélité au texte, contexte du chapitre, grâce plutôt que moralisme, Christ au centre.</p>
                 <h4>✓ Ce qui est solide</h4>
                 <ul>{e.res.solide.map((x, i) => <li key={i} dangerouslySetInnerHTML={{ __html: joli(x) }} />)}</ul>
@@ -284,14 +289,15 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                     <ul>{e.res.vigilance.map((x, i) => <li key={i} dangerouslySetInnerHTML={{ __html: joli(x) }} />)}</ul>
                   </>
                 )}
-              </Pli>
-              <Pli className="card pad at-partage" ouvert titre={<>Mon partage</>}>
+              </div>
+              <div className="card pad at-partage">
+                <div className="md-k">Mon partage</div>
                 {e.res.partage.split(/\n+/).filter(Boolean).map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: joli(p) }} />)}
                 <div className="share-grid" style={{ marginTop: 12 }}>
                   <button className="btn primary sm" onClick={() => partager(`${plainText(e.res!.partage)}\n\n📖 ${ref}`)}>{copie === 'partage' ? 'Copié ✓' : 'Partager ›'}</button>
                   <button className="btn sm" onClick={() => copier(fiche(), 'fiche')}>{copie === 'fiche' ? 'Copié ✓' : 'Copier la fiche complète (Notes)'}</button>
                 </div>
-              </Pli>
+              </div>
             </>
           )}
         </>

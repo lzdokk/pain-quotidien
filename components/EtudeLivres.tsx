@@ -14,7 +14,6 @@ import { QUATRE_TEMPS, CHEMIN_COMPRENDRE, CHEMIN_TROUVER, CHEMIN_PRIERE } from '
 import ChapitreFiche from './ChapitreFiche';
 import { versetsGardes } from '@/lib/med-pick';
 import { TroisProgramme } from './TroisLectures';
-import Pli from '@/components/Pli';
 
 /**
  * PARCOURS (Lire > Parcours) : lecture quotidienne + études de livres, un seul suivi.
@@ -290,45 +289,54 @@ export default function EtudeLivres({ onRead, plans, steps, activePlanId, active
           <h2>{nom}</h2>
           <p>{f.t}</p>
         </div>
-        <Pli className="card pad" titre={<>Carte d&rsquo;identité</>}>
+        <section className="card pad">
+          <span className="kicker">Carte d&rsquo;identité</span>
           <dl className="pe-dl">{row('Auteur', f.a)}{row('Date', f.d)}{row('À qui', f.p)}{row('Genre', f.g)}</dl>
-        </Pli>
+        </section>
         {x && (
           <>
-            <Pli className="card pad" titre={<>Le contexte</>}>
+            <section className="card pad">
+              <span className="kicker">Le contexte</span>
               <p className="pe-big" style={{ fontSize: 16.5 }}>{x.ctx}</p>
-            </Pli>
-            <Pli className="card pad" titre={<>Ce qui se joue dans ce livre</>}>
+            </section>
+            <section className="card pad">
+              <span className="kicker">Ce qui se joue dans ce livre</span>
               <p className="pe-big" style={{ fontSize: 16.5 }}>{x.fil}</p>
               <ul className="pe-q" style={{ marginTop: 10 }}>{x.th.map((t, i) => <li key={i}>{t}</li>)}</ul>
-            </Pli>
+            </section>
           </>
         )}
-        <Pli className="card pad" titre={<>Le plan</>}>
+        <section className="card pad">
+          <span className="kicker">Le plan</span>
           <ul className="pe-plan">{f.pl.map((p, i) => <li key={i}>{p}</li>)}</ul>
-        </Pli>
-        <Pli className="card pad" titre={<>Où est Jésus ?</>}>
+        </section>
+        <section className="card pad">
+          <span className="kicker">Où est Jésus ?</span>
           <p className="pe-big" style={{ fontSize: 16.5 }}>{f.j}</p>
           <span className="kicker" style={{ marginTop: 14, display: 'block' }}>Comment Dieu me parle</span>
           <p className="pe-big" style={{ fontSize: 16.5 }}>{f.dg}</p>
-        </Pli>
+        </section>
         {x && (
-          <Pli className="card pad" titre={<>Comment le lire</>}>
+          <section className="card pad">
+            <span className="kicker">Comment le lire</span>
             <p className="pe-big" style={{ fontSize: 16.5 }}>{x.lire}</p>
             <span className="kicker" style={{ marginTop: 14, display: 'block' }}>Pour ma vie</span>
             <p className="pe-big" style={{ fontSize: 16.5 }}>{x.appl}</p>
-          </Pli>
+          </section>
         )}
-        <Pli className="card pad" titre={<>Versets clés</>}>
+        <section className="card pad">
+          <span className="kicker">Versets clés</span>
           <div className="ix-chips">
             {f.v.map(r => /^\d/.test(r) ? <RefChip key={r} r={`${ab} ${r.replace(':', '.')}`} /> : <span key={r} className="ix-chip soon">{r}</span>)}
           </div>
           {f.x && <div className="pe-warn">{f.x}</div>}
-        </Pli>
-        <Pli className="card pad" titre={<>À lire avec</>}>
+        </section>
+        <section className="card pad">
+          <span className="kicker">À lire avec</span>
           <div className="ix-chips">{f.l.map(r => <RefChip key={r} r={r.replace(':', '.')} />)}</div>
-        </Pli>
-        <Pli className="card pad" ouvert titre={<>Étudier chapitre par chapitre{lus > 0 ? ` · ${lus} lu${lus > 1 ? 's' : ''} sur ${chapitres}` : ''}</>}>
+        </section>
+        <section className="card pad">
+          <span className="kicker">Étudier chapitre par chapitre{lus > 0 ? ` · ${lus} lu${lus > 1 ? 's' : ''} sur ${chapitres}` : ''}</span>
           <div className="pe-chaps">
             {Array.from({ length: chapitres }, (_, i) => i + 1).map(c => (
               <button key={c} className={`pe-chap${FICHES_CHAPITRES[`${view.n}-${c}`] ? ' has' : ''}${estLu(view.n, c) ? ' read' : ''}`} onClick={() => go({ t: 'chap', n: view.n, c })}>{c}</button>
@@ -336,7 +344,7 @@ export default function EtudeLivres({ onRead, plans, steps, activePlanId, active
           </div>
           <p className="pe-prog">Les chapitres cochés (✓) sont lus. Chaque chapitre a ses questions de méditation et ton carnet.</p>
           {lus > 0 && <button className="ix-chip" onClick={() => sure(`Remettre ${nom} à zéro ? Tous ses chapitres seront décochés.`) && resetLivre(view.n)}>↺ Reprendre {nom} du début</button>}
-        </Pli>
+        </section>
         <div className="share-grid" style={{ marginTop: 18 }}>
           <button className="btn primary" onClick={() => onRead(view.n, 1)}>Lire {nom} ›</button>
         </div>
@@ -367,23 +375,26 @@ export default function EtudeLivres({ onRead, plans, steps, activePlanId, active
         <button className="btn primary" onClick={() => onRead(n, c)}>Lire {nom} {c} ›</button>
         <button className={`btn${lu ? ' on' : ''}`} onClick={() => lire(n, c, !lu)}>{lu ? '✓ Chapitre lu' : 'Marquer comme lu'}</button>
       </div>
-      <Pli className="card pad" titre={<>Avant de lire</>}>
+      <section className="card pad">
+        <span className="kicker">Avant de lire</span>
         <p><b>D&rsquo;abord, demande à l&rsquo;Esprit d&rsquo;ouvrir ton intelligence.</b> {QUATRE_TEMPS[0][1]}</p>
         <p>Lis ensuite le chapitre trois fois : d&rsquo;une traite, à voix haute, crayon en main.</p>
         {c > 1 && <button className="linkbtn" onClick={() => go({ t: 'livre', n })}>Revoir le livre de {nom} en bref ›</button>}
-      </Pli>
+      </section>
       {c === 1 && x && (
-        <Pli className="card pad" titre={<>Le livre de {nom} en bref</>}>
+        <section className="card pad">
+          <span className="kicker">Le livre de {nom} en bref</span>
           <p>{x.ctx}</p>
           <span className="kicker" style={{ marginTop: 12, display: 'block' }}>Ce qui se joue dans le livre</span>
           <p>{x.fil}</p>
           <div className="share-grid" style={{ marginTop: 10 }}>
             <button className="btn" onClick={() => go({ t: 'livre', n })}>Fiche complète du livre ›</button>
           </div>
-        </Pli>
+        </section>
       )}
       <ChapitreFiche book={n} chapter={c} mode="etude" />
-      <Pli className="card pad" titre={<>Méditer ce chapitre</>}>
+      <section className="card pad">
+        <span className="kicker">Méditer ce chapitre</span>
         <ol className="pe-chemin">
           <li><b>Comprendre</b> {CHEMIN_COMPRENDRE.map(([, q]) => q).join(' ')}</li>
           <li><b>Ce que le texte me dit</b> {CHEMIN_TROUVER.map(([, t]) => t.toLowerCase()).join(', ')}.</li>
@@ -395,11 +406,12 @@ export default function EtudeLivres({ onRead, plans, steps, activePlanId, active
           <button className="btn primary" onClick={mediter}>Méditer ce chapitre pas à pas ›</button>
         </div>
         <p className="pe-prog">Astuce : dans la Bible, touche un verset puis « Garder ce verset pour méditer le chapitre » : il sera déjà choisi ici.</p>
-      </Pli>
-      <Pli className="card pad" titre={<>Mon carnet</>}>
+      </section>
+      <section className="card pad">
+        <span className="kicker">Mon carnet</span>
         <p className="pe-prog" style={{ marginTop: 0, marginBottom: 8 }}>Tes réponses sur le chemin de méditation, gardées pour ce chapitre.</p>
         <CarnetChapitre cle={`${n}-${c}`} placeholder="Mes notes sur ce chapitre…" />
-      </Pli>
+      </section>
       <div className="pe-nav">
         {c > 1 ? <button className="btn" onClick={() => go({ t: 'chap', n, c: c - 1 })}>‹ Chapitre {c - 1}</button> : <span />}
         {c < chapitres ? <button className="btn" onClick={() => go({ t: 'chap', n, c: c + 1 })}>Chapitre {c + 1} ›</button> : <span />}

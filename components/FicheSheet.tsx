@@ -6,7 +6,6 @@ import { getFiche, kindLabel, ficheEcrite } from '@/lib/study-client';
 import { aiFetch, openAiSetup } from '@/lib/ai-key';
 import { slugify } from '@/lib/prompts/slug';
 import R from '@/components/R';
-import Pli from './Pli';
 
 type Section = { title: string; items: Array<{ label: string; refs: string[] }> };
 
@@ -106,7 +105,8 @@ export default function FicheSheet({ slug, onClose }: { slug: string | null; onC
               <p className="ix-meta">{total} passage{total > 1 ? 's' : ''} · touchez une référence pour la lire</p>
 
               {sections.map((s, i) => (
-                <Pli className="pli-lite fiche-sec" key={i} titre={s.title} apercu={`${s.items.length} point${s.items.length > 1 ? 's' : ''}`}>
+                <section className="fiche-sec" key={i}>
+                  <h3>{s.title}</h3>
                   <ul className="ix-items">
                     {s.items.map((it, j) => (
                       <li key={j}>
@@ -115,7 +115,7 @@ export default function FicheSheet({ slug, onClose }: { slug: string | null; onC
                       </li>
                     ))}
                   </ul>
-                </Pli>
+                </section>
               ))}
 
               {(data.see_also ?? []).length > 0 && (
