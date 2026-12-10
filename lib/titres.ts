@@ -46,3 +46,10 @@ export function titresParVerset(titres: Array<[number, string]>, versets: number
   }
   return m;
 }
+
+/** Tous les titres de la Bible [livre, chapitre, verset, titre] : pour les propositions de la recherche. */
+let tousP: Promise<Array<[number, number, number, string]>> | null = null;
+export function chargerTousTitres() {
+  if (!tousP) tousP = fetch('/titres/tous.json').then(r => (r.ok ? r.json() : [])).catch(() => { tousP = null; return []; });
+  return tousP;
+}

@@ -31,7 +31,7 @@ import ChapterStudy from './ChapterStudy';
 const StrongModal = dynamic(() => import('./StrongModal'), { ssr: false });
 const VerseImage = dynamic(() => import('./VerseImage'), { ssr: false });
 import { readLook, readLookPhoto, type Look, LOOK_DEFAULT } from '@/lib/reader-look';
-import { useTitres, titresParVerset } from '@/lib/titres';
+import { useTitres, titresParVerset, chargerTousTitres } from '@/lib/titres';
 const EtudeLivres = dynamic(() => import('./EtudeLivres'), { ssr: false, loading: () => <BookLoader /> });
 const Atelier = dynamic(() => import('./Atelier'), { ssr: false, loading: () => <BookLoader /> });
 import WordsBrowser from './WordsBrowser';
@@ -236,6 +236,9 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   // et verset a ouvrir quand on touche un resultat.
   const [doneQ, setDoneQ] = useState('');
   const [qHist, setQHist] = useState<string[]>([]);
+  // Propositions pendant la frappe (livres, passages, recherches récentes).
+  const [sugOn, setSugOn] = useState(false);
+  const [tousTitres, setTousTitres] = useState<Array<[number, number, number, string]>>([]);
   const [target, setTarget] = useState<number | null>(null);
   // Bulles flottantes : methode de lecture / recherche + historique.
   const [bubble, setBubble] = useState<null | 'method' | 'search' | 'versions' | 'importants' | 'etude' | 'strong'>(null);
@@ -792,12 +795,55 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     finally { setSearching(false); }
   };
 
+  const sansAcc = (x: string) => (x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ');
+  /** Ouvre un livre / un chapitre / un verset depuis la recherche. */
+  const ouvrirDepuisRecherche = (b: number, c: number, v?: number | null) => {
+    const max = books.find((x: any) => x.id === b)?.chapters ?? c;
+    setBook(b); setChapter(Math.max(1, Math.min(c, max))); setExplain(null); setWbw(null); setCmp(null);
+    setSugOn(false); setTarget(v ?? null); setTab('bible');
+    if (!v) setTimeout(() => document.getElementById('lecteur')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  };
+  /** « Daniel », « dan 6 », « Jean 3.16 » : les livres qui correspondent (+ chapitre et verset tapés). */
+  const livresPour = (raw: string) => {
+    const t = raw.trim();
+    if (!t) return { ids: [] as number[], chapter: null as number | null, verse: null as number | null };
+    const m = t.match(/^(.*?[A-Za-zÀ-ÿ].*?)\s*(\d+)(?:\s*[.:,]\s*(\d+)|\s+(\d+))?$/);
+    const r = searchBooks(m ? `${m[1]} ${m[2]}` : t);
+    return { ids: r.ids, chapter: r.chapter, verse: m && (m[3] || m[4]) ? +(m[3] || m[4]) : null };
+  };
+  const sugg = useMemo(() => {
+    const q = search.trim();
+    if (q.length < 2) return null;
+    const nq = sansAcc(q).trim();
+    const lv = livresPour(q);
+    // « jean 3.16 » : seulement Jean (pas 1 Jean, 2 Jean) quand le nom tapé est exact ; et un chapitre qui existe.
+    const nomTape = sansAcc(q).replace(/[\s\d.:,]+$/, '').trim();
+    let ids = lv.ids.filter(id => !lv.chapter || (books.find((x: any) => x.id === id)?.chapters ?? 999) >= lv.chapter);
+    if (ids[0] && sansAcc(accentName(ids[0])) === nomTape) ids = [ids[0]];
+    const livres = ids.slice(0, 3);
+    const mots = nq.split(/\s+/).filter(w => w.length >= 2);
+    const passages = mots.length && !lv.chapter ? tousTitres
+      .map(([b, c, v, t]) => {
+        const n = sansAcc(t);
+        if (!mots.every(w => n.includes(w))) return null;
+        const score = (n.startsWith(nq) ? 3 : n.split(/[\s:,;!?()«»-]+/).some(w => w.startsWith(mots[0])) ? 2 : 1) + (b === livres[0] ? 2 : 0);
+        return { b, c, v, t, score };
+      })
+      .filter(Boolean)
+      .sort((x: any, y: any) => y.score - x.score || x.b - y.b || x.c - y.c)
+      .slice(0, 6) as Array<{ b: number; c: number; v: number; t: string }> : [];
+    const recents = qHist.filter(h => h !== q && sansAcc(h).startsWith(nq)).slice(0, 3);
+    return { livres, chapter: lv.chapter, verse: lv.verse, passages, recents };
+  }, [search, tousTitres, qHist, books]); // eslint-disable-line react-hooks/exhaustive-deps
+  const montrerSugg = sugOn && !!sugg && search.trim() !== doneQ;
+
   const runSearch = async (qIn?: string) => {
     const q = (qIn ?? search).trim();
     if (qIn !== undefined) setSearch(qIn);
     if (!q) { setResults(null); return; }
     remember(q);
     setMedPan(false);
+    setSugOn(false);
     if (q.startsWith('★')) { searchFamous(); return; }
     // En parallèle : mes méditations, puis les mots hébreux du lexique (sans attendre les versets).
     if (q.length >= 2) {
@@ -1006,12 +1052,48 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         <>
           <div className="card pad srch-card">
             <div className="srch-row">
-              <input className="field" type="search" value={search}
-                     onChange={e => setSearch(e.target.value)}
-                     onKeyDown={e => { if (e.key === 'Enter') runSearch(); }}
-                     placeholder="Un mot (grâce, gloire…) ou une référence (Jean 3)" />
+              <input className="field" type="search" value={search} autoComplete="off" enterKeyHint="search"
+                     onChange={e => { setSearch(e.target.value); setSugOn(true); }}
+                     onFocus={() => { setSugOn(true); if (!tousTitres.length) chargerTousTitres().then(setTousTitres); }}
+                     onBlur={() => setSugOn(false)}
+                     onKeyDown={e => { if (e.key === 'Enter') { (e.target as HTMLInputElement).blur(); runSearch(); } }}
+                     placeholder="Un livre (Daniel), un passage, un mot (grâce…)" />
               <button className="btn primary" onClick={() => runSearch()}>Chercher</button>
             </div>
+            {montrerSugg && sugg && (
+              <div className="srch-sug" onMouseDown={e => e.preventDefault()}>
+                {sugg.livres.map(id => {
+                  const nb = books.find((x: any) => x.id === id)?.chapters;
+                  const ref = sugg.chapter ? `${accentName(id)} ${sugg.chapter}${sugg.verse ? `.${sugg.verse}` : ''}` : accentName(id);
+                  return (
+                    <button key={`l${id}`} className="ss-item" onClick={() => ouvrirDepuisRecherche(id, sugg.chapter ?? 1, sugg.verse)}>
+                      <span className="ss-ic" aria-hidden>📖</span>
+                      <span className="ss-txt"><b>{sugg.chapter ? `Ouvrir ${ref}` : `Ouvrir le livre ${/^[AEIOUYÉÈÊÂÎÔH]/i.test(accentName(id)) ? 'd’' : 'de '}${accentName(id)}`}</b>
+                        <small>{sugg.chapter ? 'Lire le chapitre' : nb ? `${groupOf(id)?.label ?? ''} · ${nb} chapitre${nb > 1 ? 's' : ''}` : groupOf(id)?.label}</small></span>
+                      <span className="ss-go" aria-hidden>›</span>
+                    </button>
+                  );
+                })}
+                {sugg.passages.length > 0 && <div className="ss-k">Passages</div>}
+                {sugg.passages.map(p => (
+                  <button key={`p${p.b}-${p.c}-${p.v}`} className="ss-item" onClick={() => ouvrirDepuisRecherche(p.b, p.c, p.v > 1 ? p.v : null)}>
+                    <span className="ss-ic" aria-hidden>§</span>
+                    <span className="ss-txt"><b>{p.t}</b><small>{accentName(p.b)} {p.c}{p.v > 1 ? `.${p.v}` : ''}</small></span>
+                    <span className="ss-go" aria-hidden>›</span>
+                  </button>
+                ))}
+                {sugg.recents.map(h => (
+                  <button key={`r${h}`} className="ss-item" onClick={() => runSearch(h)}>
+                    <span className="ss-ic" aria-hidden>↺</span>
+                    <span className="ss-txt"><b>{h}</b><small>Recherche récente</small></span>
+                  </button>
+                ))}
+                <button className="ss-item ss-all" onClick={() => runSearch()}>
+                  <span className="ss-ic" aria-hidden>⌕</span>
+                  <span className="ss-txt"><b>Chercher « {search.trim()} » dans toute la Bible</b><small>Versets, fiches, mots hébreux, mes méditations</small></span>
+                </button>
+              </div>
+            )}
             <div className="filter-row">
               <span className="filter-label">Mes couleurs :</span>
               {[1, 2, 3, 4, 5, 6, 7].map(c => (
@@ -1046,6 +1128,33 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
           </div>
 
           {medPan && <MedsPanneau onClose={() => setMedPan(false)} />}
+
+          {doneQ && !doneQ.startsWith('★') && (() => {
+            const lv = livresPour(doneQ);
+            const id = lv.ids[0];
+            if (!id) return null;
+            const n = sansAcc(doneQ).replace(/[\s\d.:,]+$/, '').trim(), nom = sansAcc(accentName(id));
+            if (!n || !(nom.startsWith(n) || n.startsWith(nom))) return null;
+            const nb = books.find((x: any) => x.id === id)?.chapters ?? 0;
+            return (
+              <div className="card pad srch-livre">
+                <div className="sl-head">
+                  <div><span className="srch-k">Livre</span><h3>{accentName(id)}</h3>
+                    <p>{groupOf(id)?.label}{nb ? ` · ${nb} chapitre${nb > 1 ? 's' : ''}` : ''}</p></div>
+                  <button className="btn primary sm" onClick={() => ouvrirDepuisRecherche(id, lv.chapter ?? 1, lv.verse)}>
+                    {lv.chapter ? `Ouvrir le chapitre ${lv.chapter}` : 'Ouvrir le livre'}
+                  </button>
+                </div>
+                {nb > 1 && nb <= 60 && (
+                  <div className="sl-chaps">
+                    {Array.from({ length: nb }, (_, i) => i + 1).map(c => (
+                      <button key={c} className={lv.chapter === c ? 'on' : ''} onClick={() => ouvrirDepuisRecherche(id, c)}>{c}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {doneQ && !doneQ.startsWith('★') && (() => {
             const n = doneQ.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

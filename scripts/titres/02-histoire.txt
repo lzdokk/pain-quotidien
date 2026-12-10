@@ -17,7 +17,7 @@
 16. 1 Le territoire d'Éphraïm
 17. 1 Le territoire de Manassé | 14 Joseph demande plus de terre
 18. 1 Le tabernacle à Silo | 11 Le territoire de Benjamin
-19. 1 Siméon | 10 Zabulon | 17 Issacar | 24 Aser | 32 Nephthali | 40 Dan | 49 L'héritage de Josué
+19. 1 Le territoire de Siméon | 10 Le territoire de Zabulon | 17 Le territoire d'Issacar | 24 Le territoire d'Aser | 32 Le territoire de Nephthali | 40 Le territoire de Dan | 49 L'héritage de Josué
 20. 1 Les villes de refuge
 21. 1 Les villes des Lévites | 43 Dieu a tenu ses promesses
 22. 1 Les tribus de l'est rentrent chez elles | 10 L'autel près du Jourdain
@@ -123,7 +123,7 @@
 13. 1 L'homme de Dieu venu de Juda
 14. 1 La prophétie contre Jéroboam | 21 Roboam roi de Juda
 15. 1 Abijam roi de Juda | 9 Asa roi de Juda | 25 Nadab roi d'Israël | 33 Baescha roi d'Israël
-16. 1 Paroles contre Baescha | 8 Éla roi d'Israël | 15 Zimri | 21 Omri | 29 Achab roi d'Israël
+16. 1 Paroles contre Baescha | 8 Éla roi d'Israël | 15 Zimri roi d'Israël | 21 Omri roi d'Israël | 29 Achab roi d'Israël
 17. 1 Élie annonce la sécheresse | 8 La veuve de Sarepta | 17 Élie ramène l'enfant à la vie
 18. 1 Élie et Abdias | 20 Élie et les prophètes de Baal au Carmel | 41 La pluie revient
 19. 1 Élie fuit au désert | 9 Dieu parle à Élie dans un murmure | 19 L'appel d'Élisée
@@ -145,7 +145,7 @@
 12. 1 Joas roi de Juda répare le temple | 17 La mort de Joas
 13. 1 Joachaz roi d'Israël | 10 Joas roi d'Israël | 14 La mort d'Élisée
 14. 1 Amatsia roi de Juda | 23 Jéroboam II roi d'Israël
-15. 1 Azaria roi de Juda | 8 Zacharie roi d'Israël | 13 Schallum | 17 Menahem | 23 Pekachia | 27 Pékach | 32 Jotham roi de Juda
+15. 1 Azaria roi de Juda | 8 Zacharie roi d'Israël | 13 Schallum roi d'Israël | 17 Menahem roi d'Israël | 23 Pekachia roi d'Israël | 27 Pékach roi d'Israël | 32 Jotham roi de Juda
 16. 1 Achaz roi de Juda
 17. 1 Osée roi d'Israël | 7 Pourquoi Israël fut exilé | 24 Les étrangers installés en Samarie
 18. 1 Ézéchias roi de Juda | 13 Sanchérib menace Jérusalem
@@ -160,10 +160,10 @@
 1. 1 D'Adam à Abraham | 28 Les descendants d'Abraham | 35 Les descendants d'Ésaü
 2. 1 Les fils d'Israël | 3 Les descendants de Juda
 3. 1 Les descendants de David
-4. 1 Juda | 24 Siméon
-5. 1 Ruben | 11 Gad | 23 La demi-tribu de Manassé
+4. 1 Les descendants de Juda | 24 Les descendants de Siméon
+5. 1 Les descendants de Ruben | 11 Les descendants de Gad | 23 La demi-tribu de Manassé
 6. 1 Les descendants de Lévi | 31 Les chantres du temple | 54 Les villes des Lévites
-7. 1 Issacar | 6 Benjamin | 13 Nephthali | 14 Manassé | 20 Éphraïm | 30 Aser
+7. 1 Les descendants d'Issacar | 6 Les descendants de Benjamin | 13 Les descendants de Nephthali | 14 Les descendants de Manassé | 20 Les descendants d'Éphraïm | 30 Les descendants d'Aser
 8. 1 Les descendants de Benjamin
 9. 1 Les habitants de Jérusalem au retour | 35 La famille de Saül
 10. 1 La mort de Saül

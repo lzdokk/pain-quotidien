@@ -22,5 +22,11 @@ for (const f of fs.readdirSync(src).filter(f => f.endsWith('.txt')).sort()) {
     });
   }
 }
-for (const [b, d] of Object.entries(livres)) fs.writeFileSync(path.join(out, `${b}.json`), JSON.stringify(d));
+const tous = [];
+for (const [b, d] of Object.entries(livres)) {
+  fs.writeFileSync(path.join(out, `${b}.json`), JSON.stringify(d));
+  for (const [c, l] of Object.entries(d)) for (const [v, t] of l) tous.push([+b, +c, v, t]);
+}
+// Index de tous les titres pour les propositions de la recherche.
+fs.writeFileSync(path.join(out, 'tous.json'), JSON.stringify(tous));
 console.log(Object.keys(livres).length, 'livres');

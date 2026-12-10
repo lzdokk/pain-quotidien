@@ -490,3 +490,29 @@ html[data-mode="soir"] .pb-chk.on{color:#0E141A}
 .vlist > .pericope:first-child{margin-top:0}
 .vlist > .pericope + .pericope{margin-top:-2px;font-weight:600;color:var(--ink-2)}
 #lecteur.look-photo .pericope{text-shadow:0 1px 8px rgba(0,0,0,.45)}
+
+/* Recherche : propositions pendant la frappe */
+.srch-sug{margin:10px 0 4px;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden;
+ box-shadow:0 10px 30px -18px rgba(0,0,0,.35);animation:ssIn .18s var(--ease)}
+@keyframes ssIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.ss-k{font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);padding:12px 16px 4px}
+.ss-item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;border:0;background:none;color:var(--ink);
+ font:inherit;text-align:left;cursor:pointer;border-top:1px solid var(--line)}
+.ss-item:first-child,.ss-k + .ss-item{border-top:0}
+.ss-item:active{background:var(--surface-2)}
+.ss-ic{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:15px;
+ background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:700}
+.ss-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ss-txt b{font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.ss-txt small{font-size:12.5px;color:var(--ink-3)}
+.ss-go{flex:none;color:var(--ink-4);font-size:20px}
+.ss-all .ss-txt b{color:var(--accent)}
+/* Recherche : carte « Livre » */
+.srch-livre .sl-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.srch-livre h3{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.015em;margin:2px 0 2px}
+.srch-livre p{margin:0;font-size:13px;color:var(--ink-3)}
+.sl-chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin-top:14px}
+.sl-chaps button{height:38px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.sl-chaps button.on,.sl-chaps button:active{background:var(--accent);border-color:var(--accent);color:#fff}
+.srch-livre .srch-k{margin:0}
+.srch-livre .sl-head .btn{flex:none;white-space:nowrap}
