@@ -11,6 +11,16 @@ import PriereComposee, { priereFinale } from './PriereComposee';
 import VerseShareButton from './VerseShareButton';
 import Explain from './Explain';
 import Pli from './Pli';
+import BookLoader from './BookLoader';
+import { aiFetch, openAiSetup } from '@/lib/ai-key';
+import { rich } from '@/lib/rich';
+import { plainText } from '@/lib/meditation-text';
+import { parisDate } from '@/lib/date';
+
+/** Texte de l'IA affiché proprement : HTML échappé, seuls gras et italique gardés. */
+const joli = (s?: string | null) => rich(String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/&lt;(\/?)(b|strong|i|em)&gt;/gi, (_m, sl, t) => `<${sl}${/^(b|strong)$/i.test(t) ? 'strong' : 'em'}>`));
 
 /**
  * MÉDITER CE VERSET : le même chemin que « Ma méditation du jour », mais pour n'importe quel verset,
@@ -34,6 +44,8 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
   const eRef = useRef(e); eRef.current = e;
   const [saved, setSaved] = useState(false);
   const [voirMed, setVoirMed] = useState(false);
+  const [etat, setEtat] = useState<'' | 'prep' | 'cle' | 'err'>('');
+  const [msg, setMsg] = useState('');
 
   // Reprise : appareil d'abord, puis compte s'il est plus récent.
   useEffect(() => {
@@ -122,6 +134,37 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
   const priere = composerPriere(e.r ?? {}, e.per ?? '');
   const rempli = !!(e.note?.trim() || e.per?.trim() || e.pra?.trim() || Object.values(e.r ?? {}).some(x => x?.trim()));
   const lien = `${SITE_URL}/lire?ref=${encodeURIComponent(`${bookName} ${chapter}`)}`;
+  // Le pain du jour personnalisé : il suffit de l'étape 1 (ce que je ressens).
+  const peutGenerer = !!e.note?.trim();
+  const date = parisDate();
+  const toutEcrit = (x: Etat) => [
+    x.note?.trim() && `Ce que Dieu me dit à travers ce verset : ${x.note.trim()}`,
+    x.per?.trim() && `Le verset pour moi : ${x.per.trim()}${x.confesse ? ' (proclamé à haute voix)' : ''}`,
+    ...CHEMIN_PRIERE.map(([k, q]) => x.r?.[k]?.trim() && `${q} : ${x.r[k].trim()}`),
+    x.pra?.trim() && `Aujourd'hui : ${x.pra.trim()}`
+  ].filter(Boolean).join('\n');
+  const lancer = async () => {
+    if (!peutGenerer) return;
+    garder(eRef.current);
+    setEtat('prep'); setMsg('');
+    try {
+      const r = await aiFetch('/api/pain-perso', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ date, ref: refLabel, verse: text, note: toutEcrit(eRef.current) })
+      });
+      const j = await r.json().catch(() => null);
+      if (r.ok && j?.titre) { garder({ ...eRef.current, res: j }); setEtat(''); return; }
+      if (j?.needKey) { setEtat('cle'); setMsg(j.error ?? ''); return; }
+      setEtat('err'); setMsg(j?.error ?? 'La préparation a échoué, réessaie dans un instant.');
+    } catch { setEtat('err'); setMsg('La préparation a échoué, réessaie dans un instant.'); }
+  };
+  const partage = e.res ? [
+    `✍️ ${plainText(e.res.titre)}`,
+    ...e.res.pour_toi.map(plainText),
+    `À RETENIR AUJOURD’HUI\n${plainText(e.res.a_retenir)}`,
+    `MA PRIÈRE\n${plainText(e.res.priere)}`,
+    `📖 ${lien}`
+  ].join('\n\n') : '';
 
   return createPortal(
     <div className="rsheet-back" onClick={onClose}>
@@ -148,14 +191,14 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
         <Pli className="md-card mp-card" n={1} fait={!!(e.note ?? '').trim()} titre="Ce que Dieu me dit à travers ce verset" apercu={(e.note ?? '').trim() || 'Ce que je ressens, ce qui me touche'}>
           {champ({ k: 'note', n: 1, label: <><b>Ce que je ressens</b>, ce que ce verset me dit pour aujourd’hui</>, ph: 'Écris ou parle simplement : ce qui te touche, ce qui te bouscule…' })}
         </Pli>
-        <Pli className="md-card mp-card" n={2} fait={!!(e.per ?? '').trim()} titre="Le verset pour moi" apercu={(e.per ?? '').trim() || 'Je le redis à la première personne'}>
+        <Pli ouvert={false} className="md-card mp-card" n={2} fait={!!(e.per ?? '').trim()} titre="Le verset pour moi" apercu={(e.per ?? '').trim() || 'Je le redis à la première personne'}>
           {champ({ k: 'per', n: 1, label: <><b>Je le redis pour moi</b>, à la première personne</>, ph: 'Seigneur, tu es… / Tu me dis que…' })}
           <label className="md-check">
             <input type="checkbox" checked={!!e.confesse} onChange={ev => garder({ ...eRef.current, confesse: ev.target.checked })} />
             <span>Je l&rsquo;ai proclamé à haute voix</span>
           </label>
         </Pli>
-        <Pli className="md-card mp-card" n={3} fait={!!priere} titre="Pour ma prière, Dieu me montre quelque chose…" apercu="Ma prière avec mes mots">
+        <Pli ouvert={false} className="md-card mp-card" n={3} fait={!!priere} titre="Pour ma prière, Dieu me montre quelque chose…" apercu="Ma prière avec mes mots">
           {CHEMIN_PRIERE.map(([k, q, ph], i) => champ({ k: `r:${k}`, n: i + 1, label: <b>{q}</b>, ph }))}
           <PriereComposee brouillon={priere} propre={e.priereIA} onPropre={pp => garder({ ...eRef.current, priereIA: pp })}
                           refLabel={refLabel} verset={text} />
@@ -167,16 +210,51 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
             </div>
           )}
         </Pli>
-        <Pli className="md-card mp-card" n={4} fait={!!(e.pra ?? '').trim()} titre="Aujourd’hui" apercu={(e.pra ?? '').trim() || 'Je le vis et je le redis à quelqu’un'}>
+        <Pli ouvert={false} className="md-card mp-card" n={4} fait={!!(e.pra ?? '').trim()} titre="Aujourd’hui" apercu={(e.pra ?? '').trim() || 'Je le vis et je le redis à quelqu’un'}>
           {champ({ k: 'pra', n: 1, label: <><b>J&rsquo;y pense pendant la journée</b>, je le redis à quelqu&rsquo;un et j&rsquo;obéis</>, ph: 'Aujourd’hui, je… / Je le redirai à…' })}
         </Pli>
         {micMsg && <p className="ix-meta" style={{ marginTop: 6 }}>{micMsg}</p>}
 
         <div className="share-grid" style={{ marginTop: 12 }}>
-          <button className="btn primary" disabled={!rempli} onClick={() => { garder(eRef.current); setSaved(true); }}>
+          <button className="btn" disabled={!rempli} onClick={() => { garder(eRef.current); setSaved(true); }}>
             {saved ? '✓ Méditation gardée' : 'Garder ma méditation'}
           </button>
+          <button className="btn primary" disabled={!peutGenerer || etat === 'prep'} onClick={lancer}>
+            {e.res ? '✦ Refaire mon pain du jour' : '✦ Mon pain du jour avec ce verset'}
+          </button>
         </div>
+        {!peutGenerer && <p className="ix-meta" style={{ marginTop: 8, textAlign: 'center' }}>Écris juste ce que tu ressens (étape 1) pour préparer ton pain du jour.</p>}
+
+        {etat === 'prep' && <BookLoader label="Préparation de ton pain du jour" />}
+        {etat === 'cle' && (
+          <div className="mp-msg">
+            <p>{msg || 'Ajoute ta clé Gemini gratuite pour préparer ton pain du jour.'}</p>
+            <button className="btn sm primary" onClick={openAiSetup}>Configurer mon assistant IA</button>
+          </div>
+        )}
+        {etat === 'err' && <div className="mp-msg"><p>{msg}</p><button className="btn sm" onClick={lancer}>Réessayer</button></div>}
+
+        {e.res && etat !== 'prep' && (
+          <div className="mp-res">
+            <span className="kicker">Mon pain du jour · {refLabel}</span>
+            <h3 dangerouslySetInnerHTML={{ __html: joli(e.res.titre) }} />
+            <h4>Ce que dit ce verset</h4>
+            <p dangerouslySetInnerHTML={{ __html: joli(e.res.verset_dit) }} />
+            <h4>Le lien avec le pain du jour</h4>
+            <p dangerouslySetInnerHTML={{ __html: joli(e.res.lien) }} />
+            <h4>Pour toi, aujourd’hui</h4>
+            {e.res.pour_toi.map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: joli(p) }} />)}
+            <div className="mp-retenir"><span className="kicker">À retenir</span><p dangerouslySetInnerHTML={{ __html: joli(e.res.a_retenir) }} /></div>
+            <div className="mp-priere"><span className="kicker">Ma prière</span><p dangerouslySetInnerHTML={{ __html: joli(e.res.priere) }} /></div>
+            <div className="mp-share">
+              <VerseShareButton text={text} refLabel={refLabel} message={partage}
+                                label="Partager mon pain du jour · image + méditation" className="btn primary sm" />
+              <VerseShareButton text={text} refLabel={refLabel}
+                                message={`🙏 MA PRIÈRE\n${plainText(e.res.priere)}\n\n📖 ${refLabel} · ${lien}`}
+                                label="Partager ma prière avec ce verset" className="btn sm" />
+            </div>
+          </div>
+        )}
       </div>
     </div>,
     document.body
