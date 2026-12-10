@@ -21,6 +21,13 @@ export function noterMedite(book: number, chapter: number, verses: number[], m: 
   ecrire(x);
 }
 
+/** Retire une méditation annulée de ses versets (le petit crayon disparaît). */
+export function oublierMedite(book: number, chapter: number, verses: number[], id: string) {
+  const x = lire();
+  for (const v of verses) { const k = cle(book, chapter, v); if (x[k]?.id === id) delete x[k]; }
+  ecrire(x);
+}
+
 let fait = false;
 async function reconstruire() {
   if (fait) return; fait = true;

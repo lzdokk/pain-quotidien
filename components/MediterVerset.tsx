@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { getRemote, putRemote } from '@/lib/etude-sync';
+import { getRemote, putRemote, delRemote } from '@/lib/etude-sync';
 import { SITE_URL } from '@/lib/site';
 import { CHEMIN_PRIERE } from '@/lib/reading-guide';
-import { noterMedite } from '@/lib/med-index';
+import { noterMedite, oublierMedite } from '@/lib/med-index';
 import type { MonPainEtat } from '@/lib/mes-meditations';
 import { composerPriere } from './Mediter';
 import PriereComposee, { priereFinale } from './PriereComposee';
@@ -134,6 +134,16 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
   const priere = composerPriere(e.r ?? {}, e.per ?? '');
   const rempli = !!(e.note?.trim() || e.per?.trim() || e.pra?.trim() || Object.values(e.r ?? {}).some(x => x?.trim()));
   const lien = `${SITE_URL}/lire?ref=${encodeURIComponent(`${bookName} ${chapter}`)}`;
+  /** Annuler : j'ai ouvert ce verset par erreur → tout ce qui a été écrit est effacé. */
+  const annuler = () => {
+    if (rempli || e.res) { try { if (!window.confirm('Annuler cette méditation ? Ce que tu as écrit sur ce verset sera effacé.')) return; } catch {} }
+    try { recRef.current?.stop(); } catch {}
+    try { localStorage.removeItem('pq-' + key); } catch {}
+    delRemote(key);
+    oublierMedite(book, chapter, [verse], 'verset:' + key.slice(5));
+    setE(vide());
+    onClose();
+  };
   // Le pain du jour personnalisé : il suffit de l'étape 1 (ce que je ressens).
   const peutGenerer = !!e.note?.trim();
   const date = parisDate();
@@ -224,6 +234,7 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
           </button>
         </div>
         {!peutGenerer && <p className="ix-meta" style={{ marginTop: 8, textAlign: 'center' }}>Écris juste ce que tu ressens (étape 1) pour préparer ton pain du jour.</p>}
+        <button className="mv-annuler" onClick={annuler}>✕ Annuler cette méditation</button>
 
         {etat === 'prep' && <BookLoader label="Préparation de ton pain du jour" />}
         {etat === 'cle' && (
