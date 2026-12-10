@@ -20,7 +20,7 @@ import { TROIS_ID, TROIS_DAYS } from '@/lib/trois-plan';
 import { getRemote, putRemote } from '@/lib/etude-sync';
 import dynamic from 'next/dynamic';
 import CarteEtude from './CarteEtude';
-import { useSuivi } from './EtudierProgress';
+import { useSuivi, dansParcours, etatParcours } from './EtudierProgress';
 import { chapitreDuJour, parcoursById } from '@/lib/parcours';
 import Mediter, { type Contexte } from './Mediter';
 import CarnetSuivi from './CarnetSuivi';
@@ -376,7 +376,10 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     [intros, book]
   );
 
-  const { actif: parcoursEtude, lire: marquerLu, estLu, lus: lusBible } = useSuivi();
+  const { actif: parcoursEtude, lire: marquerLu, estLu, lus: lusBible, pl: lusParcours, done: etapesFaites } = useSuivi();
+  // Chapitre du parcours en cours : « lu » se compte DANS le parcours (il démarre à 0 %, même si déjà lu ailleurs).
+  const parcoursIci = parcoursEtude && dansParcours(parcoursEtude, book, chapter) ? parcoursById(parcoursEtude) : undefined;
+  const luIci = parcoursIci ? (lusParcours?.[parcoursIci.id]?.[String(book)] ?? []).includes(chapter) : estLu(book, chapter);
   const [progOpen, setProgOpen] = useState(false);
   // Méditation en cours sur ce chapitre (brouillon gardé) : petit rappel pour la reprendre.
   const [medDraft, setMedDraft] = useState<number[] | null>(null);
@@ -915,7 +918,8 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
           onRead={(b, c) => { setBook(b); setChapter(c); setTarget(null); setTab('bible'); }}
           onStudy={(b, c) => etudeGo(`c:${b}:${c}`)}
           onFiche={(b) => etudeGo(`l:${b}`)}
-          onList={() => etudeGo('')} />
+          onList={() => etudeGo('')}
+          onParcours={(id) => etudeGo(`p:${id}`)} />
       )}
       {!parcoursEtude && !troisActive && P && position.step && (
         <div className="card">
@@ -1380,9 +1384,17 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         )}
         {!loading && verses.length > 0 && !compareWith && (
           <div className="chap-lu">
-            <button className={`btn${estLu(book, chapter) ? ' on' : ''}`} onClick={() => marquerLu(book, chapter, !estLu(book, chapter))}>
-              {estLu(book, chapter) ? '✓ Chapitre lu' : 'J’ai lu ce chapitre'}
+            <button className={`btn${luIci ? ' on' : ''}`} onClick={() => marquerLu(book, chapter, !luIci)}>
+              {luIci ? '✓ Chapitre lu' : 'J’ai lu ce chapitre'}
             </button>
+            {parcoursIci && (() => {
+              const { etapes, faites } = etatParcours(parcoursIci, { actif: parcoursEtude, done: etapesFaites, lus: lusBible, pl: lusParcours });
+              return (
+                <button className="chap-parcours" onClick={() => { setTab('parcours'); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 60); }}>
+                  ‹ Retour à mon parcours · {parcoursIci.titre} · {Math.round(faites / Math.max(1, etapes.length) * 100)} %
+                </button>
+              );
+            })()}
           </div>
         )}
         {!loading && verses.length > 0 && !compareWith && (

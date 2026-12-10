@@ -561,3 +561,20 @@ html[data-mode="soir"] .pb-chk.on{color:#0E141A}
 .pli-lite .pli-in::before{height:8px}
 .pli{overflow-anchor:none}
 .pli.net .pli-b,.pli.net .pli-in,.pli.net .pli-chev{transition:none}
+
+/* Carte « Votre parcours » : toutes les étapes, pour revenir en arrière ou reprendre où on veut */
+.ce-steps-wrap{border-top:1px solid var(--line);padding:16px 0 18px}
+.ce-steps-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 24px 10px}
+.ce-all{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:4px 0;white-space:nowrap}
+.ce-steps{display:flex;gap:8px;overflow-x:auto;padding:2px 24px 4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ce-steps::-webkit-scrollbar{display:none}
+.ce-step{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:99px;border:1px solid var(--line);
+ background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;scroll-snap-align:start;white-space:nowrap}
+.ce-n{width:24px;height:24px;border-radius:99px;display:grid;place-items:center;font-size:12px;font-weight:700;
+ background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.ce-step.ok .ce-n{background:var(--accent);color:#fff}
+.ce-step.ok .ce-l{color:var(--ink-3)}
+.ce-step.cur{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.ce-step:active{transform:scale(.97)}
+.chap-lu{display:flex;flex-direction:column;align-items:center;gap:10px}
+.chap-parcours{border:0;background:none;color:var(--accent);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;padding:6px 10px;text-align:center}

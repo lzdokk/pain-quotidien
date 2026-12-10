@@ -112,7 +112,7 @@ export default function ProgressionBible({ onRead, compact }: { onRead?: (b: num
                 <div className="pb-det-h"><b>{nom}</b><span>{lu(b)} / {n} chapitres</span></div>
                 <div className="pb-chaps">
                   {Array.from({ length: n }, (_, i) => i + 1).map(c => (
-                    <button key={c} className={`pb-c${set.has(c) ? ' lu' : ''}`} aria-pressed={set.has(c)} onClick={() => lire(b, c, !set.has(c))}>{c}</button>
+                    <button key={c} className={`pb-c${set.has(c) ? ' lu' : ''}`} aria-pressed={set.has(c)} onClick={() => lire(b, c, !set.has(c), true)}>{c}</button>
                   ))}
                 </div>
                 <div className="pb-det-a">

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import RefChip from './RefChip';
 import CarnetChapitre from './CarnetChapitre';
 import { useSuivi, etatParcours } from './EtudierProgress';
+import { dansParcours } from './EtudierProgress';
 import './etudier.css';
 import { BOOKS } from '@/lib/refs';
 import { GROUPES, PARCOURS, parcoursById, sectionDuChapitre, type Groupe } from '@/lib/parcours';
@@ -240,7 +241,7 @@ export default function EtudeLivres({ onRead, plans, steps, activePlanId, active
             : <div style={{ marginTop: 12 }}><button className="btn primary" onClick={() => { setActif(p.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Suivre ce parcours</button></div>}
           {(faites > 0 || etapes.some(x => x.lus > 0)) && (
             <div style={{ marginTop: 10 }}>
-              <button className="btn" onClick={() => sure('Remettre ce parcours à zéro ? Les chapitres lus de ses livres seront décochés.') && reprendre(p.id, 0)}>↺ Recommencer du début</button>
+              <button className="btn" onClick={() => sure('Remettre ce parcours à zéro ? Ta progression dans ce parcours repart à 0 % (ta progression dans la Bible ne change pas).') && reprendre(p.id, 0)}>↺ Recommencer du début</button>
             </div>
           )}
           {p.qui && <div className="pe-row" style={{ marginTop: 12 }}><dt>Pour qui</dt><dd>{p.qui}</dd></div>}
@@ -351,7 +352,8 @@ export default function EtudeLivres({ onRead, plans, steps, activePlanId, active
   const lf = FICHES_LIVRES[n];
   const x = PLUS[n];
   const section = sectionDuChapitre(lf.pl, c);
-  const lu = estLu(n, c);
+  // Chapitre du parcours en cours : on regarde s'il a été lu DANS ce parcours.
+  const lu = dansParcours(suivi.actif, n, c) ? (suivi.pl?.[suivi.actif!]?.[String(n)] ?? []).includes(c) : estLu(n, c);
   const gardes = typeof window === 'undefined' ? [] : versetsGardes(n, c);
   // Ouvre « Méditer le chapitre » dans le lecteur (même page), le verset gardé déjà coché.
   const mediter = () => window.dispatchEvent(new CustomEvent('pq-mediter', { detail: { book: n, chapter: c } }));

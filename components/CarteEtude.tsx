@@ -4,16 +4,18 @@ import { parcoursById } from '@/lib/parcours';
 import { BOOKS } from '@/lib/refs';
 
 /** Carte « Votre parcours » : prend la place de « Votre lecture du jour » quand un parcours d'étude est suivi. */
-export default function CarteEtude({ onRead, onStudy, onFiche, onList }: {
+export default function CarteEtude({ onRead, onStudy, onFiche, onList, onParcours }: {
   onRead: (book: number, ch: number) => void;
   onStudy: (book: number, ch: number) => void;
   onFiche: (book: number) => void;
   onList: () => void;
+  /** Ouvre la page du parcours (toutes les étapes). */
+  onParcours: (id: string) => void;
 }) {
-  const { actif, done, lus, lire, reprendre } = useSuivi();
+  const { actif, done, lus, pl, lireParcours, reprendre } = useSuivi();
   const p = actif ? parcoursById(actif) : undefined;
   if (!p) return null;
-  const { etapes, courant, faites } = etatParcours(p, { actif, done, lus });
+  const { etapes, courant, faites } = etatParcours(p, { actif, done, lus, pl });
   const fini = courant < 0;
   const e = fini ? etapes[etapes.length - 1] : etapes[courant];
   if (!e) return null;
@@ -47,7 +49,7 @@ export default function CarteEtude({ onRead, onStudy, onFiche, onList }: {
               <div className="share-grid" style={{ marginTop: 20 }}>
                 <button className="btn primary" onClick={() => onRead(e.book, e.prochain)}>Ouvrir la lecture</button>
                 <button className="btn" onClick={() => onStudy(e.book, e.prochain)}>Étudier ce chapitre</button>
-                <button className="btn" onClick={() => lire(e.book, e.prochain)}>J&rsquo;ai lu, chapitre suivant</button>
+                <button className="btn" onClick={() => lireParcours(p.id, e.book, e.prochain)}>J&rsquo;ai lu, chapitre suivant</button>
               </div>
               <button className="pe-back" style={{ marginTop: 10, fontWeight: 500, fontSize: 14 }}
                 onClick={() => { try { if (!window.confirm('Recommencer ce parcours au début ?')) return; } catch {} reprendre(p.id, 0); }}>↺ Recommencer ce parcours</button>
@@ -65,6 +67,23 @@ export default function CarteEtude({ onRead, onStudy, onFiche, onList }: {
             ))}
           </div>
         )}
+      </div>
+      {/* Toutes les étapes : revenir en arrière ou reprendre où je veux */}
+      <div className="ce-steps-wrap">
+        <div className="ce-steps-h">
+          <span className="tr-side-t">Les étapes</span>
+          <button className="ce-all" onClick={() => onParcours(p.id)}>Voir tout le parcours ›</button>
+        </div>
+        <div className="ce-steps" ref={el => { const c = el?.querySelector('.ce-step.cur') as HTMLElement | null; if (el && c && !el.dataset.done) { el.dataset.done = '1'; el.scrollLeft = c.offsetLeft - 16; } }}>
+          {etapes.map((x, k) => (
+            <button key={x.i} className={`ce-step${x.complete ? ' ok' : ''}${k === courant ? ' cur' : ''}`}
+                    onClick={() => onRead(x.book, x.complete ? x.chapters[0] : x.prochain)}
+                    aria-label={`Ouvrir ${x.label}`}>
+              <span className="ce-n">{x.complete ? '✓' : k + 1}</span>
+              <span className="ce-l">{x.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
