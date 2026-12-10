@@ -6,6 +6,7 @@ import R from './R';
 import './etudier.css';
 import { useAide, type Aide } from '@/lib/chapitre-aide';
 import { CHEMIN_COMPRENDRE, CHEMIN_TROUVER } from '@/lib/reading-guide';
+import Pli from './Pli';
 
 /**
  * LA FICHE D'UN CHAPITRE : contexte du chapitre, en bref, découpage, pour bien
@@ -48,12 +49,15 @@ export function ChapitreCarte({ book, chapter, bookName, onMediter, livre }: {
   );
 }
 
+/** Un bloc de la fiche : volet qui se déplie (page d'étude) ou simple bloc (carte du lecteur). */
+function Bloc({ k, etude, children }: { k: string; etude: boolean; children: React.ReactNode }) {
+  return etude ? <Pli className="card pad" titre={k}>{children}</Pli>
+               : <div className="cf-bloc"><span className="kicker">{k}</span>{children}</div>;
+}
+
 function FicheVue({ st, mode, onMediter }: { st: St; mode: 'etude' | 'carte'; onMediter?: () => void }) {
   const { aide, etat, msg, preparer } = st;
   const etude = mode === 'etude';
-  const Bloc = ({ k, children }: { k: string; children: React.ReactNode }) =>
-    etude ? <section className="card pad"><span className="kicker">{k}</span>{children}</section>
-          : <div className="cf-bloc"><span className="kicker">{k}</span>{children}</div>;
 
   if (aide === undefined) return etude ? <section className="card pad"><BookLoader /></section> : <BookLoader />;
   if (aide === null) {
@@ -68,11 +72,11 @@ function FicheVue({ st, mode, onMediter }: { st: St; mode: 'etude' | 'carte'; on
     );
     return etude ? <section className="card pad"><span className="kicker">Le chapitre</span>{inner}</section> : <div className="cf-bloc">{inner}</div>;
   }
-  return <Fiche a={aide} etude={etude} Bloc={Bloc} etat={etat} msg={msg} maj={() => preparer(true)} onMediter={onMediter} />;
+  return <Fiche a={aide} etude={etude} etat={etat} msg={msg} maj={() => preparer(true)} onMediter={onMediter} />;
 }
 
-function Fiche({ a, etude, Bloc, etat, msg, maj, onMediter }: {
-  a: Aide; etude: boolean; Bloc: (p: { k: string; children: React.ReactNode }) => JSX.Element;
+function Fiche({ a, etude, etat, msg, maj, onMediter }: {
+  a: Aide; etude: boolean;
   etat: string; msg: string; maj: () => void; onMediter?: () => void;
 }) {
   const trouves = CHEMIN_TROUVER.filter(([k]) => a.trouver[k]);
@@ -85,13 +89,13 @@ function Fiche({ a, etude, Bloc, etat, msg, maj, onMediter }: {
           {a.dating && <p className="cf-dating">{a.dating}</p>}
         </div>
       )}
-      {a.contexte && <Bloc k="Le contexte du chapitre"><p className="cf-p"><R t={a.contexte} /></p></Bloc>}
-      <Bloc k="Le chapitre en bref">
+      {a.contexte && <Bloc etude={etude} k="Le contexte du chapitre"><p className="cf-p"><R t={a.contexte} /></p></Bloc>}
+      <Bloc etude={etude} k="Le chapitre en bref">
         <p className="cf-p"><R t={a.resume} /></p>
         {a.blocs.length > 0 && <dl className="pe-dl" style={{ marginTop: 8 }}>{a.blocs.map(([v, i]) => <div className="pe-row" key={v}><dt>v. {v}</dt><dd>{i}</dd></div>)}</dl>}
       </Bloc>
       {(a.v === 3 ? Object.keys(a.comprendre).length > 0 : !!(a.quiParle || a.aQui)) && (
-        <Bloc k="Pour bien comprendre">
+        <Bloc etude={etude} k="Pour bien comprendre">
           <dl className="pe-dl">
             {a.v === 3
               ? CHEMIN_COMPRENDRE.filter(([k]) => a.comprendre[k]).map(([k, q]) => <div className="pe-row" key={k}><dt>{q}</dt><dd><R t={a.comprendre[k]} /></dd></div>)
@@ -103,23 +107,23 @@ function Fiche({ a, etude, Bloc, etat, msg, maj, onMediter }: {
         </Bloc>
       )}
       {etude && trouves.length > 0 && (
-        <Bloc k="Ce que dit le texte">
+        <Bloc etude={etude} k="Ce que dit le texte">
           <dl className="pe-dl">{trouves.map(([k, t, d]) => <div className="pe-row" key={k}><dt>{t} <span className="cf-d">{d}</span></dt><dd><R t={a.trouver[k]} /></dd></div>)}</dl>
         </Bloc>
       )}
       {a.verset && etude && (
-        <Bloc k="Le verset à garder">
+        <Bloc etude={etude} k="Le verset à garder">
           <div className="ix-chips">{refVerset && <RefChip r={refVerset} />}</div>
           {a.verset.pourquoi && <p className="cf-p" style={{ marginTop: 6 }}><R t={a.verset.pourquoi} /></p>}
         </Bloc>
       )}
       {a.jesus.length > 0 && (
-        <Bloc k="Où est Jésus ? Comment Dieu me parle ?">
+        <Bloc etude={etude} k="Où est Jésus ? Comment Dieu me parle ?">
           <ul className="pe-q">{a.jesus.map((x, i) => <li key={i}><R t={x} /></li>)}</ul>
         </Bloc>
       )}
       {a.parler?.phrase && (
-        <Bloc k="Pour en parler autour de moi">
+        <Bloc etude={etude} k="Pour en parler autour de moi">
           <p className="cf-p">{a.parler.phrase}</p>
           {a.parler.question && <p className="cf-p"><b>Question à poser :</b> {a.parler.question}</p>}
         </Bloc>

@@ -6,6 +6,7 @@ import { rich } from '@/lib/rich';
 import { polishDeep } from '@/lib/accents';
 import { slugify } from '@/lib/prompts/study-index';
 import R from '@/components/R';
+import Pli from '@/components/Pli';
 
 export const revalidate = 3600;
 // Pages générées à la première visite puis gardées en cache (instantanées ensuite).
@@ -46,8 +47,7 @@ export default async function Fiche({ params }: { params: Promise<{ slug: string
         </header>
 
         {sections.map((s, i) => (
-          <section className="card pad ix-sec" key={i}>
-            <h2>{s.title}</h2>
+          <Pli className="card pad ix-sec" key={i} titre={<>{s.title}</>}>
             <ul className="ix-items">
               {s.items.map((it, j) => (
                 <li key={j}>
@@ -56,18 +56,17 @@ export default async function Fiche({ params }: { params: Promise<{ slug: string
                 </li>
               ))}
             </ul>
-          </section>
+          </Pli>
         ))}
 
         {(e.see_also ?? []).length > 0 && (
-          <div className="card pad">
-            <span className="kicker">Voir aussi</span>
+          <Pli className="card pad" titre={<>Voir aussi</>}>
             <div className="ix-chips">
               {(e.see_also as string[]).map(t => (
                 <Link key={t} href={`/etude/${slugify(t)}`} className="ix-chip">{t}</Link>
               ))}
             </div>
-          </div>
+          </Pli>
         )}
 
         <p className="ix-note">

@@ -552,3 +552,10 @@ html[data-mode="soir"] .pb-chk.on{color:#0E141A}
 .pli-np .ph-head{background:none}
 .pli-np .pli-h{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),transparent)}
 .pli-np .ph-head{align-items:center}
+/* Volet léger (dans une fiche, une bulle) : un simple trait de séparation */
+.pli-lite{border-top:1px solid var(--line);padding:13px 0}
+.pli-lite:first-of-type{border-top:0}
+.pli-lite .pli-k{font-size:11px}
+.pli-lite .pli-a{font-size:15px;-webkit-line-clamp:1}
+.pli-lite .pli-chev{width:26px;height:26px}
+.pli-lite .pli-in::before{height:8px}
