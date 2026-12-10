@@ -243,6 +243,11 @@ export default function ThemeSheet() {
             <button className={look.police === 'serif' ? 'on' : ''} style={{ fontFamily: 'var(--serif)' }} onClick={() => setLook({ police: 'serif' })}>Classique</button>
             <button className={look.police === 'sans' ? 'on' : ''} style={{ fontFamily: 'var(--sans)' }} onClick={() => setLook({ police: 'sans' })}>Moderne</button>
           </div>
+          <div className="th-k">Titres des sections</div>
+          <div className="th-kind">
+            <button className={look.titres !== false ? 'on' : ''} onClick={() => setLook({ titres: true })}>Afficher</button>
+            <button className={look.titres === false ? 'on' : ''} onClick={() => setLook({ titres: false })}>Masquer</button>
+          </div>
           <button className="linkbtn" style={{ marginTop: 12, fontSize: 13.5 }} onClick={() => setLook({ ...LOOK_DEFAULT })}>Lecture par défaut</button>
         </div>
 

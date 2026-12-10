@@ -483,3 +483,10 @@ html[data-mode="soir"] .pb-chk.on{color:#0E141A}
  .nav-lire .rp-seg{padding:0 8px}
  .nav-lire .rp-book{max-width:140px}
 }
+
+/* Titres des sections dans le texte biblique (comme une Bible papier) */
+.pericope{font-family:var(--sans);font-size:calc(15.5px * var(--rd-scale,1));font-weight:680;letter-spacing:-.012em;line-height:1.35;
+ color:var(--ink);margin:28px 0 8px;padding:0;text-wrap:balance}
+.vlist > .pericope:first-child{margin-top:0}
+.vlist > .pericope + .pericope{margin-top:-2px;font-weight:600;color:var(--ink-2)}
+#lecteur.look-photo .pericope{text-shadow:0 1px 8px rgba(0,0,0,.45)}

@@ -31,6 +31,7 @@ import ChapterStudy from './ChapterStudy';
 const StrongModal = dynamic(() => import('./StrongModal'), { ssr: false });
 const VerseImage = dynamic(() => import('./VerseImage'), { ssr: false });
 import { readLook, readLookPhoto, type Look, LOOK_DEFAULT } from '@/lib/reader-look';
+import { useTitres, titresParVerset } from '@/lib/titres';
 const EtudeLivres = dynamic(() => import('./EtudeLivres'), { ssr: false, loading: () => <BookLoader /> });
 const Atelier = dynamic(() => import('./Atelier'), { ssr: false, loading: () => <BookLoader /> });
 import WordsBrowser from './WordsBrowser';
@@ -340,6 +341,10 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   // Langues ecrites de droite a gauche (hebreu, arabe).
   const isRtl = (code: string | null) =>
     /^(he|ar)$/.test(translations.find((t: any) => t.code === code)?.language ?? '');
+  // Titres des sections, comme dans une Bible papier (pas en hébreu).
+  const titresChap = useTitres(book, chapter);
+  const titresVs = useMemo(() => (look.titres === false || isRtl(trad)) ? new Map<number, string[]>()
+    : titresParVerset(titresChap, verses.map(v => v.verse)), [titresChap, verses, look.titres, trad, translations]); // eslint-disable-line react-hooks/exhaustive-deps
   const changeLang = (l: string) => {
     setLang(l);
     const inLang = visibleTranslations.filter((t: any) => (t.language ?? 'fr') === l);
@@ -1218,9 +1223,11 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
            verses.length === 0 ? <p className="empty">Ce chapitre n&rsquo;est pas encore importe dans cette traduction.</p> :
            verses.map(v => {
              const c = hl[key(v.verse)];
+             const tt = titresVs.get(v.verse);
              const showExplain = explain?.kind === 'v' && explain.verse === v.verse;
              return (
                <Fragment key={v.verse}>
+                 {tt?.map((t, i) => <h3 key={i} className="pericope">{t}</h3>)}
                  <span id={`v-${v.verse}`}
                        className={`vs${c ? ` h${c}` : ''}${sel === v.verse ? ' sel' : ''}${multi.has(v.verse) ? ' multi' : ''}${famous[v.verse] ? ' famous' : ''}${jesusV.has(v.verse) ? ' jesus' : ''}${etudeOn && studyVerses.has(v.verse) ? ' stud' : ''}`}
                        onClick={() => {

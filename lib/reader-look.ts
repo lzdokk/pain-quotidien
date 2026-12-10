@@ -3,8 +3,8 @@
  * Gardée sur le téléphone (localStorage). La photo personnelle est réduite
  * avant d'être gardée ; si le téléphone refuse, elle reste le temps de la visite.
  */
-export type Look = { fond: string; taille: number; police: 'serif' | 'sans'; voile: number };
-export const LOOK_DEFAULT: Look = { fond: 'defaut', taille: 1, police: 'serif', voile: 0.55 };
+export type Look = { fond: string; taille: number; police: 'serif' | 'sans'; voile: number; titres: boolean };
+export const LOOK_DEFAULT: Look = { fond: 'defaut', taille: 1, police: 'serif', voile: 0.55, titres: true };
 
 export const FONDS: Array<{ id: string; label: string; swatch: string }> = [
   { id: 'defaut', label: 'Par défaut', swatch: 'linear-gradient(135deg,#fff 50%,#1d232b 50%)' },
