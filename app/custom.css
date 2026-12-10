@@ -516,3 +516,48 @@ html[data-mode="soir"] .pb-chk.on{color:#0E141A}
 .sl-chaps button.on,.sl-chaps button:active{background:var(--accent);border-color:var(--accent);color:#fff}
 .srch-livre .srch-k{margin:0}
 .srch-livre .sl-head .btn{flex:none;white-space:nowrap}
+
+/* ══ Volets qui se déplient (Pain du jour, prières, méditations) ══ */
+.pli-h{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;z-index:1}
+.pli-h:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}
+.pli-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pli-k{font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);line-height:1.3}
+.pli-a{font-family:var(--serif);font-size:16.5px;line-height:1.45;color:var(--ink-2);font-style:normal;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pli.open .pli-a{display:none}
+.pli-n{flex:none;width:30px;height:30px;border-radius:99px;display:grid;place-items:center;font-family:var(--sans);font-size:13px;font-weight:700;
+ background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.pli-n.ok{background:var(--accent);color:#fff}
+.pli-chev{flex:none;width:30px;height:30px;border-radius:99px;position:relative;background:color-mix(in srgb,var(--accent) 9%,transparent);
+ transition:transform .35s var(--spring,cubic-bezier(.3,1.3,.5,1))}
+.pli-chev::before{content:'';position:absolute;left:50%;top:44%;width:7px;height:7px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);
+ transform:translate(-50%,-50%) rotate(45deg)}
+.pli.open .pli-chev{transform:rotate(180deg)}
+.pli-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.2,.8,.2,1)}
+.pli.open .pli-b{grid-template-rows:1fr}
+.pli-in{min-height:0;overflow:hidden;opacity:0;transition:opacity .25s ease}
+.pli.open .pli-in{opacity:1}
+.pli-in::before{content:'';display:block;height:14px}
+.pli.card.pad:not(.open),.pli.prayer:not(.open){padding-top:18px;padding-bottom:18px}
+.pli.prayer,.pli.card{margin-top:12px;margin-bottom:12px}
+.pli.md-card:not(.open){padding-bottom:16px}
+.pli.md-card .pli-in::before{height:10px}
+@media (prefers-reduced-motion:reduce){.pli-b,.pli-in,.pli-chev{transition:none}}
+.pli-np .pli-h{padding-right:20px}
+.pli-np .ph-head{flex:1;min-width:0;padding-bottom:20px;transition:padding .3s}
+.pli-np.open .ph-head{padding-bottom:4px}
+.pli-np .pli-in::before{height:0}
+.pli.np-phase{margin:12px 0}
+.pli.fini .pli-in{overflow:visible}
+.pli-np .ph-head{background:none}
+.pli-np .pli-h{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),transparent)}
+.pli-np .ph-head{align-items:center}
+/* Volet léger (dans une fiche, une bulle) : un simple trait de séparation */
+.pli-lite{border-top:1px solid var(--line);padding:13px 0}
+.pli-lite:first-of-type{border-top:0}
+.pli-lite .pli-k{font-size:11px}
+.pli-lite .pli-a{font-size:15px;-webkit-line-clamp:1}
+.pli-lite .pli-chev{width:26px;height:26px}
+.pli-lite .pli-in::before{height:8px}
+.pli{overflow-anchor:none}
+.pli.net .pli-b,.pli.net .pli-in,.pli.net .pli-chev{transition:none}

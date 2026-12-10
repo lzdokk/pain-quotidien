@@ -10,6 +10,7 @@ import { relabelCode } from '@/lib/cursus-code';
 import { courseTitle } from '@/lib/course-titles';
 import { citedVerse } from '@/lib/bible';
 import R from '@/components/R';
+import Pli from '@/components/Pli';
 
 export const dynamic = 'force-dynamic'; // réservé au responsable
 const KIND: Record<string, string> = { E: 'Exegese', D: 'Doctrine', P: 'Pratique', G: 'Langue' };
@@ -62,22 +63,19 @@ export default async function Fiche({ params }: { params: Promise<{ code: string
           </div>
         ) : (
           <>
-            <div className="card pad">
-              <span className="kicker">Objectifs du cours</span>
+            <Pli className="card pad" titre={<>Objectifs du cours</>}>
               <ul className="obj">{(c.objectives as string[]).map((o, i) => <li key={i}>{o}</li>)}</ul>
-            </div>
+            </Pli>
 
-            <div className="card pad pq">
-              <span className="kicker">Pour entrer dans le sujet</span>
+            <Pli className="card pad pq" titre={<>Pour entrer dans le sujet</>}>
               <p className="parable">{<R t={c.parable} />}</p>
-            </div>
+            </Pli>
 
             {(c.body as Array<{ h: string; p: string[] }>).map((sec, i) => (
-              <div className="card pad pq" key={i}>
-                <span className="kicker">{sec.h}</span>
+              <Pli className="card pad pq" key={i} titre={<>{sec.h}</>}>
                 {sec.p.map((x, j) =>
                   <p key={j} className={j === 0 ? 'lead' : ''} dangerouslySetInnerHTML={{ __html: rich(x) }} />)}
-              </div>
+              </Pli>
             ))}
 
             <div className="card pad">

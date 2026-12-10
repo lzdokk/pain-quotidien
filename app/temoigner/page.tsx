@@ -5,6 +5,7 @@ import ShareBar from '@/components/ShareBar';
 import { parisDate } from '@/lib/date';
 import { citedVerse } from '@/lib/bible';
 import { rich } from '@/lib/rich';
+import Pli from '@/components/Pli';
 
 export const revalidate = 3600;
 export const metadata = { title: 'Temoigner' };
@@ -40,19 +41,17 @@ export default async function Témoigner() {
 
         {day && (
           <>
-            <div className="card pad">
-              <span className="kicker">Le fil du jour</span>
+            <Pli className="card pad" titre={<>Le fil du jour</>}>
               <h3 style={{ marginTop: 6 }}>Ce que le texte d&rsquo;aujourd&rsquo;hui vous donne a dire</h3>
               {(day.witness_thread as string[]).map((p, i) =>
                 <p key={i} style={{ marginTop: 12 }} dangerouslySetInnerHTML={{ __html: rich(p) }} />)}
-            </div>
+            </Pli>
 
             <Openers items={day.witness_openers as string[]} />
           </>
         )}
 
-        <div className="card pad">
-          <span className="kicker">L&rsquo;Évangile en quatre mouvements</span>
+        <Pli className="card pad" titre={<>L&rsquo;Évangile en quatre mouvements</>}>
           <h3 style={{ marginTop: 6 }}>A savoir par coeur, a sortir en deux minutes</h3>
           <div className="gospel">
             {GOSPEL.map(([t, p, v], i) => (
@@ -62,7 +61,7 @@ export default async function Témoigner() {
               </div>
             ))}
           </div>
-        </div>
+        </Pli>
 
         <p className="fine" style={{ marginTop: 4 }}>
           L&rsquo;objection du jour a rejoint le pain quotidien, tout en bas de la page d&rsquo;accueil.

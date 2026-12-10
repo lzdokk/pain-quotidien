@@ -10,6 +10,7 @@ import { composerPriere } from './Mediter';
 import PriereComposee, { priereFinale } from './PriereComposee';
 import VerseShareButton from './VerseShareButton';
 import Explain from './Explain';
+import Pli from './Pli';
 
 /**
  * MÉDITER CE VERSET : le même chemin que « Ma méditation du jour », mais pour n'importe quel verset,
@@ -144,20 +145,17 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
           )}
         </div>
 
-        <section className="md-card mp-card">
-          <div className="md-k">1 · Ce que Dieu me dit à travers ce verset</div>
+        <Pli className="md-card mp-card" n={1} fait={!!(e.note ?? '').trim()} titre="Ce que Dieu me dit à travers ce verset" apercu={(e.note ?? '').trim() || 'Ce que je ressens, ce qui me touche'}>
           {champ({ k: 'note', n: 1, label: <><b>Ce que je ressens</b>, ce que ce verset me dit pour aujourd’hui</>, ph: 'Écris ou parle simplement : ce qui te touche, ce qui te bouscule…' })}
-        </section>
-        <section className="md-card mp-card">
-          <div className="md-k">2 · Le verset pour moi</div>
+        </Pli>
+        <Pli className="md-card mp-card" n={2} fait={!!(e.per ?? '').trim()} titre="Le verset pour moi" apercu={(e.per ?? '').trim() || 'Je le redis à la première personne'}>
           {champ({ k: 'per', n: 1, label: <><b>Je le redis pour moi</b>, à la première personne</>, ph: 'Seigneur, tu es… / Tu me dis que…' })}
           <label className="md-check">
             <input type="checkbox" checked={!!e.confesse} onChange={ev => garder({ ...eRef.current, confesse: ev.target.checked })} />
             <span>Je l&rsquo;ai proclamé à haute voix</span>
           </label>
-        </section>
-        <section className="md-card mp-card">
-          <div className="md-k">3 · Pour ma prière, Dieu me montre quelque chose…</div>
+        </Pli>
+        <Pli className="md-card mp-card" n={3} fait={!!priere} titre="Pour ma prière, Dieu me montre quelque chose…" apercu="Ma prière avec mes mots">
           {CHEMIN_PRIERE.map(([k, q, ph], i) => champ({ k: `r:${k}`, n: i + 1, label: <b>{q}</b>, ph }))}
           <PriereComposee brouillon={priere} propre={e.priereIA} onPropre={pp => garder({ ...eRef.current, priereIA: pp })}
                           refLabel={refLabel} verset={text} />
@@ -168,11 +166,10 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
                                 label="Partager ma prière avec ce verset" className="btn sm" />
             </div>
           )}
-        </section>
-        <section className="md-card mp-card">
-          <div className="md-k">4 · Aujourd&rsquo;hui</div>
+        </Pli>
+        <Pli className="md-card mp-card" n={4} fait={!!(e.pra ?? '').trim()} titre="Aujourd’hui" apercu={(e.pra ?? '').trim() || 'Je le vis et je le redis à quelqu’un'}>
           {champ({ k: 'pra', n: 1, label: <><b>J&rsquo;y pense pendant la journée</b>, je le redis à quelqu&rsquo;un et j&rsquo;obéis</>, ph: 'Aujourd’hui, je… / Je le redirai à…' })}
-        </section>
+        </Pli>
         {micMsg && <p className="ix-meta" style={{ marginTop: 6 }}>{micMsg}</p>}
 
         <div className="share-grid" style={{ marginTop: 12 }}>

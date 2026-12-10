@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { supabasePublic } from '@/lib/supabase/public';
 import RefChip from '@/components/RefChip';
 import { METHODE, QUESTIONS, POUR_PRIER } from '@/lib/reading-guide';
+import Pli from '@/components/Pli';
 
 export const revalidate = 300;
 export const metadata = { title: 'Comment lire la Bible chaque jour' };
@@ -20,8 +21,7 @@ export default async function CommentLire() {
           <p className="lede">Le plus important n&rsquo;est pas de lire beaucoup, mais de lire chaque jour, avec un cœur ouvert.</p>
         </header>
 
-        <section className="card pad">
-          <span className="kicker">La méthode</span>
+        <Pli className="card pad" titre={<>La méthode</>}>
           <ol className="guide-steps">
             {METHODE.map((m, i) => (
               <li key={i}>
@@ -30,20 +30,18 @@ export default async function CommentLire() {
               </li>
             ))}
           </ol>
-        </section>
+        </Pli>
 
-        <section className="card pad">
-          <span className="kicker">Questions à se poser</span>
+        <Pli className="card pad" titre={<>Questions à se poser</>}>
           <p className="guide-sub">Réponds au moins à une d&rsquo;entre elles.</p>
           <ul className="guide-q">{QUESTIONS.map((q, i) => <li key={i}>{q}</li>)}</ul>
-        </section>
+        </Pli>
 
-        <section className="card pad">
-          <span className="kicker">Chaque jour, pour ta prière</span>
+        <Pli className="card pad" titre={<>Chaque jour, pour ta prière</>}>
           <ul className="guide-pray">
             {POUR_PRIER.map((p, i) => <li key={i}><b>{p.t}</b><span>{p.q}</span></li>)}
           </ul>
-        </section>
+        </Pli>
 
         <div className="share-grid" style={{ marginTop: 18 }}>
           <Link href="/lire" className="btn primary">Ouvrir la Bible ›</Link>
