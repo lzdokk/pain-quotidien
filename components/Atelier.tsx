@@ -5,8 +5,7 @@ import { getRemote, putRemote } from '@/lib/etude-sync';
 import { getChapterStudy } from '@/lib/study-client';
 import { rich } from '@/lib/rich';
 import { plainText } from '@/lib/meditation-text';
-import { searchBooks } from '@/lib/bible-books';
-import { BOOKS } from '@/lib/refs';
+import { passageDe, cleP, EVT_MESSAGE, type PassageMsg } from '@/lib/message';
 import BookLoader from './BookLoader';
 import Pli from '@/components/Pli';
 
@@ -18,7 +17,7 @@ import Pli from '@/components/Pli';
  *           et un BROUILLON proposé ; un plan complet peut aussi être proposé d'un coup.
  * Puis la rédaction du partage avec une vérification doctrinale. Sauvegarde automatique (appareil + compte).
  */
-type Passage = { book: number; chapter: number; label: string; pourquoi?: string; versets?: string[] };
+type Passage = PassageMsg;
 type Notes = { observer: string; profondeur: string; echos: string; idee: string; constat: string; eclairage: string; esperance: string; illustration: string };
 type Res = { solide: string[]; vigilance: string[]; partage: string };
 type Etat = {
@@ -35,7 +34,6 @@ const IDEES = ['Le couple et la responsabilité', 'La grâce et la honte', 'Le p
 const PUBLICS = ['Proche croyant (habitué à la Bible)', 'Ami curieux (peu familier avec la Bible)', 'Personne en difficulté ou couple en tension', 'Petit groupe de maison'];
 const KEY = 'atelier';
 const joli = (x: string) => rich(x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
-const cleP = (p: Passage) => `${p.book}-${p.chapter}-${p.label}`;
 const lire0 = (x: any): Etat => {
   const e: Etat = { ...ETAT0, ...x, n: { ...NOTES0, ...(x?.n ?? {}) } };
   if (!Array.isArray(e.refs)) e.refs = [];
@@ -139,6 +137,12 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
       try { const rem = lire0(JSON.parse(r.body)); if (!loc || (rem.t ?? 0) > (loc.t ?? 0)) setE(rem); } catch {}
     });
   }, []);
+  // Un verset ajouté depuis la Bible (bulle d'un verset) : on relit la sélection.
+  useEffect(() => {
+    const maj = () => { try { const x = JSON.parse(localStorage.getItem('pq-' + KEY) || 'null'); if (x) setE(lire0(x)); } catch {} };
+    window.addEventListener(EVT_MESSAGE, maj);
+    return () => window.removeEventListener(EVT_MESSAGE, maj);
+  }, []);
   useEffect(() => {
     let ok = true;
     getChapterStudy(book, chapter).then(l => { if (ok) setThemesChap((l ?? []).filter((x: any) => x.kind === 'theme').map((x: any) => x.title).slice(0, 8)); }).catch(() => {});
@@ -175,12 +179,8 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
   };
   /** « Romains 8.28-39 », « Jean 3 » : un passage précis ajouté à la main. */
   const ajouter = () => {
-    const m = ajout.trim().replace(/\s+/g, ' ').match(/^(.*?[A-Za-zÀ-ÿ].*?)\s*(\d+)(?:\s*[.,:]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?$/);
-    const id = m ? searchBooks(m[1]).ids[0] : undefined;
-    const ch = m ? +m[2] : 0;
-    if (!m || !id || !ch || ch > BOOKS[id - 1][2]) { setAjoutErr('Écris une référence, par exemple « Romains 8.28-39 » ou « Jean 15 ».'); return; }
-    const plage = m[3] ? (m[4] ? `${m[3]}-${m[4]}` : m[3]) : '';
-    const p: Passage = { book: id, chapter: ch, label: `${BOOKS[id - 1][1]} ${ch}${plage ? '.' + plage : ''}` };
+    const p = passageDe(ajout);
+    if (!p) { setAjoutErr('Écris une référence, par exemple « Romains 8.28-39 » ou « Jean 15 ».'); return; }
     if (!estChoisi(p)) garder({ refs: [...e.refs, p] });
     setAjout(''); setAjoutErr('');
   };
@@ -298,16 +298,25 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
           {busy === 'themes' && <BookLoader label="Recherche des passages et des versets clés" />}
           {e.passages && busy !== 'themes' && (
             <Pli className="card pad" titre={<>Passages pour méditer · {e.theme}</>} apercu={`${e.passages.length} chapitres proposés`}>
-              <p className="ix-meta">Coche les passages à méditer ensemble. Lis chaque chapitre en entier : le contexte protège le sens.</p>
+              <p className="ix-meta">Choisis des versets clés ou des chapitres entiers, de plusieurs livres. Lis chaque chapitre en entier : le contexte protège le sens.</p>
               <div className="at-pass">
                 {e.passages.map(p => (
                   <div className={`at-p${estChoisi(p) ? ' on' : ''}`} key={`${p.book}-${p.chapter}`}>
                     <b>{p.label}</b>
                     {p.pourquoi && <p>{p.pourquoi}</p>}
-                    {p.versets?.length ? <small>Versets clés : {p.versets.join(' · ')}</small> : null}
+                    {p.versets?.length ? (
+                      <div className="at-vk">
+                        <small>Versets clés · touche pour les choisir</small>
+                        <div className="at-chips">
+                          {p.versets.map(v => { const pv = passageDe(v); if (!pv) return <span key={v} className="chip">{v}</span>;
+                            const on = estChoisi(pv);
+                            return <button key={v} className={`chip${on ? ' on' : ''}`} onClick={() => basculer(pv)}>{on ? '✓' : '＋'} {pv.label}</button>; })}
+                        </div>
+                      </div>
+                    ) : null}
                     <div className="at-p-a">
                       <button className="btn sm" onClick={() => onRead(p.book, p.chapter)}>Lire le chapitre</button>
-                      <button className={`btn sm${estChoisi(p) ? ' primary' : ''}`} onClick={() => basculer(p)}>{estChoisi(p) ? '✓ Choisi' : '＋ Ajouter'}</button>
+                      <button className={`btn sm${estChoisi(p) ? ' primary' : ''}`} onClick={() => basculer(p)}>{estChoisi(p) ? '✓ Chapitre choisi' : '＋ Tout le chapitre'}</button>
                     </div>
                   </div>
                 ))}

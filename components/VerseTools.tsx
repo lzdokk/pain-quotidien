@@ -24,6 +24,9 @@ type Props = {
   onMediterChap?: () => void;                      // hors du lecteur : ouvre « Méditer le chapitre » avec ce verset
   monPainOn?: boolean;                             // Pain du jour : verset choisi pour « Ma méditation »
   onMonPain?: () => void;
+  /** Préparer un message : ce verset (ou la sélection) est dans mon message. */
+  messageOn?: boolean;
+  onMessage?: () => void;
   /** Le verset, pour « Méditer » (ma méditation du verset, avec ma prière). */
   medVerset?: VersetCible | null;
   /** Outils en plus (ex. outils du chapitre), montrés en bas de la bulle. */
@@ -90,6 +93,11 @@ export default function VerseTools(p: Props) {
         {p.onKeep && (
           <button className={`vt-chip${p.kept ? ' on' : ''}`} onClick={p.onKeep}>
             <span className="vt-chip-ic">{p.kept ? '✓' : '＋'}</span>{p.kept ? 'Gardé pour le chapitre' : 'Garder pour méditer le chapitre'}
+          </button>
+        )}
+        {p.onMessage && (
+          <button className={`vt-chip${p.messageOn ? ' on' : ''}`} onClick={p.onMessage}>
+            <span className="vt-chip-ic">{p.messageOn ? '✓' : '＋'}</span>{p.messageOn ? 'Dans mon message · retirer' : (p.multiOn ? 'Ces versets pour préparer un message' : 'Pour préparer un message')}
           </button>
         )}
         {p.onMediterChap && <button className="vt-chip" onClick={p.onMediterChap}><span className="vt-chip-ic">›</span>Méditer le chapitre avec ce verset</button>}

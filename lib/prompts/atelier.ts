@@ -12,7 +12,8 @@ const CADRE = `Tu sers un chrétien protestant évangélique (couleur juive mess
 partage biblique pour ses proches, son groupe de maison ou ses frères et sœurs messianiques.
 Repères : l'Écriture seule fait autorité ; on lit toujours un verset dans son chapitre et dans
 toute la Bible ; la grâce de Dieu en Yéshoua (Jésus) est au centre ; pas de moralisme, pas
-d'allégorie forcée, pas de doctrine personnelle ; tutoiement, français simple et chaleureux.`;
+d'allégorie forcée, pas de doctrine personnelle ; tutoiement, français simple et chaleureux.
+Pour le nom de Dieu : « l'Éternel », « Adonaï (Seigneur) » ou « Dieu », JAMAIS « Yéhova », « Jéhovah » ni « Yahvé ».`;
 
 // ── 1. Thème → chapitres à lire ──
 export const ThemesSchema = z.object({

@@ -32,6 +32,7 @@ const StrongModal = dynamic(() => import('./StrongModal'), { ssr: false });
 const VerseImage = dynamic(() => import('./VerseImage'), { ssr: false });
 import { readLook, readLookPhoto, type Look, LOOK_DEFAULT } from '@/lib/reader-look';
 import { useTitres, titresParVerset, chargerTousTitres } from '@/lib/titres';
+import { versetDansMessage, basculerMessage, retirerVersetMessage, passageVersets, EVT_MESSAGE } from '@/lib/message';
 const EtudeLivres = dynamic(() => import('./EtudeLivres'), { ssr: false, loading: () => <BookLoader /> });
 const Atelier = dynamic(() => import('./Atelier'), { ssr: false, loading: () => <BookLoader /> });
 import WordsBrowser from './WordsBrowser';
@@ -193,6 +194,13 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   const [retour, setRetour] = useState<{ tab: Tab; y: number } | null>(null);
   const retourRef = useRef(retour); retourRef.current = retour;
   const [messageVu, setMessageVu] = useState(false);
+  // Versets choisis pour « Préparer un message » (relus quand la sélection change).
+  const [, setMsgTick] = useState(0);
+  useEffect(() => {
+    const f = () => setMsgTick(t => t + 1);
+    window.addEventListener(EVT_MESSAGE, f);
+    return () => window.removeEventListener(EVT_MESSAGE, f);
+  }, []);
   const lireDepuis = (from: Tab, b: number, c: number) => {
     setRetour({ tab: from, y: window.scrollY });
     try { history.pushState({ pqRetour: 1 }, ''); } catch {}
@@ -1467,6 +1475,11 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                         onMulti={() => toggleMulti(s)}
                         kept={gardes.includes(s)} onKeep={() => garderVerset(book, chapter, s, !gardes.includes(s))}
                         medVerset={{ book, chapter, verse: s, bookName, text: sv.text }}
+                        messageOn={versetDansMessage(book, chapter, s)}
+                        onMessage={() => {
+                          if (versetDansMessage(book, chapter, s)) retirerVersetMessage(book, chapter, s);
+                          else basculerMessage(passageVersets(book, chapter, multi.size ? [...multi, s] : [s]), true);
+                        }}
                         extra={outilsChapitre(() => { setMedInit(multi.size ? [...multi] : [s]); setSel(null); setEditing(false); })} />
             {editing && (
               <div>

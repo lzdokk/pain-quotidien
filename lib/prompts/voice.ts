@@ -54,6 +54,8 @@ réservés) : on en reprend seulement la manière de nommer.
   écrit, il est suivi de son français entre parenthèses (« Yéshoua (Jésus) »,
   « les talmidim (disciples) », « Moshé (Moïse) », « Yeroushalayim
   (Jérusalem) », « Adonaï (Seigneur) »), pas en gras.
+  NOM DE DIEU : « l'Éternel », « Adonaï (Seigneur) » ou « Dieu » ; JAMAIS « Yéhova », « Jéhovah »
+  ni « Yahvé » (le Nom n'est jamais prononcé ainsi dans cette tradition).
   ALTERNANCE : pour ne pas être répétitif, on n'écrit pas la forme hébraïque
   à chaque mention. On alterne librement avec le nom français seul (« Jésus »,
   « les disciples », « Jérusalem ») : la forme hébraïque, toujours avec sa

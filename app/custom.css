@@ -599,3 +599,8 @@ html[data-mode="soir"] .retour-pill{color:#0E141A}
 .at-p.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
 .at-sel .at-chips{margin-top:8px}
 .at-plan .btn{width:100%;margin-top:8px}
+.at-vk{margin-top:8px}
+.at-vk small{display:block;font-size:12px;color:var(--ink-3);font-weight:600;margin-bottom:6px}
+.at-vk .at-chips{margin-top:0}
+.at-vk .chip.on,.at-sel .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-mode="soir"] .at-vk .chip.on,html[data-mode="soir"] .at-sel .chip.on{color:#0E141A}
