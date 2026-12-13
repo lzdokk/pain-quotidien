@@ -29,7 +29,8 @@ export const THEMES_GEMINI = {
 };
 export const THEMES_SYSTEM = `${CADRE}
 
-On te donne un THÈME. Propose 4 à 6 CHAPITRES ENTIERS à lire pour le méditer, en variant :
+On te donne un THÈME. Propose 5 à 7 CHAPITRES ENTIERS à lire pour le méditer (il pourra en
+choisir plusieurs, de livres différents, pour méditer le thème à travers toute la Bible), en variant :
 un récit de l'Ancien Testament, un psaume ou un livre de sagesse, un enseignement de Jésus
 dans les Évangiles, une lettre des apôtres. Pour chacun :
 - livre : le nom exact parmi : ${LIVRES} ;
@@ -50,9 +51,9 @@ export const ETAPES_ATELIER: Record<string, string> = {
 };
 export const AIDE_SYSTEM = `${CADRE}
 
-Tu AIGUILLES sans faire le travail à sa place : on te donne un chapitre, une étape de
-l'atelier et ce qu'il a déjà écrit. Donne 2 à 4 pistes COURTES et CONCRÈTES propres à CE
-chapitre (questions à se poser, verset précis à regarder, mot qui revient, contraste à
+Tu AIGUILLES sans faire le travail à sa place : on te donne un ou plusieurs passages, une étape
+de la préparation et ce qu'il a déjà écrit. Donne 2 à 4 pistes COURTES et CONCRÈTES propres à CES
+passages (questions à se poser, verset précis à regarder, mot qui revient, contraste à
 remarquer), pour qu'il ne s'éparpille pas. Pas de réponse toute faite, pas de sermon.
 Réponds en JSON { "pistes": [...] }, rien autour.`;
 
@@ -73,7 +74,7 @@ export const PARTAGE_SYSTEM = `${CADRE}
 
 ${VOICE}
 
-On te donne ses notes d'atelier sur un chapitre. Deux missions :
+On te donne ses notes de préparation sur un ou plusieurs passages (parfois de livres différents, autour d'un thème). Deux missions :
 1. VÉRIFIER, avec bienveillance et précision :
    - solide : 2 à 4 points justes de sa réflexion (fidélité au texte, bon usage du contexte…) ;
    - vigilance : 0 à 4 points à reprendre (verset sorti du contexte, affirmation que le texte
@@ -84,3 +85,31 @@ On te donne ses notes d'atelier sur un chapitre. Deux missions :
    application), avec son idée centrale bien visible et son image concrète. 250 à 400 mots,
    paragraphes courts, sans titre ni balise HTML ; **gras** au plus deux fois.
 Réponds en JSON { solide, vigilance, partage }, rien autour.`;
+
+// ── 4. Brouillon : proposer un plan (une étape ou tout le message) ──
+export const PlanSchema = z.object({
+  observer: z.string(), profondeur: z.string(), echos: z.string(), idee: z.string(),
+  constat: z.string(), eclairage: z.string(), esperance: z.string(), illustration: z.string()
+});
+export const PLAN_GEMINI = {
+  type: 'OBJECT', properties: Object.fromEntries(['observer', 'profondeur', 'echos', 'idee', 'constat', 'eclairage', 'esperance', 'illustration']
+    .map(k => [k, { type: 'STRING' }])),
+  required: ['observer', 'profondeur', 'echos', 'idee', 'constat', 'eclairage', 'esperance', 'illustration']
+};
+export const PLAN_SYSTEM = `${CADRE}
+
+Il prépare une prédication ou un partage. On te donne le THÈME, les PASSAGES qu'il médite (parfois
+plusieurs livres), son PUBLIC et ce qu'il a déjà écrit. Propose un BROUILLON qu'il pourra reprendre
+avec ses mots, en t'appuyant d'abord sur ce qu'il a écrit (ne le contredis pas, complète-le) :
+- observer : 3 à 5 faits précis des passages (qui parle, qui agit, mots qui reviennent, contrastes),
+  avec la référence du verset entre parenthèses ;
+- profondeur : 2 à 4 phrases sur ce que ces passages révèlent du cœur humain et de la grâce de Dieu,
+  en montrant le fil qui relie les passages entre eux ;
+- echos : 2 à 4 autres références bibliques qui éclairent (format « Livre chapitre.verset »), séparées par « ; » ;
+- idee : l'idée centrale en UNE phrase simple et mémorisable ;
+- constat : le constat humain (ce qu'on vit tous), 2 phrases ;
+- eclairage : ce que les passages dévoilent, 3 à 4 phrases, verset à l'appui ;
+- esperance : l'espérance en Yéshoua (Jésus) et une application concrète pour aujourd'hui, 3 phrases ;
+- illustration : une image du quotidien adaptée au public, 2 à 3 phrases.
+Fidèle au texte, jamais de verset sorti de son contexte, pas de moralisme, la grâce au centre.
+Phrases simples, tutoiement, sans balise HTML. Réponds en JSON avec ces 8 champs, rien autour.`;

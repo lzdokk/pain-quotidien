@@ -188,6 +188,28 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     setTabState(v);
     try { sessionStorage.setItem('pq-tab', v); } catch {}
   };
+  // « Lire le chapitre » depuis Message ou Parcours : on retient où on était pour y revenir
+  // (bouton « ‹ Revenir », ou le geste retour du téléphone), au même endroit de la page.
+  const [retour, setRetour] = useState<{ tab: Tab; y: number } | null>(null);
+  const retourRef = useRef(retour); retourRef.current = retour;
+  const [messageVu, setMessageVu] = useState(false);
+  const lireDepuis = (from: Tab, b: number, c: number) => {
+    setRetour({ tab: from, y: window.scrollY });
+    try { history.pushState({ pqRetour: 1 }, ''); } catch {}
+    setBook(b); setChapter(c); setTarget(null); setTab('bible');
+    setTimeout(() => document.getElementById('lecteur')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  };
+  const revenir = () => {
+    const r = retourRef.current; if (!r) return;
+    setRetour(null); setBubble(null); setTab(r.tab);
+    setTimeout(() => window.scrollTo({ top: r.y, behavior: 'instant' as ScrollBehavior }), 40);
+  };
+  useEffect(() => { if (tab === 'atelier') setMessageVu(true); }, [tab]);
+  useEffect(() => {
+    const onPop = () => { if (retourRef.current) revenir(); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Bible d'étude : mode lecture enrichie, fiche ouverte, liste des fiches.
   const [etudeOn, setEtudeOn] = useState(false);
   const [fiche, setFiche] = useState<string | null>(null);
@@ -899,9 +921,9 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
       <div style={{ height: 18 }} />
 
       <div className="page-tabs four" role="tablist">
-        {([['bible', 'Bible'], ['etude', 'Étude'], ['recherche', 'Recherche'], ['parcours', 'Parcours'], ['atelier', 'Atelier']] as const).map(([k, l]) => (
+        {([['bible', 'Bible'], ['etude', 'Étude'], ['recherche', 'Recherche'], ['parcours', 'Parcours'], ['atelier', 'Message']] as const).map(([k, l]) => (
           <button key={k} role="tab" className="page-tab" aria-selected={tab === k}
-                  onClick={() => { setTab(k); setBubble(null); }}>{l}</button>
+                  onClick={() => { setTab(k); setBubble(null); if (retour && k === retour.tab) setRetour(null); }}>{l}</button>
         ))}
       </div>
 
@@ -915,7 +937,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
       )}
       {parcoursEtude && (
         <CarteEtude
-          onRead={(b, c) => { setBook(b); setChapter(c); setTarget(null); setTab('bible'); }}
+          onRead={(b, c) => lireDepuis('parcours', b, c)}
           onStudy={(b, c) => etudeGo(`c:${b}:${c}`)}
           onFiche={(b) => etudeGo(`l:${b}`)}
           onList={() => etudeGo('')}
@@ -1048,9 +1070,16 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         </>
       )}
 
-      {tab === 'atelier' && (
-        <Atelier book={book} chapter={chapter} bookName={bookName}
-                 onRead={(b, c) => { setBook(b); setChapter(c); setTarget(null); setTab('bible'); setTimeout(() => document.getElementById('lecteur')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }} />
+      {/* Message reste monté une fois ouvert : volets et notes restent tels quels quand on revient. */}
+      {(tab === 'atelier' || messageVu) && (
+        <div style={tab === 'atelier' ? undefined : { display: 'none' }}>
+          <Atelier book={book} chapter={chapter} bookName={bookName} onRead={(b, c) => lireDepuis('atelier', b, c)} />
+        </div>
+      )}
+      {retour && tab === 'bible' && (
+        <button className="retour-pill" onClick={() => { if (history.state?.pqRetour) history.back(); else revenir(); }}>
+          ‹ Revenir {retour.tab === 'atelier' ? 'à mon message' : retour.tab === 'parcours' ? 'à mon parcours' : 'en arrière'}
+        </button>
       )}
       {tab === 'recherche' && (
         <>
