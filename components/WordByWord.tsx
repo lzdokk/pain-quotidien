@@ -67,8 +67,8 @@ export default function WordByWord({ book, chapter, verse, frText, prefer, onClo
       // n'arrive pas, on réessaie tout seul avant d'afficher « Réessayer » (jamais « pas de données »).
       for (let k = 0; k < 3 && alive; k++) {
         try {
-          // v=3 + no-store : jamais une ancienne réponse vide gardée par le téléphone.
-          const r = await aiFetch(`/api/verse-words?book=${book}&chapter=${chapter}&verse=${verse}${nt && src === 'grec' ? '&src=grec' : ''}&v=3`, { cache: 'no-store' });
+          // v=4 (numérotation française) + no-store : jamais une ancienne réponse vide gardée par le téléphone.
+          const r = await aiFetch(`/api/verse-words?book=${book}&chapter=${chapter}&verse=${verse}${nt && src === 'grec' ? '&src=grec' : ''}&v=4`, { cache: 'no-store' });
           if (!r.ok) throw new Error(String(r.status));
           const j = await r.json();
           // Réponse vide : on revérifie une fois avant de conclure qu'il n'y a rien.
