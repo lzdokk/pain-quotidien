@@ -6,7 +6,7 @@
  * Les deux bibliothèques ne se chargent qu'au moment du clic.
  */
 
-export type PointMsg = { titre: string; verset: string; texte: string; image: string };
+export type PointMsg = { titre: string; verset: string; texte: string; image: string; citation?: string };
 export type MessageMsg = { titre: string; theme: string; verset: string; parabole: string; points: PointMsg[]; conclusion: string };
 export type MetaMsg = { passages: string; public?: string; duree?: number };
 
@@ -27,11 +27,11 @@ const CSS = `
 .doc{width:700px;margin:0;color:#${ENCRE};background:#fff;font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;line-height:1.62}
 .sans{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif}
 .band{background:linear-gradient(125deg,#5d7d9b,#${BLEU} 45%,#${BLEU_F});color:#fff;border-radius:28px;padding:30px 34px 28px;margin-bottom:22px}
-.brand{font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:10.5px;opacity:.85}
+.brand{font-weight:700;text-transform:uppercase;font-size:10.5px;color:#dce5ee;word-spacing:2px}
 .band h1{font-size:30px;font-weight:600;margin:12px 0 8px;line-height:1.15}
 .band .th{font-size:15.5px;line-height:1.45;opacity:.95;margin:0}
 .band .meta{font-size:11.5px;opacity:.78;margin-top:12px}
-.lbl{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#${BLEU};margin:0 0 6px}
+.lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;color:#${BLEU};margin:0 0 6px;word-spacing:2px}
 .verset{background:#${DOUX};border-radius:24px;padding:18px 24px;margin:0 0 18px;font-size:17px;font-style:italic;line-height:1.6;break-inside:avoid}
 .verset .ref{display:inline-block;margin-top:8px;font-style:normal;font-size:11.5px;font-weight:700;color:#${BLEU};border:1px solid #c9d5e0;border-radius:99px;padding:3px 11px;background:#fff}
 .par{background:#${CREME};border-radius:24px;padding:18px 24px;margin:0 0 22px;break-inside:avoid}
@@ -41,6 +41,7 @@ const CSS = `
 .pt h2{font-size:17.5px;margin:4px 0 6px;line-height:1.3;font-weight:600}
 .pt .ref{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:#${BLEU};border:1px solid #c9d5e0;border-radius:99px;padding:2px 10px;vertical-align:3px}
 .pt p{margin:0 0 7px;font-size:14.5px;line-height:1.68;color:#2c343b}
+.pt .cit{font-style:italic;font-size:14.5px;line-height:1.6;color:#${ENCRE};background:#${DOUX};border-radius:16px;padding:10px 14px;margin:0 0 9px}
 .pt .img{font-style:italic;color:#${GRIS};border-left:2px solid #c9d5e0;padding-left:12px}
 .fin{background:#${DOUX};border-radius:24px;padding:18px 24px;margin-top:6px;break-inside:avoid}
 .fin p{margin:0 0 6px;font-size:15px;line-height:1.7}
@@ -56,6 +57,7 @@ function html(m: MessageMsg, meta: MetaMsg) {
   <div class="par"><div class="lbl sans">La parabole</div>${paras(m.parabole).map(p => `<p>${riche(p)}</p>`).join('')}</div>
   ${m.points.map((p, i) => `<div class="pt"><div class="n sans">${i + 1}</div><div>
     <h2 class="sans">${esc(p.titre)}${p.verset ? `<span class="ref">${esc(p.verset)}</span>` : ''}</h2>
+    ${p.citation ? `<p class="cit">« ${esc(p.citation)} »</p>` : ''}
     ${paras(p.texte).map(t => `<p class="sans">${riche(t)}</p>`).join('')}
     ${p.image ? `<p class="img">${riche(p.image)}</p>` : ''}</div></div>`).join('')}
   <div class="fin"><div class="lbl sans">Ce que la parabole nous dit</div>${paras(m.conclusion).map(p => `<p class="sans">${riche(p)}</p>`).join('')}</div>
@@ -99,7 +101,7 @@ export async function exporterPdf(m: MessageMsg, meta: MetaMsg) {
       image: { type: 'jpeg', quality: 0.96 },
       html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true, scrollX: 0, scrollY: 0 },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['.pt', '.verset', '.par', '.fin', '.band'] }
+      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
     }).from(c.querySelector('.doc')).outputPdf('blob');
     await livrer(blob, `${nomFichier(m.titre)}.pdf`);
   } finally { c.remove(); }
@@ -145,7 +147,12 @@ export async function exporterWord(m: MessageMsg, meta: MetaMsg) {
       new TextRun({ text: `   ${p.titre}`, font: SANS, size: 28, bold: true, color: ENCRE }),
       ...(p.verset ? [new TextRun({ text: `   ${p.verset}`, font: SANS, size: 18, bold: true, color: BLEU })] : [])
     ] }));
-    paras(p.texte).forEach(t => enfants.push(new Paragraph({ indent: { left: 560 }, spacing: { after: 100, line: 340 }, keepLines: true, children: runs(t, { font: SANS, size: 22, color: '2C343B' }) })));
+    if (p.citation) enfants.push(new Paragraph({ indent: { left: 560 }, spacing: { after: 120, line: 320 }, keepNext: true, keepLines: true, shading: fond(DOUX),
+      children: [new TextRun({ text: `« ${p.citation} »`, font: SERIF, size: 22, italics: true, color: ENCRE })] }));
+    // Un point reste d'un seul tenant sur la page (titre, verset, texte, image).
+    const tx = paras(p.texte);
+    tx.forEach((t, j) => enfants.push(new Paragraph({ indent: { left: 560 }, spacing: { after: 100, line: 340 }, keepLines: true,
+      keepNext: !!p.image || j < tx.length - 1, children: runs(t, { font: SANS, size: 22, color: '2C343B' }) })));
     if (p.image) enfants.push(new Paragraph({ indent: { left: 760 }, spacing: { after: 120, line: 320 },
       border: { left: { style: BorderStyle.SINGLE, size: 12, color: 'C9D5E0', space: 10 } },
       children: runs(p.image, { font: SERIF, size: 22, italics: true, color: GRIS }) }));

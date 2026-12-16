@@ -20,7 +20,7 @@ import { exporterPdf, exporterWord } from '@/lib/message-export';
  */
 type Passage = PassageMsg;
 type Notes = { observer: string; profondeur: string; echos: string; idee: string; constat: string; eclairage: string; esperance: string; illustration: string };
-type Point = { titre: string; verset: string; texte: string; image: string };
+type Point = { titre: string; verset: string; texte: string; image: string; citation?: string };
 type Msg = { titre: string; theme: string; verset: string; parabole: string; points: Point[]; conclusion: string };
 /** partage : ancien format (texte suivi) ; message : prédication structurée. */
 type Res = { solide: string[]; vigilance: string[]; partage?: string; message?: Msg };
@@ -31,7 +31,7 @@ const texteMessage = (r: Res) => {
   return [
     m.titre.toUpperCase(), `Thème : ${m.theme}`, `Verset clé : ${m.verset}`,
     `La parabole\n${m.parabole}`,
-    ...m.points.map((p, i) => `${i + 1}. ${p.titre} (${p.verset})\n${p.texte}\n→ ${p.image}`),
+    ...m.points.map((p, i) => `${i + 1}. ${p.titre} (${p.verset})${p.citation ? `\n« ${p.citation} »` : ''}\n${p.texte}\n→ ${p.image}`),
     `Ce que la parabole nous dit\n${m.conclusion}`
   ].map(t => plainText(t)).join('\n\n');
 };
@@ -537,6 +537,7 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                             <span className="at-msg-n">{i + 1}</span>
                             <div>
                               <h4>{pt.titre} {pt.verset && ref(pt.verset)}</h4>
+                              {pt.citation && <blockquote className="at-msg-cit">« {pt.citation} »</blockquote>}
                               {pt.texte.split(/\n+/).filter(Boolean).map((t, j) => <p key={j} dangerouslySetInnerHTML={{ __html: joli(t) }} />)}
                               {pt.image && <p className="at-msg-img" dangerouslySetInnerHTML={{ __html: joli(pt.image) }} />}
                             </div>

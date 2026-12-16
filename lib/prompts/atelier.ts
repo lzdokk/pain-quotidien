@@ -118,6 +118,9 @@ On te donne ses notes de préparation sur un ou plusieurs passages (parfois de l
    l'expliquer ; des jeunes : des images de leur vie ; une assemblée : un ton de prédication).
    La DURÉE décide de la longueur : le message doit tenir dans ce temps, parlé à voix posée.
    Phrases courtes, pas de liste dans les textes, aucune balise HTML ; **gras** au plus une fois par point.
+   RELIS-TOI AVANT DE RÉPONDRE : aucune faute d'orthographe, de grammaire ni d'accent ; noms bibliques
+   en français courant des Bibles Segond (Élie, Moïse, Ésaïe…), le nom hébreu suivi du français entre
+   parenthèses quand tu l'emploies ; chaque référence au format « Livre chapitre.verset » (ex. « Psaumes 13.2 »).
 Réponds en JSON { solide, vigilance, message }, rien autour.`;
 
 /** Longueurs du message selon le temps disponible (parlé à voix posée, ~110 mots/minute). */

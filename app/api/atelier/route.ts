@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { callJSON } from '@/lib/llm';
 import { aiAccess, needKey, keyError } from '@/lib/ai-access';
 import { BOOKS } from '@/lib/refs';
+import { searchBooks } from '@/lib/bible-books';
+import { admin } from '@/lib/supabase/admin';
+import { polishDeep } from '@/lib/accents';
 import {
   ThemesSchema, THEMES_GEMINI, THEMES_SYSTEM, AideSchema, AIDE_GEMINI, AIDE_SYSTEM, ETAPES_ATELIER,
   PartageSchema, PARTAGE_GEMINI, PARTAGE_SYSTEM, cibleDuree, PlanSchema, PLAN_GEMINI, PLAN_SYSTEM
@@ -15,6 +18,19 @@ const idLivre = (nom: string) => {
   return i >= 0 ? i + 1 : 0;
 };
 const court = (x: unknown, n = 1500) => String(x ?? '').slice(0, n);
+
+/** « 1 Rois 19.11-12 » → le texte complet des versets (Segond 1910), sinon ''. */
+async function texteDe(ref: string): Promise<string> {
+  const m = ref.replace(/[()«»"]/g, '').trim().replace(/\s+/g, ' ')
+    .match(/^(.*?[A-Za-zÀ-ÿ].*?)\s*(\d+)\s*[.,:]\s*(\d+)(?:\s*[-–]\s*(\d+))?/);
+  if (!m) return '';
+  const book = searchBooks(m[1]).ids[0];
+  const ch = +m[2], v1 = +m[3], v2 = Math.min(m[4] ? +m[4] : v1, v1 + 7);
+  if (!book || !ch || !v1 || v2 < v1) return '';
+  const { data } = await admin.from('verses').select('verse, text').eq('translation', 'FRLSG')
+    .eq('book', book).eq('chapter', ch).gte('verse', v1).lte('verse', v2).order('verse');
+  return (data ?? []).map((r: any) => String(r.text ?? '').trim()).filter(Boolean).join(' ');
+}
 
 /**
  * ATELIER HOMILÉTIQUE (clé Gemini du lecteur, celle du site pour le responsable).
@@ -54,7 +70,18 @@ export async function POST(req: NextRequest) {
         `   ESPÉRANCE ET APPLICATION : ${court(n.esperance, 800)}`, `5. IMAGE CONCRÈTE : ${court(n.illustration, 600)}`
       ].join('\n');
       const { data } = await callJSON(PartageSchema, { system: PARTAGE_SYSTEM, user, responseSchema: PARTAGE_GEMINI, maxTokens: [30, 45].includes(Number(b.duree)) ? 9000 : 6000, temperature: 0.5, timeoutMs: 100_000, userKey: access.userKey });
-      return NextResponse.json(data);
+      // Orthographe et accents relus, puis chaque verset écrit EN ENTIER depuis la Bible (Segond 1910).
+      const res: any = polishDeep(data, { gloss: false });
+      const msg = res.message;
+      if (msg) {
+        try {
+          const cle = String(msg.verset ?? '').match(/\(([^()]+)\)\s*$/)?.[1] ?? '';
+          const [tCle, ...tPts] = await Promise.all([cle ? texteDe(cle) : Promise.resolve(''), ...msg.points.map((p: any) => texteDe(String(p.verset ?? '')))]);
+          if (tCle) msg.verset = `« ${tCle} » (${cle.trim()})`;
+          msg.points.forEach((p: any, i: number) => { if (tPts[i]) p.citation = tPts[i]; });
+        } catch { /* on garde le message tel quel */ }
+      }
+      return NextResponse.json(res);
     }
     if (b.mode === 'plan') {
       const n = b.notes ?? {};

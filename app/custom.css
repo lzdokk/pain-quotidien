@@ -732,3 +732,4 @@ html[data-mode="soir"] .at-cadre .chip.on,html[data-mode="soir"] .at-chips .chip
 .at-exp-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800;letter-spacing:.02em;flex:none}
 .at-exp-pdf{background:#B5483C}
 .at-exp-doc{background:#2B579A;font-size:13px}
+.at-msg-cit{margin:0 0 10px;padding:10px 14px;border-radius:18px;background:var(--accent-soft);font-family:var(--serif);font-style:italic;font-size:15.5px;line-height:1.6;color:var(--ink)}
