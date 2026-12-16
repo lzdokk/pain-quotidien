@@ -662,3 +662,55 @@ input.field,input[type="text"],input[type="search"],input[type="email"],input[ty
 /* iPhone : le contenu (Strong, explication) arrive après coup ; la zone déborde toujours d'1 px
    pour que Safari la garde défilable dès l'ouverture */
 .vb-plein-in{min-height:calc(100% + 1px)}
+
+/* ══ Message : pour qui, combien de temps ══ */
+.at-cadre h4{margin:0 0 4px;font-size:17px}
+.at-durees{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+.at-duree{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);cursor:pointer;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font:inherit;line-height:1;transition:.2s var(--ease);max-width:64px;justify-self:center;width:100%}
+.at-duree b{font-size:17px;font-weight:700}
+.at-duree small{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.at-duree.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 18px -8px var(--accent)}
+.at-duree.on small{color:rgba(255,255,255,.8)}
+html[data-mode="soir"] .at-duree.on{color:#0E141A}
+html[data-mode="soir"] .at-duree.on small{color:rgba(14,20,26,.7)}
+.at-duree:active{transform:scale(.94)}
+
+/* ══ Message structuré : titre, thème, verset, parabole, points, conclusion ══ */
+.at-msg{font-family:var(--sans)}
+.at-msg-t{font-family:var(--serif);font-size:28px;line-height:1.15;margin:4px 0 8px;color:var(--ink);letter-spacing:-.01em}
+.at-msg-th{font-size:16px;color:var(--accent);font-weight:600;line-height:1.45;margin:0 0 16px}
+.at-msg-v{margin:0 0 20px;padding:16px 18px;border-radius:24px;background:var(--accent-soft);font-family:var(--serif);font-size:17px;line-height:1.6;color:var(--ink)}
+.at-msg-vr{display:block;margin-top:8px;font-family:var(--sans);font-size:13px}
+.at-msg-k{display:block;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.at-msg-par,.at-msg-fin{padding:16px 18px;border-radius:24px;background:var(--surface-2);margin:0 0 20px}
+.at-msg-par p{font-family:var(--serif);font-style:italic;font-size:16.5px;line-height:1.7;margin:0 0 8px;color:var(--ink-2)}
+.at-msg-par p:last-child,.at-msg-fin p:last-child{margin-bottom:0}
+.at-msg-fin{margin:6px 0 0}
+.at-msg-fin p{font-size:15.5px;line-height:1.7;margin:0 0 8px}
+.at-msg-pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.at-msg-pts li{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start}
+.at-msg-n{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;
+ box-shadow:0 6px 14px -6px var(--accent)}
+html[data-mode="soir"] .at-msg-n{color:#0E141A}
+.at-msg-pts h4{margin:6px 0 6px;font-size:17px;line-height:1.3;color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.at-msg-pts p{margin:0 0 8px;font-size:15.5px;line-height:1.7;color:var(--ink-2)}
+.at-msg-img{font-style:italic;color:var(--ink-3)!important;padding-left:12px;border-left:2px solid var(--accent-line)}
+.at-ref{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1px solid var(--accent-line);background:var(--surface);
+ color:var(--accent);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.at-ref:active{transform:scale(.95)}
+
+/* ══ Message : thèmes de la bibliothèque dès les premières lettres ══ */
+.at-row-sug{position:relative}
+.at-row-sug .at-sug{top:calc(100% + 6px)}
+.at-sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:24px;
+ box-shadow:0 18px 40px -14px rgba(20,32,44,.35);padding:6px;display:flex;flex-direction:column;max-height:360px;overflow-y:auto;animation:ssIn .16s var(--ease)}
+.at-sug-i{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 14px;border:0;border-radius:999px;background:none;
+ font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
+.at-sug-i:active,.at-sug-i:hover{background:var(--surface-2)}
+.at-sug-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.at-sug-k{flex:none;font-size:11.5px;color:var(--ink-3);font-weight:600}
+.at-sug-new .at-sug-t{color:var(--accent);font-weight:600}
+.chip.at-autres{color:var(--accent);border-style:dashed}
+.at-sug-wrap{position:relative;flex:1 1 200px;min-width:0;display:flex}
+.at-sug-wrap .field{flex:1;min-width:0}

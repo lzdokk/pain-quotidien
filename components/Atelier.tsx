@@ -19,7 +19,21 @@ import Pli from '@/components/Pli';
  */
 type Passage = PassageMsg;
 type Notes = { observer: string; profondeur: string; echos: string; idee: string; constat: string; eclairage: string; esperance: string; illustration: string };
-type Res = { solide: string[]; vigilance: string[]; partage: string };
+type Point = { titre: string; verset: string; texte: string; image: string };
+type Msg = { titre: string; theme: string; verset: string; parabole: string; points: Point[]; conclusion: string };
+/** partage : ancien format (texte suivi) ; message : prédication structurée. */
+type Res = { solide: string[]; vigilance: string[]; partage?: string; message?: Msg };
+/** Le message en texte simple (partage, copie, Notes). */
+const texteMessage = (r: Res) => {
+  const m = r.message;
+  if (!m) return plainText(r.partage ?? '');
+  return [
+    m.titre.toUpperCase(), `Thème : ${m.theme}`, `Verset clé : ${m.verset}`,
+    `La parabole\n${m.parabole}`,
+    ...m.points.map((p, i) => `${i + 1}. ${p.titre} (${p.verset})\n${p.texte}\n→ ${p.image}`),
+    `Ce que la parabole nous dit\n${m.conclusion}`
+  ].map(t => plainText(t)).join('\n\n');
+};
 type Etat = {
   phase: 'theme' | 'atelier'; theme: string; passages: Passage[] | null;
   /** Passages choisis pour la méditation (plusieurs livres possibles). */
@@ -27,11 +41,29 @@ type Etat = {
   /** Ancien format : un seul passage. */
   ref?: Passage | null;
   lu: boolean; n: Notes; public: string; res: Res | null; t?: number;
+  /** Temps disponible pour le message, en minutes. */
+  duree?: number;
 };
 const NOTES0: Notes = { observer: '', profondeur: '', echos: '', idee: '', constat: '', eclairage: '', esperance: '', illustration: '' };
 const ETAT0: Etat = { phase: 'theme', theme: '', passages: null, refs: [], lu: false, n: NOTES0, public: '', res: null };
 const IDEES = ['Le couple et la responsabilité', 'La grâce et la honte', 'Le pardon', 'La confiance face à la peur', 'La sagesse', 'L’identité en Christ'];
-const PUBLICS = ['Proche croyant (habitué à la Bible)', 'Ami curieux (peu familier avec la Bible)', 'Personne en difficulté ou couple en tension', 'Petit groupe de maison'];
+
+/* Bibliothèque de thèmes (les ~3 000 fiches de la Bible d'étude), chargée une fois. */
+type Fiche = { t: string; k: string; slug: string; pret: boolean; bon: boolean; n: string };
+const GENRE: Record<string, string> = { t: 'Thème', p: 'Personnage', l: 'Lieu', m: 'Mot hébreu' };
+const sansAccent = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ');
+let biblio: Promise<Fiche[]> | null = null;
+const chargerBiblio = () => biblio ??= fetch('/api/etude/themes').then(r => r.json())
+  .then(j => (j.t as any[]).map(([t, k, slug, pret, bon]) => ({ t, k, slug, pret: !!pret, bon: !!bon, n: sansAccent(t) })))
+  .catch(() => { biblio = null; return []; });
+const auHasard = (l: Fiche[], n: number) => {
+  const pool = l.filter(f => f.bon), out: Fiche[] = [];
+  const pris = new Set<number>();
+  while (out.length < n && pris.size < pool.length) { const i = Math.floor(Math.random() * pool.length); if (!pris.has(i)) { pris.add(i); out.push(pool[i]); } }
+  return out;
+};
+const PUBLICS = ['Assemblée au culte', 'Groupe de maison', 'Croyant habitué à la Bible', 'Ami curieux de la foi', 'Jeunes', 'Enfants', 'Couple', 'Personne en difficulté'];
+const DUREES = [5, 10, 15, 20, 30, 45];
 const KEY = 'atelier';
 const joli = (x: string) => rich(x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 const lire0 = (x: any): Etat => {
@@ -123,6 +155,23 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
   const [err, setErr] = useState<'' | 'cle' | string>('');
   const [themesChap, setThemesChap] = useState<string[]>([]);
   const [copie, setCopie] = useState('');
+  const [fiches, setFiches] = useState<Fiche[]>([]);
+  const [idees, setIdees] = useState<string[]>(IDEES);
+  const [sugOn, setSugOn] = useState(false);
+  const melanger = (l = fiches) => { const r = auHasard(l, 6); if (r.length) setIdees(r.map(f => f.t)); };
+  useEffect(() => { chargerBiblio().then(l => { setFiches(l); melanger(l); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const sugg = (() => {
+    const q = sansAccent(e.theme.trim());
+    if (q.length < 2 || !fiches.length) return [] as Fiche[];
+    const debut: Fiche[] = [], mot: Fiche[] = [], dedans: Fiche[] = [];
+    for (const f of fiches) {
+      if (f.n.startsWith(q)) debut.push(f);
+      else if (f.n.includes(' ' + q)) mot.push(f);
+      else if (f.n.includes(q)) dedans.push(f);
+    }
+    const tri = (a: Fiche, b: Fiche) => (+b.bon - +a.bon) || (+b.pret - +a.pret) || a.t.length - b.t.length;
+    return [...debut.sort(tri), ...mot.sort(tri), ...dedans.sort(tri)].slice(0, 8);
+  })();
   const [ajout, setAjout] = useState('');
   const [ajoutErr, setAjoutErr] = useState('');
   const [planMsg, setPlanMsg] = useState('');
@@ -184,11 +233,11 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
     if (!estChoisi(p)) garder({ refs: [...e.refs, p] });
     setAjout(''); setAjoutErr('');
   };
-  const nouveau = () => garder({ ...ETAT0 });
+  const nouveau = () => { garder({ ...ETAT0, public: eRef.current.public, duree: eRef.current.duree }); melanger(); };
 
   const refs = e.refs.map(r => r.label + (r.versets?.length ? ` (versets clés : ${r.versets.join(', ')})` : '')).join(' ; ');
   const titreRefs = e.refs.map(r => r.label).join(' · ');
-  const remplis = [e.n.observer, e.n.profondeur || e.n.echos, e.n.idee, e.n.constat || e.n.eclairage || e.n.esperance, e.public && e.n.illustration].filter(x => (x ?? '').trim()).length;
+  const remplis = [e.n.observer, e.n.profondeur || e.n.echos, e.n.idee, e.n.constat || e.n.eclairage || e.n.esperance, e.n.illustration].filter(x => (x ?? '').trim()).length;
 
   /** Un plan complet proposé d'un coup : il ne remplit QUE les champs encore vides. */
   const proposerPlan = async () => {
@@ -210,9 +259,9 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
     if (!e.refs.length) return;
     setBusy('partage'); setErr('');
     try {
-      const r = await aiFetch('/api/atelier', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'partage', ref: refs, theme: e.theme, notes: e.n, public: e.public }) });
+      const r = await aiFetch('/api/atelier', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'partage', ref: refs, theme: e.theme, notes: e.n, public: e.public, duree: e.duree ?? 15 }) });
       const j = await r.json().catch(() => null);
-      if (r.ok && j?.partage) garder({ res: j });
+      if (r.ok && (j?.message || j?.partage)) garder({ res: j });
       else setErr(j?.needKey ? 'cle' : (j?.error ?? 'La rédaction a échoué, réessaie.'));
     } catch { setErr('La rédaction a échoué, réessaie.'); }
     setBusy('');
@@ -232,9 +281,9 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
     (e.n.profondeur || e.n.echos) && `2. SENS PROFOND\n${e.n.profondeur}${e.n.echos ? `\nÉchos : ${e.n.echos}` : ''}`,
     e.n.idee && `3. IDÉE CENTRALE\n${e.n.idee}`,
     (e.n.constat || e.n.eclairage || e.n.esperance) && `4. LE PARTAGE EN 3 TEMPS\n• Constat : ${e.n.constat}\n• Éclairage : ${e.n.eclairage}\n• Espérance : ${e.n.esperance}`,
-    (e.public || e.n.illustration) && `5. PUBLIC ET IMAGE\n${e.public}${e.n.illustration ? `\n${e.n.illustration}` : ''}`,
+    (e.public || e.n.illustration) && `5. PUBLIC ET IMAGE\n${e.public ? `${e.public} · ${e.duree ?? 15} min` : ''}${e.n.illustration ? `\n${e.n.illustration}` : ''}`,
     e.res && `VÉRIFICATION\n✓ ${e.res.solide.join('\n✓ ')}${e.res.vigilance.length ? `\n! ${e.res.vigilance.join('\n! ')}` : ''}`,
-    e.res && `MON PARTAGE\n${plainText(e.res.partage)}`
+    e.res && `MON MESSAGE\n${texteMessage(e.res)}`
   ].filter(Boolean).join('\n\n');
 
   const champ = (k: keyof Notes, label: string, ph: string, rows = 3) => (
@@ -268,11 +317,35 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
         <>
           <Pli className="card pad" ouvert={false} titre={<>Quel thème médites-tu ?</>} apercu={e.theme || 'Le couple, le pardon, la confiance face à la peur…'}>
             <p className="ix-meta">Je te propose des chapitres de toute la Bible. Coche ceux que tu veux méditer ensemble.</p>
-            <form className="at-row" onSubmit={ev => { ev.preventDefault(); chercher(e.theme); }}>
-              <input className="field" value={e.theme} onChange={ev => garder({ theme: ev.target.value })} placeholder="Mon thème…" />
+            <form className="at-row at-row-sug" onSubmit={ev => { ev.preventDefault(); setSugOn(false); chercher(e.theme); }}>
+              <div className="at-sug-wrap">
+              <input className="field" value={e.theme} onChange={ev => { garder({ theme: ev.target.value }); setSugOn(true); }}
+                     onFocus={() => setSugOn(true)} onBlur={() => setTimeout(() => setSugOn(false), 180)}
+                     placeholder="Mon thème… (grâce, Abraham, la peur…)" autoComplete="off" />
+              {sugOn && e.theme.trim().length >= 2 && (
+                <div className="at-sug" onMouseDown={ev => ev.preventDefault()}>
+                  {sugg.map(f => (
+                    <button type="button" key={f.slug} className="at-sug-i" onClick={() => { setSugOn(false); chercher(f.t); }}>
+                      <span className="at-sug-t">{f.t}</span>
+                      <span className="at-sug-k">{GENRE[f.k]}{f.pret ? ' · fiche' : ''}</span>
+                    </button>
+                  ))}
+                  {!sugg.some(f => f.n === sansAccent(e.theme.trim())) && (
+                    <button type="button" className="at-sug-i at-sug-new" onClick={() => { setSugOn(false); chercher(e.theme); }}>
+                      <span className="at-sug-t">✦ Créer le thème « {e.theme.trim()} »</span>
+                      <span className="at-sug-k">nouveau</span>
+                    </button>
+                  )}
+                </div>
+              )}
+              </div>
               <button className="btn primary" disabled={!e.theme.trim() || busy === 'themes'}>Trouver</button>
             </form>
-            <div className="at-chips">{IDEES.map(i => <button key={i} className="chip" onClick={() => chercher(i)}>{i}</button>)}</div>
+            <div className="at-chips">
+              {idees.map(i => <button key={i} className="chip" onClick={() => chercher(i)}>{i}</button>)}
+              {fiches.length > 0 && <button className="chip at-autres" onClick={() => melanger()} aria-label="D’autres idées de thèmes">↻ Autres idées</button>}
+            </div>
+            {fiches.length > 0 && <p className="ix-meta" style={{ marginTop: 8 }}>Idées tirées des {fiches.length.toLocaleString('fr-FR')} fiches de la Bible d’étude.</p>}
           </Pli>
 
           <Pli className="card pad" ouvert={false} titre={<>Ajouter un passage précis</>} apercu="Un verset, un chapitre ou le chapitre que tu lis">
@@ -389,12 +462,23 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
             {champ('esperance', '3. L’espérance et l’application (ce que ça change aujourd’hui)', 'En Yéshoua, nous pouvons…', 3)}
           </Pli>
 
-          <Pli className="card pad at-step" ouvert={false} n={5} fait={!!(e.public && e.n.illustration.trim())} titre="Une image concrète et le public" apercu={e.public || 'Clarté et proximité'}>
-            <p className="ix-meta">À qui vas-tu en parler ?</p>
-            <div className="at-chips">{PUBLICS.map(p => <button key={p} className={`chip${e.public === p ? ' on' : ''}`} onClick={() => garder({ public: e.public === p ? '' : p })}>{p}</button>)}</div>
+          <Pli className="card pad at-step" ouvert={false} n={5} fait={!!e.n.illustration.trim()} titre="Une image concrète" apercu="Clarté et proximité">
             {aide('image', `Public : ${e.public}\nIdée : ${e.n.idee}\n${e.n.illustration}`)}
             {champ('illustration', 'Une illustration concrète', 'Une image du quotidien qui fait comprendre…', 2)}
           </Pli>
+
+          <div className="card pad at-cadre">
+            <h4>Pour qui, et combien de temps ?</h4>
+            <p className="ix-meta">Le message s’adapte : mots simples ou plus bibliques, et le nombre de points selon le temps que tu as.</p>
+            <div className="at-chips">{PUBLICS.map(p => <button key={p} className={`chip${e.public === p ? ' on' : ''}`} onClick={() => garder({ public: e.public === p ? '' : p })}>{p}</button>)}</div>
+            <div className="at-durees" role="radiogroup" aria-label="Temps disponible">
+              {DUREES.map(d => (
+                <button key={d} role="radio" aria-checked={(e.duree ?? 15) === d} className={`at-duree${(e.duree ?? 15) === d ? ' on' : ''}`} onClick={() => garder({ duree: d })}>
+                  <b>{d}</b><small>min</small>
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="at-go">
             <button className="btn primary" disabled={busy === 'partage' || remplis < 2} onClick={generer}>
@@ -418,9 +502,46 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                 )}
               </Pli>
               <Pli className="card pad at-partage" titre={<>Mon message</>}>
-                {e.res.partage.split(/\n+/).filter(Boolean).map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: joli(p) }} />)}
+                {e.res.message ? (() => {
+                  const m = e.res!.message!;
+                  // Une référence « Genèse 3.21 » s'ouvre dans la Bible (retour au même endroit ensuite).
+                  const ref = (r: string) => { const p = passageDe(r.replace(/[()«»"]/g, '').trim()); return p
+                    ? <button className="at-ref" onClick={() => onRead(p.book, p.chapter)}>{r.replace(/[()]/g, '')}</button>
+                    : <span className="at-ref">{r}</span>; };
+                  const vc = m.verset.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+                  return (
+                    <div className="at-msg">
+                      <h3 className="at-msg-t">{m.titre}</h3>
+                      <p className="at-msg-th">{m.theme}</p>
+                      <blockquote className="at-msg-v">
+                        <span dangerouslySetInnerHTML={{ __html: joli(vc ? vc[1] : m.verset) }} />
+                        {vc && <span className="at-msg-vr">{ref(vc[2])}</span>}
+                      </blockquote>
+                      <div className="at-msg-par">
+                        <span className="at-msg-k">La parabole</span>
+                        {m.parabole.split(/\n+/).filter(Boolean).map((t, j) => <p key={j} dangerouslySetInnerHTML={{ __html: joli(t) }} />)}
+                      </div>
+                      <ol className="at-msg-pts">
+                        {m.points.map((pt, i) => (
+                          <li key={i}>
+                            <span className="at-msg-n">{i + 1}</span>
+                            <div>
+                              <h4>{pt.titre} {pt.verset && ref(pt.verset)}</h4>
+                              {pt.texte.split(/\n+/).filter(Boolean).map((t, j) => <p key={j} dangerouslySetInnerHTML={{ __html: joli(t) }} />)}
+                              {pt.image && <p className="at-msg-img" dangerouslySetInnerHTML={{ __html: joli(pt.image) }} />}
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                      <div className="at-msg-fin">
+                        <span className="at-msg-k">Ce que la parabole nous dit</span>
+                        <p dangerouslySetInnerHTML={{ __html: joli(m.conclusion) }} />
+                      </div>
+                    </div>
+                  );
+                })() : (e.res.partage ?? '').split(/\n+/).filter(Boolean).map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: joli(p) }} />)}
                 <div className="share-grid" style={{ marginTop: 12 }}>
-                  <button className="btn primary sm" onClick={() => partager(`${plainText(e.res!.partage)}\n\n📖 ${titreRefs}`)}>{copie === 'partage' ? 'Copié ✓' : 'Partager ›'}</button>
+                  <button className="btn primary sm" onClick={() => partager(`${texteMessage(e.res!)}\n\n📖 ${titreRefs}`)}>{copie === 'partage' ? 'Copié ✓' : 'Partager ›'}</button>
                   <button className="btn sm" onClick={() => copier(fiche(), 'fiche')}>{copie === 'fiche' ? 'Copié ✓' : 'Copier la fiche complète (Notes)'}</button>
                 </div>
               </Pli>

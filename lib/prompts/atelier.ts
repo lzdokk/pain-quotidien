@@ -59,17 +59,31 @@ remarquer), pour qu'il ne s'éparpille pas. Pas de réponse toute faite, pas de 
 Réponds en JSON { "pistes": [...] }, rien autour.`;
 
 // ── 3. Partage + vérification doctrinale ──
+// Le message est rendu comme une prédication d'église : un titre, un thème, un verset clé,
+// une parabole simple d'ouverture, 3 à 6 points bien définis, puis la conclusion qui
+// révèle le sens de la parabole.
+const PointSchema = z.object({ titre: z.string(), verset: z.string(), texte: z.string(), image: z.string() });
+export const MessageSchema = z.object({
+  titre: z.string(), theme: z.string(), verset: z.string(), parabole: z.string(),
+  points: z.array(PointSchema).min(3).max(6), conclusion: z.string()
+});
 export const PartageSchema = z.object({
   solide: z.array(z.string()).min(1).max(5),
   vigilance: z.array(z.string()).max(5),
-  partage: z.string()
+  message: MessageSchema
 });
 export const PARTAGE_GEMINI = {
   type: 'OBJECT', properties: {
     solide: { type: 'ARRAY', items: { type: 'STRING' } },
     vigilance: { type: 'ARRAY', items: { type: 'STRING' } },
-    partage: { type: 'STRING' }
-  }, required: ['solide', 'vigilance', 'partage']
+    message: { type: 'OBJECT', properties: {
+      titre: { type: 'STRING' }, theme: { type: 'STRING' }, verset: { type: 'STRING' }, parabole: { type: 'STRING' },
+      points: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+        titre: { type: 'STRING' }, verset: { type: 'STRING' }, texte: { type: 'STRING' }, image: { type: 'STRING' } },
+        required: ['titre', 'verset', 'texte', 'image'] } },
+      conclusion: { type: 'STRING' }
+    }, required: ['titre', 'theme', 'verset', 'parabole', 'points', 'conclusion'] }
+  }, required: ['solide', 'vigilance', 'message']
 };
 export const PARTAGE_SYSTEM = `${CADRE}
 
@@ -81,11 +95,45 @@ On te donne ses notes de préparation sur un ou plusieurs passages (parfois de l
    - vigilance : 0 à 4 points à reprendre (verset sorti du contexte, affirmation que le texte
      ne dit pas, moralisme sans la grâce, Christ absent, confusion doctrinale), chacun avec une
      correction courte et une référence biblique. Liste vide si tout est juste.
-2. RÉDIGER son partage : fidèle à SES idées (n'invente pas un autre message), fluide, clair,
-   adapté au public indiqué, en 3 temps (constat humain → éclairage du texte → espérance et
-   application), avec son idée centrale bien visible et son image concrète. 250 à 400 mots,
-   paragraphes courts, sans titre ni balise HTML ; **gras** au plus deux fois.
-Réponds en JSON { solide, vigilance, partage }, rien autour.`;
+2. RÉDIGER son message comme une prédication d'église, FACILE À LIRE ET À SUIVRE, fidèle à SES
+   idées (n'invente pas un autre message), adapté au public indiqué :
+   - titre : le titre de la prédication du jour, court et marquant (3 à 8 mots), sans référence ;
+   - theme : le thème en UNE phrase simple (son idée centrale), qu'on retient en sortant ;
+   - verset : le verset clé, cité en entier puis sa référence entre parenthèses, ex. « … » (Romains 5.20) ;
+   - parabole : une parabole très simple d'ouverture, une petite histoire de la vie de tous les jours
+     (un berger, une mère, un artisan, un enfant, un voyageur…), longueur donnée par la DURÉE, au présent, sans
+     nom de personne réelle. Elle prépare le cœur et pose une question sans donner tout de suite
+     la réponse : on comprend vraiment son sens à la fin ;
+   - points : le nombre de points donné par la DURÉE (3 à 6), bien définis, jamais de remplissage,
+     dans un ordre qui avance (constat humain → éclairage du texte → espérance et application) :
+       · titre : 2 à 7 mots, clair, comme un sous-titre qu'on écrit au tableau ;
+       · verset : UNE référence biblique qui fonde ce point (ex. « Genèse 3.21 »), prise dans ses
+         passages ou ses échos bibliques ;
+       · texte : la longueur donnée par la DURÉE, phrases courtes, simples, sans jargon ; au-delà
+         de 100 mots, coupe en 2 ou 3 petits paragraphes séparés par un saut de ligne ;
+       · image : une seule phrase, une petite comparaison du quotidien qui rend le point évident ;
+   - conclusion : 3 à 5 phrases : on revient à la parabole et on dit enfin ce qu'elle signifie,
+     puis la grâce de Dieu en Yéshoua (Jésus) et une invitation concrète et douce.
+   Le PUBLIC décide du vocabulaire et des images (un ami curieux : aucun mot d'Église sans
+   l'expliquer ; des jeunes : des images de leur vie ; une assemblée : un ton de prédication).
+   La DURÉE décide de la longueur : le message doit tenir dans ce temps, parlé à voix posée.
+   Phrases courtes, pas de liste dans les textes, aucune balise HTML ; **gras** au plus une fois par point.
+Réponds en JSON { solide, vigilance, message }, rien autour.`;
+
+/** Longueurs du message selon le temps disponible (parlé à voix posée, ~110 mots/minute). */
+export function cibleDuree(min?: number): string {
+  const d = [5, 10, 15, 20, 30, 45].includes(Number(min)) ? Number(min) : 15;
+  const t: Record<number, [string, string, string, string]> = {
+    5: ['3 points', '50 à 70 mots', '40 à 60 mots par point', '40 à 60 mots'],
+    10: ['3 ou 4 points', '80 à 110 mots', '90 à 120 mots par point', '60 à 80 mots'],
+    15: ['4 points', '110 à 150 mots', '130 à 170 mots par point', '80 à 110 mots'],
+    20: ['4 ou 5 points', '140 à 180 mots', '170 à 220 mots par point', '100 à 130 mots'],
+    30: ['5 ou 6 points', '170 à 220 mots', '230 à 290 mots par point', '120 à 160 mots'],
+    45: ['6 points', '200 à 260 mots', '330 à 400 mots par point', '150 à 200 mots']
+  };
+  const [p, par, tx, fin] = t[d];
+  return `DURÉE : ${d} minutes → ${p} ; parabole ${par} ; texte ${tx} ; conclusion ${fin}.`;
+}
 
 // ── 4. Brouillon : proposer un plan (une étape ou tout le message) ──
 export const PlanSchema = z.object({

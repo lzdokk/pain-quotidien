@@ -4,10 +4,10 @@ import { aiAccess, needKey, keyError } from '@/lib/ai-access';
 import { BOOKS } from '@/lib/refs';
 import {
   ThemesSchema, THEMES_GEMINI, THEMES_SYSTEM, AideSchema, AIDE_GEMINI, AIDE_SYSTEM, ETAPES_ATELIER,
-  PartageSchema, PARTAGE_GEMINI, PARTAGE_SYSTEM, PlanSchema, PLAN_GEMINI, PLAN_SYSTEM
+  PartageSchema, PARTAGE_GEMINI, PARTAGE_SYSTEM, cibleDuree, PlanSchema, PLAN_GEMINI, PLAN_SYSTEM
 } from '@/lib/prompts/atelier';
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 const sansAccent = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, '').trim();
 const idLivre = (nom: string) => {
   const n = sansAccent(nom).replace(/^esaie$/, 'esaie');
@@ -48,11 +48,12 @@ export async function POST(req: NextRequest) {
       const n = b.notes ?? {};
       const user = [
         `PASSAGES : ${court(b.ref, 400)}`, `THÈME : ${court(b.theme, 120) || '(libre)'}`, `PUBLIC : ${court(b.public, 80) || 'proche croyant'}`,
+        cibleDuree(b.duree),
         `1. CE QUI EST ÉCRIT : ${court(n.observer)}`, `2. SENS PROFOND : ${court(n.profondeur)}`, `   ÉCHOS BIBLIQUES : ${court(n.echos, 600)}`,
         `3. IDÉE CENTRALE : ${court(n.idee, 300)}`, `4. CONSTAT HUMAIN : ${court(n.constat, 800)}`, `   ÉCLAIRAGE DU TEXTE : ${court(n.eclairage, 800)}`,
         `   ESPÉRANCE ET APPLICATION : ${court(n.esperance, 800)}`, `5. IMAGE CONCRÈTE : ${court(n.illustration, 600)}`
       ].join('\n');
-      const { data } = await callJSON(PartageSchema, { system: PARTAGE_SYSTEM, user, responseSchema: PARTAGE_GEMINI, maxTokens: 3000, temperature: 0.5, userKey: access.userKey });
+      const { data } = await callJSON(PartageSchema, { system: PARTAGE_SYSTEM, user, responseSchema: PARTAGE_GEMINI, maxTokens: [30, 45].includes(Number(b.duree)) ? 9000 : 6000, temperature: 0.5, timeoutMs: 100_000, userKey: access.userKey });
       return NextResponse.json(data);
     }
     if (b.mode === 'plan') {
