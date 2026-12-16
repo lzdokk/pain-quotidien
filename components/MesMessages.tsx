@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { listerMessages, supprimerMessage, rouvrirMessage, type MessageArchive } from '@/lib/message-archive';
-import { exporterPdf, exporterWord } from '@/lib/message-export';
+import { exporterPdf, exporterWord, type ModeMsg } from '@/lib/message-export';
 
 /** Profil › Mes messages : l'historique de ce que j'ai préparé dans l'onglet « Message ». */
 export default function MesMessages({ onCount }: { onCount?: (n: number) => void }) {
@@ -9,6 +9,7 @@ export default function MesMessages({ onCount }: { onCount?: (n: number) => void
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [exp, setExp] = useState('');
   const [q, setQ] = useState('');
+  const [mode, setMode] = useState<ModeMsg>('precher');
 
   useEffect(() => { listerMessages().then(x => { setL(x); onCount?.(x.length); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -20,7 +21,7 @@ export default function MesMessages({ onCount }: { onCount?: (n: number) => void
     const m = a.etat?.res?.message; if (!m || exp) return;
     setExp(a.id + k);
     const meta = { passages: a.passages.join(' · '), public: a.public, duree: a.duree ?? 15 };
-    try { await (k === 'pdf' ? exporterPdf(m, meta) : exporterWord(m, meta)); } catch {}
+    try { await (k === 'pdf' ? exporterPdf(m, meta, mode) : exporterWord(m, meta, mode)); } catch {}
     setExp('');
   };
   const rouvrir = (a: MessageArchive) => {
@@ -64,6 +65,10 @@ export default function MesMessages({ onCount }: { onCount?: (n: number) => void
                   {m?.points?.length > 0 && (
                     <ol className="mm-pts">{m.points.map((p: any, i: number) => <li key={i}><span>{i + 1}</span>{p.titre}</li>)}</ol>
                   )}
+                  <div className="seg at-seg mm-mode" role="radiogroup" aria-label="Version à exporter">
+                    <button role="radio" aria-checked={mode === 'precher'} className={mode === 'precher' ? 'on' : ''} onClick={() => setMode('precher')}>Pour prêcher</button>
+                    <button role="radio" aria-checked={mode === 'partager'} className={mode === 'partager' ? 'on' : ''} onClick={() => setMode('partager')}>Pour partager</button>
+                  </div>
                   <div className="mm-act">
                     <button className="btn primary sm" onClick={() => rouvrir(a)}>Ouvrir ›</button>
                     <button className="at-exp" disabled={!!exp} onClick={() => exporter(a, 'pdf')}><span className="at-exp-ic at-exp-pdf">PDF</span>{exp === a.id + 'pdf' ? '…' : 'PDF'}</button>

@@ -8,7 +8,7 @@ import { plainText } from '@/lib/meditation-text';
 import { passageDe, cleP, EVT_MESSAGE, type PassageMsg } from '@/lib/message';
 import BookLoader from './BookLoader';
 import Pli from '@/components/Pli';
-import { exporterPdf, exporterWord } from '@/lib/message-export';
+import { exporterPdf, exporterWord, type ModeMsg } from '@/lib/message-export';
 import { archiverMessage, nouvelId } from '@/lib/message-archive';
 
 /**
@@ -30,16 +30,22 @@ const mn = (x?: number) => (x && x > 0 ? `${Math.round(x)} min` : '');
 /** partage : ancien format (texte suivi) ; message : prédication structurée. */
 type Res = { solide: string[]; vigilance: string[]; partage?: string; message?: Msg };
 /** Le message en texte simple (partage, copie, Notes). */
-const texteMessage = (r: Res) => {
+const texteMessage = (r: Res, mode: ModeMsg = 'partager') => {
   const m = r.message;
   if (!m) return plainText(r.partage ?? '');
+  const prof = mode === 'precher';
+  const pistes = (p: Point) => prof && p.developper?.length
+    ? `\nPour développer :\n${p.developper.map(d => `• ${PISTE[d.type] ?? 'Idée'}${d.ref ? ` (${d.ref})` : ''} : ${d.texte}`).join('\n')}` : '';
   return [
     m.titre.toUpperCase(), `Thème : ${m.theme}`, `Verset clé : ${m.verset}`,
-    `La parabole\n${m.parabole}`,
-    ...m.points.map((p, i) => `${i + 1}. ${p.titre} (${p.verset})${p.citation ? `\n« ${p.citation} »` : ''}\n${p.texte}\n→ ${p.image}`),
-    `Ce que la parabole nous dit\n${m.conclusion}`
+    `La parabole${prof && mn(m.min_parabole) ? ` · ${mn(m.min_parabole)}` : ''}\n${m.parabole}`,
+    ...m.points.map((p, i) => `${i + 1}. ${p.titre} (${p.verset})${prof && mn(p.minutes) ? ` · ${mn(p.minutes)}` : ''}${p.citation ? `\n« ${p.citation} »` : ''}\n${p.texte}\n→ ${p.image}${pistes(p)}${prof && p.transition && i < m.points.length - 1 ? `\nTransition : ${p.transition}` : ''}`),
+    `Ce que la parabole nous dit\n${m.conclusion}`,
+    ...(prof && m.conseils?.length ? [`Conseils pour le dire\n${m.conseils.map(c => `• ${c}`).join('\n')}`] : [])
   ].map(t => plainText(t)).join('\n\n');
 };
+/** Version choisie : pour moi (prêcher) ou pour partager à quelqu'un. Gardée sur l'appareil. */
+const MODE_K = 'pq-msg-mode';
 type Etat = {
   phase: 'theme' | 'atelier'; theme: string; passages: Passage[] | null;
   /** Passages choisis pour la méditation (plusieurs livres possibles). */
@@ -164,11 +170,15 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
   const [themesChap, setThemesChap] = useState<string[]>([]);
   const [copie, setCopie] = useState('');
   const [exp, setExp] = useState<'' | 'pdf' | 'word'>('');
+  const [mode, setModeS] = useState<ModeMsg>('precher');
+  useEffect(() => { try { const x = localStorage.getItem(MODE_K); if (x === 'partager' || x === 'precher') setModeS(x); } catch {} }, []);
+  const setMode = (x: ModeMsg) => { setModeS(x); try { localStorage.setItem(MODE_K, x); } catch {} };
+  const prof = mode === 'precher';
   const exporter = async (k: 'pdf' | 'word') => {
     const m = eRef.current.res?.message; if (!m || exp) return;
     setExp(k);
     const meta = { passages: eRef.current.refs.map(r => r.label).join(' · '), public: eRef.current.public, duree: eRef.current.duree ?? 15 };
-    try { await (k === 'pdf' ? exporterPdf(m, meta) : exporterWord(m, meta)); }
+    try { await (k === 'pdf' ? exporterPdf(m, meta, mode) : exporterWord(m, meta, mode)); }
     catch { setErr('L’export a échoué (connexion ?). Réessaie dans un instant.'); }
     setExp('');
   };
@@ -529,6 +539,17 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                 )}
               </Pli>
               <Pli className="card pad at-partage" titre={<>Mon message</>}>
+                {e.res.message && (
+                  <div className="at-mode">
+                    <div className="seg at-seg" role="radiogroup" aria-label="Version du message">
+                      <button role="radio" aria-checked={prof} className={prof ? 'on' : ''} onClick={() => setMode('precher')}>Pour prêcher</button>
+                      <button role="radio" aria-checked={!prof} className={!prof ? 'on' : ''} onClick={() => setMode('partager')}>Pour partager</button>
+                    </div>
+                    <p className="ix-meta">{prof
+                      ? 'Pour toi : avec le déroulé minuté, les pistes pour développer, les transitions et les conseils.'
+                      : 'Pour offrir à quelqu’un : le message seul, simple à méditer, sans les outils de prédication.'}</p>
+                  </div>
+                )}
                 {e.res.message ? (() => {
                   const m = e.res!.message!;
                   // Une référence « Genèse 3.21 » s'ouvre dans la Bible (retour au même endroit ensuite).
@@ -544,7 +565,7 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                         <span dangerouslySetInnerHTML={{ __html: joli(vc ? vc[1] : m.verset) }} />
                         {vc && <span className="at-msg-vr">{ref(vc[2])}</span>}
                       </blockquote>
-                      {(m.min_parabole || m.points.some(p => p.minutes)) && (
+                      {prof && (m.min_parabole || m.points.some(p => p.minutes)) && (
                         <div className="at-deroule" aria-label="Déroulé du message">
                           {mn(m.min_parabole) && <span><b>Parabole</b>{mn(m.min_parabole)}</span>}
                           {m.points.map((p, i) => mn(p.minutes) && <span key={i}><b>{i + 1}</b>{mn(p.minutes)}</span>)}
@@ -552,7 +573,7 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                         </div>
                       )}
                       <div className="at-msg-par">
-                        <span className="at-msg-k">La parabole {mn(m.min_parabole) && <i>· {mn(m.min_parabole)}</i>}</span>
+                        <span className="at-msg-k">La parabole {prof && mn(m.min_parabole) && <i>· {mn(m.min_parabole)}</i>}</span>
                         {m.parabole.split(/\n+/).filter(Boolean).map((t, j) => <p key={j} dangerouslySetInnerHTML={{ __html: joli(t) }} />)}
                       </div>
                       <ol className="at-msg-pts">
@@ -560,11 +581,11 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                           <li key={i}>
                             <span className="at-msg-n">{i + 1}</span>
                             <div>
-                              <h4>{pt.titre} {pt.verset && ref(pt.verset)} {mn(pt.minutes) && <span className="at-min">{mn(pt.minutes)}</span>}</h4>
+                              <h4>{pt.titre} {pt.verset && ref(pt.verset)} {prof && mn(pt.minutes) && <span className="at-min">{mn(pt.minutes)}</span>}</h4>
                               {pt.citation && <blockquote className="at-msg-cit">« {pt.citation} »</blockquote>}
                               {pt.texte.split(/\n+/).filter(Boolean).map((t, j) => <p key={j} dangerouslySetInnerHTML={{ __html: joli(t) }} />)}
                               {pt.image && <p className="at-msg-img" dangerouslySetInnerHTML={{ __html: joli(pt.image) }} />}
-                              {!!pt.developper?.length && (
+                              {prof && !!pt.developper?.length && (
                                 <div className="at-dev">
                                   <span className="at-msg-k">Pour développer</span>
                                   {pt.developper.map((d, j) => (
@@ -579,16 +600,16 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                                   ))}
                                 </div>
                               )}
-                              {pt.transition && i < m.points.length - 1 && <p className="at-trans">→ {pt.transition}</p>}
+                              {prof && pt.transition && i < m.points.length - 1 && <p className="at-trans">→ {pt.transition}</p>}
                             </div>
                           </li>
                         ))}
                       </ol>
                       <div className="at-msg-fin">
-                        <span className="at-msg-k">Ce que la parabole nous dit {mn(m.min_conclusion) && <i>· {mn(m.min_conclusion)}</i>}</span>
+                        <span className="at-msg-k">Ce que la parabole nous dit {prof && mn(m.min_conclusion) && <i>· {mn(m.min_conclusion)}</i>}</span>
                         <p dangerouslySetInnerHTML={{ __html: joli(m.conclusion) }} />
                       </div>
-                      {!!m.conseils?.length && (
+                      {prof && !!m.conseils?.length && (
                         <div className="at-conseils">
                           <span className="at-msg-k">Conseils pour le dire</span>
                           <ul>{m.conseils.map((c, j) => <li key={j} dangerouslySetInnerHTML={{ __html: joli(c) }} />)}</ul>
@@ -598,7 +619,7 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                   );
                 })() : (e.res.partage ?? '').split(/\n+/).filter(Boolean).map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: joli(p) }} />)}
                 <div className="share-grid" style={{ marginTop: 12 }}>
-                  <button className="btn primary sm" onClick={() => partager(`${texteMessage(e.res!)}\n\n📖 ${titreRefs}`)}>{copie === 'partage' ? 'Copié ✓' : 'Partager ›'}</button>
+                  <button className="btn primary sm" onClick={() => partager(`${texteMessage(e.res!, mode)}\n\n📖 ${titreRefs}`)}>{copie === 'partage' ? 'Copié ✓' : 'Partager ›'}</button>
                   <button className="btn sm" onClick={() => copier(fiche(), 'fiche')}>{copie === 'fiche' ? 'Copié ✓' : 'Copier la fiche complète (Notes)'}</button>
                 </div>
                 {e.res.message && (

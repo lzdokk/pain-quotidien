@@ -788,3 +788,8 @@ html[data-mode="soir"] .mm-pts span{color:#0E141A}
 .mm-act .at-exp-ic{width:26px;height:26px;font-size:9px}
 .mm .edel{margin-top:10px}
 .volets .volet{margin:0!important}
+.at-mode{margin:0 0 18px}
+.at-mode .seg{display:flex;width:100%;margin-top:0}
+.at-mode .seg button{flex:1}
+.at-mode .ix-meta{margin:8px 4px 0}
+.mm-mode{margin:0 0 10px!important}

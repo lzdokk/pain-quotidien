@@ -14,7 +14,18 @@ export type PisteMsg = { type: string; texte: string; ref?: string; citation?: s
 export type PointMsg = { titre: string; verset: string; texte: string; image: string; citation?: string; minutes?: number; developper?: PisteMsg[]; transition?: string };
 export type MessageMsg = { titre: string; theme: string; verset: string; parabole: string; points: PointMsg[]; conclusion: string;
   min_parabole?: number; min_conclusion?: number; conseils?: string[] };
-export type MetaMsg = { passages: string; public?: string; duree?: number };
+export type MetaMsg = { passages: string; public?: string; duree?: number; marque?: string };
+/** « precher » : avec le temps, les pistes pour développer, les transitions et les conseils.
+ *  « partager » : le message seul, à offrir à quelqu'un pour qu'il le médite. */
+export type ModeMsg = 'precher' | 'partager';
+/** La version « à partager » : sans tout ce qui sert au prédicateur. */
+export function versionPartage(m: MessageMsg): MessageMsg {
+  return { ...m, min_parabole: undefined, min_conclusion: undefined, conseils: [],
+    points: m.points.map(p => ({ ...p, minutes: undefined, developper: [], transition: '' })) };
+}
+const preparer = (m: MessageMsg, meta: MetaMsg, mode: ModeMsg): [MessageMsg, MetaMsg] => mode === 'partager'
+  ? [versionPartage(m), { passages: meta.passages, marque: 'Pain de Vie · À méditer' }]
+  : [m, meta];
 
 const BLEU = '4E6A85', BLEU_F = '33485C', ENCRE = '1B2229', GRIS = '5B6670', DOUX = 'EEF2F6', CREME = 'F6F4EF';
 const PISTE: Record<string, [string, string]> = {
@@ -97,7 +108,7 @@ const CSS = `
 function blocs(m: MessageMsg, meta: MetaMsg): string[] {
   const v = versetEtRef(m.verset);
   const out: string[] = [];
-  out.push(`<div class="x-band"><div class="x-brand x-sans">Pain de Vie · Message</div><h1>${esc(m.titre)}</h1>
+  out.push(`<div class="x-band"><div class="x-brand x-sans">${esc(meta.marque ?? 'Pain de Vie · Message')}</div><h1>${esc(m.titre)}</h1>
     <p class="x-th x-sans">${riche(m.theme)}</p><div class="x-meta x-sans">${esc(metaLigne(meta))}</div></div>`);
   const d = deroule(m);
   if (d.length) out.push(`<div class="x-lbl x-sans">Déroulé</div><div class="x-der x-sans">${d.map(([a, b]) => `<span><b>${esc(a)}</b>${esc(b)}</span>`).join('')}</div>`);
@@ -152,7 +163,8 @@ async function livrer(blob: Blob, nom: string) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-export async function exporterPdf(m: MessageMsg, meta: MetaMsg) {
+export async function exporterPdf(m0: MessageMsg, meta0: MetaMsg, mode: ModeMsg = 'precher') {
+  const [m, meta] = preparer(m0, meta0, mode);
   await chargerHtml2Pdf();
   // Derrière la page (pas hors écran : sinon la capture sort blanche).
   const c = document.createElement('div');
@@ -189,7 +201,8 @@ export async function exporterPdf(m: MessageMsg, meta: MetaMsg) {
 }
 
 /* ───────────── Word (.docx) ───────────── */
-export async function exporterWord(m: MessageMsg, meta: MetaMsg) {
+export async function exporterWord(m0: MessageMsg, meta0: MetaMsg, mode: ModeMsg = 'precher') {
+  const [m, meta] = preparer(m0, meta0, mode);
   const d = await import('docx');
   const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle, ShadingType, Footer, PageNumber, Table, TableRow, TableCell, WidthType } = d;
   const SERIF = 'Georgia', SANS = 'Helvetica Neue';
@@ -213,7 +226,7 @@ export async function exporterWord(m: MessageMsg, meta: MetaMsg) {
   const der = deroule(m);
   const enfants: any[] = [
     ...boite(BLEU, [
-      new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: 'PAIN DE VIE · MESSAGE', font: SANS, size: 16, bold: true, color: 'DCE5EE', characterSpacing: 60 })] }),
+      new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: (meta.marque ?? 'Pain de Vie · Message').toUpperCase(), font: SANS, size: 16, bold: true, color: 'DCE5EE', characterSpacing: 60 })] }),
       new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: m.titre, font: SERIF, size: 52, bold: true, color: 'FFFFFF' })] }),
       new Paragraph({ spacing: { after: 140, line: 320 }, children: runs(m.theme, { font: SANS, size: 24, color: 'F2F5F8' }) }),
       new Paragraph({ children: [new TextRun({ text: metaLigne(meta), font: SANS, size: 17, color: 'C8D4DF' })] })
