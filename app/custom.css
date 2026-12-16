@@ -625,10 +625,8 @@ html[data-mode="soir"] .at-vk .chip.on,html[data-mode="soir"] .at-sel .chip.on{c
 .vbulle.plein{left:0;right:0;width:auto;transform:none;animation:vbplein .26s var(--spring,ease-out);
  padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px);box-sizing:border-box;display:flex}
 @keyframes vbplein{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
-.vbulle.plein .vb-in{flex:1;min-height:0;max-height:none!important;height:auto;overflow-y:auto;overscroll-behavior:contain;
- -webkit-overflow-scrolling:touch;border-radius:30px!important;padding:12px 14px 22px!important}
+.vbulle.plein .vb-in{flex:1;min-height:0;touch-action:pan-y;max-height:none!important;height:auto;overflow-y:scroll;overscroll-behavior:contain;border-radius:30px!important;padding:12px 14px 22px!important}
 html.vb-plein .tabbar,html.vb-plein .rfabs,html.vb-plein .retour-pill{opacity:0;pointer-events:none}
-html.vb-plein,html.vb-plein body{overflow:hidden}
 
 /* ══ Bulle du verset : 4 ronds (Expliquer, Classer, Comparer, Strong) + un rond « + » ══ */
 .vt-ronds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 0 2px}
@@ -661,3 +659,6 @@ input.field,input[type="text"],input[type="search"],input[type="email"],input[ty
 .step .cles span,.vs mark,.vs .hl{border-radius:999px}
 .modal-in,.rsheet{border-radius:34px 34px 0 0!important}
 @media(min-width:700px){.modal-in{border-radius:34px!important}}
+/* iPhone : le contenu (Strong, explication) arrive après coup ; la zone déborde toujours d'1 px
+   pour que Safari la garde défilable dès l'ouverture */
+.vb-plein-in{min-height:calc(100% + 1px)}

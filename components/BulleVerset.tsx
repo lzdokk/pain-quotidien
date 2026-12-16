@@ -109,7 +109,7 @@ export default function BulleVerset({ anchor, children, onClose, plein = false }
       <div className="vbulle-fond" aria-hidden="true" />
       <div className="vbulle plein" ref={box} role="dialog" aria-modal="true"
            style={{ top: (zone?.top ?? 0), height: zone?.h ?? '100%', zIndex: 480 }}>
-        <div className="vbar-inline vb-in">{children}</div>
+        <div className="vbar-inline vb-in"><div className="vb-plein-in">{children}</div></div>
       </div>
     </>,
     document.body

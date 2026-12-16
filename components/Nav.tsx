@@ -74,23 +74,25 @@ export default function Nav(_props: { user?: any }) {
       if (!saisie()) hMax = Math.max(hMax, window.innerHeight);
     };
     const appli = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+    // Un seul essai par fermeture du clavier : jamais pendant un geste (sinon le défilement se bloque).
+    let essai = 0;
     const debloquer = () => {
-      if (!appli || saisie() || window.innerHeight >= hMax - 4) return;
+      if (!appli || essai <= 0 || saisie() || window.innerHeight >= hMax - 4) return;
+      essai--;
       const x = window.scrollX, y = window.scrollY, b = document.body;
       b.style.display = 'none'; void b.offsetHeight; b.style.display = '';
       window.scrollTo(x, y); recaler();
     };
     const timers: number[] = [];
     const apresSaisie = () => {
-      timers.forEach(clearTimeout); timers.length = 0;
-      [140, 420, 900].forEach(ms => timers.push(window.setTimeout(() => { if (!saisie()) { window.scrollTo(window.scrollX, window.scrollY); debloquer(); recaler(); } }, ms)));
+      timers.forEach(clearTimeout); timers.length = 0; essai = 2;
+      [450, 1000].forEach(ms => timers.push(window.setTimeout(() => { if (!saisie()) { window.scrollTo(window.scrollX, window.scrollY); debloquer(); recaler(); } }, ms)));
     };
     const surResize = () => { noter(); recaler(); };
-    const surVisible = () => { if (document.visibilityState === 'visible') setTimeout(debloquer, 200); };
+    const surVisible = () => { if (document.visibilityState === 'visible') { essai = 1; setTimeout(debloquer, 200); } };
     vv.addEventListener('resize', surResize);
     window.addEventListener('resize', surResize);
     document.addEventListener('visibilitychange', surVisible);
-    document.addEventListener('touchstart', debloquer, { passive: true });
     vv.addEventListener('scroll', recaler);
     window.addEventListener('orientationchange', apresSaisie);
     document.addEventListener('focusout', apresSaisie);
@@ -101,7 +103,6 @@ export default function Nav(_props: { user?: any }) {
       vv.removeEventListener('resize', surResize);
       window.removeEventListener('resize', surResize);
       document.removeEventListener('visibilitychange', surVisible);
-      document.removeEventListener('touchstart', debloquer);
       vv.removeEventListener('scroll', recaler);
       window.removeEventListener('orientationchange', apresSaisie);
       document.removeEventListener('focusout', apresSaisie);
