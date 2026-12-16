@@ -604,3 +604,24 @@ html[data-mode="soir"] .retour-pill{color:#0E141A}
 .at-vk .at-chips{margin-top:0}
 .at-vk .chip.on,.at-sel .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 html[data-mode="soir"] .at-vk .chip.on,html[data-mode="soir"] .at-sel .chip.on{color:#0E141A}
+
+/* ══ Bulle d'un verset : 4 gestes + « Plus d'options » qui se déroule ══ */
+.vt-plus{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 0;padding:10px 12px;border:0;border-radius:14px;
+ background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--accent);font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.vt-plus-chev{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+.vt-plus.on .vt-plus-chev{transform:translateY(2px) rotate(-135deg)}
+.vt-menu{margin-top:6px;border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:hidden;animation:ssIn .18s var(--ease)}
+.vt-li{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);
+ font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+.vt-li:first-child{border-top:0}
+.vt-li:active{background:var(--surface-2)}
+.vt-li-ic{flex:none;width:24px;height:24px;display:grid;place-items:center;color:var(--accent)}
+.vt-li-ic svg{width:20px;height:20px}
+.vt-li-s{font-size:16px;font-weight:700;line-height:1}
+.vt-li-t{flex:1;min-width:0}
+.vt-li.on .vt-li-t{color:var(--accent);font-weight:600}
+.vt-li-ok{color:var(--accent);font-weight:700}
+.vt-menu-sep{height:6px;background:var(--surface-2)}
+.vt-menu-extra{border-top:1px solid var(--line);padding:10px 10px 12px}
+.vt-menu-extra .vt-chap{margin:0;padding:0;border:0}
+.vt-plus.vt-plus{flex-direction:row;min-height:0;height:auto;padding:9px 12px;line-height:1.2}

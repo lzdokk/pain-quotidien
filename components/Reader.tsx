@@ -338,6 +338,18 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     return () => window.removeEventListener('pq-mediter', on);
   }); // eslint-disable-line react-hooks/exhaustive-deps
   /** Les outils du CHAPITRE (méditation guidée, Bible d'étude, mots clés), rangés au même endroit que ceux du verset. */
+  /** Fermer la bulle d'un verset : ses outils ouverts (explication, Strong, comparaison) se ferment avec. */
+  const fermerBulle = () => {
+    setSel(null); setEditing(false); setCmp(null);
+    if (!deep) setWbw(null);
+    setExplain(x => (x?.kind === 'v' ? null : x));
+  };
+  // Un autre verset touché : les outils du précédent se referment (ils vivent dans sa bulle).
+  useEffect(() => {
+    setCmp(c => (c === sel ? c : null));
+    setExplain(x => (x?.kind === 'v' && x.verse !== sel ? null : x));
+    if (!deep) setWbw(w => (w === sel ? w : null));
+  }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
   const outilsChapitre = (avant?: () => void) => (
     <div className="vt-chap">
       <span className="vt-chap-k">Tout le chapitre · {bookName} {chapter}</span>
@@ -1374,7 +1386,9 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
            verses.map(v => {
              const c = hl[key(v.verse)];
              const tt = titresVs.get(v.verse);
-             const showExplain = explain?.kind === 'v' && explain.verse === v.verse;
+             // Verset ouvert dans la bulle : l'explication, le Strong et la comparaison s'affichent DANS la bulle.
+             const dansBulle = sel === v.verse && !compareWith;
+             const showExplain = explain?.kind === 'v' && explain.verse === v.verse && !dansBulle;
              return (
                <Fragment key={v.verse}>
                  {tt?.map((t, i) => <h3 key={i} className="pericope">{t}</h3>)}
@@ -1397,11 +1411,11 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                    <Explain book={book} chapter={chapter} verse={v.verse} bookName={bookName}
                             text={v.text} inline onClose={() => setExplain(null)} onGoto={go} />
                  )}
-                 {wbw === v.verse && (
+                 {wbw === v.verse && !dansBulle && (
                    <WordByWord book={book} chapter={chapter} verse={v.verse} prefer={deep ? 'grec' : undefined}
                                frText={v.text} onClose={() => setWbw(null)} />
                  )}
-                 {cmp === v.verse && (
+                 {cmp === v.verse && !dansBulle && (
                    <Compare book={book} chapter={chapter} verse={v.verse}
                             refLabel={`${bookName} ${chapter}.${v.verse}`} onClose={() => setCmp(null)} />
                  )}
@@ -1461,15 +1475,15 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         if (!sv) return null;
         const sug = suggestTheme(sv.text);
         return (
-          <BulleVerset anchor={`v-${s}`} onClose={() => { setSel(null); setEditing(false); }}>
+          <BulleVerset anchor={`v-${s}`} onClose={fermerBulle}>
             <VerseTools refLabel={`${bookName} ${chapter}.${s}`} text={sv.text} color={hl[key(s)] ?? 0}
                         onShare={() => setImgShare({ text: sv.text, ref: `${bookName} ${chapter}.${s}`, v: s })}
                         suggestion={sug} hasNote={!!noteFor(s)} multiOn={multi.has(s)}
                         open={{ note: editing, strong: wbw === s, compare: cmp === s, explain: explain?.kind === 'v' && explain.verse === s }}
-                        onClose={() => { setSel(null); setEditing(false); }}
+                        onClose={fermerBulle}
                         onColor={c => setColor(s, c)}
                         onNote={() => setEditing(e => !e)}
-                        onExplain={() => setExplain({ kind: 'v', verse: s })}
+                        onExplain={() => setExplain(explain?.kind === 'v' && explain.verse === s ? null : { kind: 'v', verse: s })}
                         onStrong={() => setWbw(wbw === s ? null : s)}
                         onCompare={() => setCmp(cmp === s ? null : s)}
                         onMulti={() => toggleMulti(s)}
@@ -1490,6 +1504,12 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                   <button className="btn primary" onClick={() => saveNote(s)}>Enregistrer dans mon carnet</button>
                 </div>
               </div>
+            )}
+            {wbw === s && <WordByWord book={book} chapter={chapter} verse={s} prefer={deep ? 'grec' : undefined} frText={sv.text} onClose={() => setWbw(null)} />}
+            {cmp === s && <Compare book={book} chapter={chapter} verse={s} refLabel={`${bookName} ${chapter}.${s}`} onClose={() => setCmp(null)} />}
+            {explain?.kind === 'v' && explain.verse === s && (
+              <Explain book={book} chapter={chapter} verse={s} bookName={bookName} text={sv.text} inline
+                       onClose={() => setExplain(null)} onGoto={go} />
             )}
           </BulleVerset>
         );
