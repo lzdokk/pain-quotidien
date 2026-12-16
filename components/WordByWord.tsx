@@ -57,18 +57,27 @@ export default function WordByWord({ book, chapter, verse, frText, prefer, onClo
   const [loadingEntry, setLoadingEntry] = useState(false);
   const [allRefs, setAllRefs] = useState(false);
 
+  const [echec, setEchec] = useState(false);
+  const [essai, setEssai] = useState(0);
   useEffect(() => {
     let alive = true;
     (async () => {
-      setWords(null); setOpen(null); setEntry(null);
-      try {
-        const r = await aiFetch(`/api/verse-words?book=${book}&chapter=${chapter}&verse=${verse}${nt && src === 'grec' ? '&src=grec' : ''}&v=2`); // v=2 : mot à mot réaligné (ignore l'ancien cache)
-        const j = await r.json();
-        if (alive) { setWords(j.words ?? []); setLine(j.line ?? ''); setComplete(j.complete !== false); }
-      } catch { if (alive) setWords([]); }
+      setWords(null); setOpen(null); setEntry(null); setEchec(false);
+      // La 1re ouverture d'un verset prépare son mot à mot (quelques secondes) : si la réponse
+      // n'arrive pas, on réessaie tout seul avant d'afficher « Réessayer » (jamais « pas de données »).
+      for (let k = 0; k < 3 && alive; k++) {
+        try {
+          const r = await aiFetch(`/api/verse-words?book=${book}&chapter=${chapter}&verse=${verse}${nt && src === 'grec' ? '&src=grec' : ''}&v=2`); // v=2 : mot à mot réaligné (ignore l'ancien cache)
+          if (!r.ok) throw new Error(String(r.status));
+          const j = await r.json();
+          if (alive) { setWords(j.words ?? []); setLine(j.line ?? ''); setComplete(j.complete !== false); }
+          return;
+        } catch { await new Promise(ok => setTimeout(ok, 2500 * (k + 1))); }
+      }
+      if (alive) setEchec(true);
     })();
     return () => { alive = false; };
-  }, [book, chapter, verse, src]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [book, chapter, verse, src, essai]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rtl = (words?.[0]?.lang) === 'hebreu';
   const active = open !== null ? words?.find(w => w.position === open) ?? null : null;
@@ -115,7 +124,13 @@ export default function WordByWord({ book, chapter, verse, frText, prefer, onClo
       <div className="msub">Strong · mot à mot</div>
 
 
-      {words === null ? <p className="empty">Chargement…</p> :
+      {echec ? (
+        <div className="empty">
+          <p style={{ margin: '0 0 10px' }}>Le mot à mot de ce verset n’a pas pu se préparer (connexion lente ?).</p>
+          <button className="btn sm primary" onClick={() => setEssai(x => x + 1)}>Réessayer</button>
+        </div>
+      ) :
+       words === null ? <p className="empty">Préparation du mot à mot… (la première fois, quelques secondes)</p> :
        words.length === 0 ? <p className="empty">Ce verset n&rsquo;a pas encore de données mot à mot.</p> :
        <>
          {/* 1. Le verset français : toucher un mot souligné */}

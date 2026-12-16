@@ -153,7 +153,7 @@ export async function GET(req: NextRequest) {
   // Traduction francaise en contexte : en cache, sinon generee (cle Gemini du lecteur ou admin).
   let ctx: string[] | null = words.every((w: any) => w.gloss_fr) ? words.map((w: any) => w.gloss_fr) : null;
   // Généré à la demande pour tout lecteur (sa clé si elle existe, sinon le pool du site), une seule fois.
-  const access = ctx ? null : ((await aiAccess(req)) ?? { admin: false, user: null });
+  const access = ctx ? null : ((await aiAccess(req).catch(() => null)) ?? { admin: false, user: null });
   if (!ctx && access) {
     try { ctx = await translateVerse(book, chapter, verse, words, undefined, access.userKey); } catch { ctx = null; }
   }
