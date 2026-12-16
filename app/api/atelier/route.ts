@@ -7,7 +7,7 @@ import { admin } from '@/lib/supabase/admin';
 import { polishDeep } from '@/lib/accents';
 import {
   ThemesSchema, THEMES_GEMINI, THEMES_SYSTEM, AideSchema, AIDE_GEMINI, AIDE_SYSTEM, ETAPES_ATELIER,
-  PartageSchema, PARTAGE_GEMINI, PARTAGE_SYSTEM, cibleDuree, PlanSchema, PLAN_GEMINI, PLAN_SYSTEM
+  PartageSchema, PARTAGE_GEMINI, PARTAGE_SYSTEM, cibleDuree, CourtSchema, COURT_GEMINI, COURT_SYSTEM, PlanSchema, PLAN_GEMINI, PLAN_SYSTEM
 } from '@/lib/prompts/atelier';
 
 export const maxDuration = 120;
@@ -85,6 +85,17 @@ export async function POST(req: NextRequest) {
           pistes.forEach((d: any, i: number) => { if (tP[i]) d.citation = tP[i]; });
         } catch { /* on garde le message tel quel */ }
       }
+      return NextResponse.json(res);
+    }
+    if (b.mode === 'court') {
+      const chap = !!b.chapitre;
+      const user = [`${chap ? 'CHAPITRE ENTIER' : 'TEXTE BIBLIQUE'} (${court(b.ref, 120)}) : ${court(b.texte, chap ? 7000 : 2500)}`, `PUBLIC : ${court(b.public, 80) || 'un ami'}`,
+        `SA MÉDITATION : ${court(b.notes, 2500) || '(rien d’écrit : pars du texte)'}`].join('\n');
+      const { data } = await callJSON(CourtSchema, { system: COURT_SYSTEM, user, responseSchema: COURT_GEMINI, maxTokens: 3000, temperature: 0.6, userKey: access.userKey });
+      const res: any = polishDeep(data, { gloss: false });
+      // Chapitre entier : le verset clé choisi, écrit en entier depuis la Bible.
+      if (chap && res.cle) { try { res.cle_texte = await texteDe(String(res.cle)); } catch {} }
+      if (!chap) res.cle = '';
       return NextResponse.json(res);
     }
     if (b.mode === 'plan') {

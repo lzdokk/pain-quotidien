@@ -12,6 +12,7 @@ import VerseShareButton from './VerseShareButton';
 import Explain from './Explain';
 import Pli from './Pli';
 import BookLoader from './BookLoader';
+import PartageParabole from './PartageParabole';
 import { aiFetch, openAiSetup } from '@/lib/ai-key';
 import { rich } from '@/lib/rich';
 import { plainText } from '@/lib/meditation-text';
@@ -222,6 +223,10 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
         </Pli>
         <Pli ouvert={false} className="md-card mp-card" n={4} fait={!!(e.pra ?? '').trim()} titre="Aujourd’hui" apercu={(e.pra ?? '').trim() || 'Je le vis et je le redis à quelqu’un'}>
           {champ({ k: 'pra', n: 1, label: <><b>J&rsquo;y pense pendant la journée</b>, je le redis à quelqu&rsquo;un et j&rsquo;obéis</>, ph: 'Aujourd’hui, je… / Je le redirai à…' })}
+        </Pli>
+        <Pli ouvert={false} className="md-card mp-card" titre="Partager ce verset" apercu="Une petite parabole et un court message, selon la personne">
+          <PartageParabole cle={key} refLabel={refLabel} texte={text}
+                           notes={[e.note, e.per, e.pra].map(x => String(x ?? '').trim()).filter(Boolean).join('\n')} />
         </Pli>
         {micMsg && <p className="ix-meta" style={{ marginTop: 6 }}>{micMsg}</p>}
 

@@ -750,3 +750,11 @@ html[data-mode="soir"] .at-deroule b{color:#0E141A}
 .at-trans{font-size:14px!important;color:var(--accent)!important;font-weight:600;margin-top:8px!important}
 .at-conseils{margin-top:16px;padding:14px 18px;border-radius:24px;background:var(--accent-soft)}
 .at-conseils ul{margin:4px 0 0;padding-left:18px}.at-conseils li{margin:4px 0;font-size:14.5px;line-height:1.6}
+
+/* ══ Partager un verset / un chapitre médité ══ */
+.pp .pp-chips{margin-top:8px}
+.pp-res{margin-top:16px}
+.pp-res .at-msg-t{font-size:24px}
+.pp-p{font-size:15.5px;line-height:1.7;color:var(--ink-2);margin:0 0 10px}
+.pp-res .at-msg-v{margin-top:6px}
+.pp-res .at-msg-par,.pp-res .at-msg-fin{background:var(--surface)}

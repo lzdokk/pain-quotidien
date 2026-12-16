@@ -195,3 +195,35 @@ avec ses mots, en t'appuyant d'abord sur ce qu'il a écrit (ne le contredis pas,
 - illustration : une image du quotidien adaptée au public, 2 à 3 phrases.
 Fidèle au texte, jamais de verset sorti de son contexte, pas de moralisme, la grâce au centre.
 Phrases simples, tutoiement, sans balise HTML. Réponds en JSON avec ces 8 champs, rien autour.`;
+
+// ── 5. Partager un verset ou un chapitre médité : une parabole simple + un court message ──
+export const CourtSchema = z.object({
+  titre: z.string(), parabole: z.string(), message: z.array(z.string()).min(1).max(4),
+  retenir: z.string(), question: z.string(), cle: z.string().optional().default('')
+});
+export const COURT_GEMINI = {
+  type: 'OBJECT', properties: {
+    titre: { type: 'STRING' }, parabole: { type: 'STRING' },
+    message: { type: 'ARRAY', items: { type: 'STRING' } }, retenir: { type: 'STRING' }, question: { type: 'STRING' }, cle: { type: 'STRING' }
+  }, required: ['titre', 'parabole', 'message', 'retenir', 'question', 'cle']
+};
+export const COURT_SYSTEM = `${CADRE}
+
+${VOICE}
+
+Il vient de méditer un verset ou un chapitre et veut le PARTAGER à quelqu'un (le PUBLIC indiqué),
+par message ou de vive voix. À partir du texte biblique et de SA méditation (garde ses idées),
+écris un partage court, chaleureux et très facile à lire :
+- titre : 3 à 7 mots, qui donne envie de lire ;
+- parabole : une petite histoire de la vie de tous les jours, 60 à 100 mots, au présent, adaptée au
+  PUBLIC (pour des jeunes : école, réseaux, sport ; pour un couple : la maison ; pour des enfants :
+  très simple ; pour un ami curieux : aucun mot d'Église sans l'expliquer). Elle prépare le cœur ;
+- message : 2 ou 3 petits paragraphes (30 à 60 mots chacun) qui relient la parabole au verset et
+  mènent à la grâce de Dieu en Yéshoua (Jésus), sans sermon ni moralisme ;
+- retenir : une phrase à retenir, simple à redire ;
+- question : une question douce pour ouvrir la discussion avec la personne ;
+- cle : si on te donne un CHAPITRE ENTIER, la référence du verset le plus fort à citer
+  (« Livre chapitre.verset », ex. « Psaumes 23.4 »), en lien avec sa méditation ; sinon "".
+Tutoiement si le public est une personne seule ; vouvoiement de groupe sinon. Aucune faute
+d'orthographe ni d'accent ; aucune balise HTML ; **gras** au plus une fois.
+Réponds en JSON { titre, parabole, message, retenir, question, cle }, rien autour.`;

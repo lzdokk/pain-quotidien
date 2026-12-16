@@ -9,6 +9,7 @@ import { noterMedite } from '@/lib/med-index';
 import { ajouter, entrees, abonner, etiquetteVersets, type EntreeSuivi } from '@/lib/suivi-carnet';
 import NeedKey from './NeedKey';
 import R from './R';
+import PartageParabole from './PartageParabole';
 import Pli from './Pli';
 import { brut } from '@/lib/brut';
 import { useSuivi } from './EtudierProgress';
@@ -294,7 +295,16 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
                      ph="Aujourd’hui, je… / Je le redirai à…" onChange={v => maj({ pra: v })} />
             </Pli>
 
+            <Pli className="md-card" ouvert={false} titre="Partager ce chapitre" apercu="Une petite parabole et un court message, selon la personne">
+              <PartageParabole cle={`chap-${book}-${chapter}`}
+                               refLabel={choisis.length ? `${bookName} ${chapter}.${etiquetteVersets(choisis)}` : `${bookName} ${chapter}`}
+                               chapitre={!choisis.length}
+                               texte={choisis.length ? choisis.map(([, t]) => t).join(' ') : verses.map(v => `${v.verse} ${v.text}`).join(' ')}
+                               notes={[b.per, b.pra, ...Object.values(b.r)].map(x => String(x ?? '').trim()).filter(Boolean).join('\n')} />
+            </Pli>
+
             <p className="md-priv">Brouillon gardé sur cet appareil jusqu&rsquo;à la validation. Le carnet est privé et synchronisé avec ton compte.</p>
+
             <div className="md-foot">
               <button className="btn primary md-valider" disabled={!rempli} onClick={valider}>Valider · ajouter au carnet</button>
               <button className="linkbtn" onClick={onCarnet}>Mon carnet{nb ? ` (${nb})` : ''} ›</button>
