@@ -470,7 +470,7 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
           <div className="card pad at-cadre">
             <h4>Pour qui, et combien de temps ?</h4>
             <p className="ix-meta">Le message s’adapte : mots simples ou plus bibliques, et le nombre de points selon le temps que tu as.</p>
-            <div className="at-chips">{PUBLICS.map(p => <button key={p} className={`chip${e.public === p ? ' on' : ''}`} onClick={() => garder({ public: e.public === p ? '' : p })}>{p}</button>)}</div>
+            <div className="at-chips">{PUBLICS.map(p => <button key={p} aria-pressed={e.public === p} className={`chip${e.public === p ? ' on' : ''}`} onClick={() => garder({ public: e.public === p ? '' : p })}>{p}</button>)}</div>
             <div className="at-durees" role="radiogroup" aria-label="Temps disponible">
               {DUREES.map(d => (
                 <button key={d} role="radio" aria-checked={(e.duree ?? 15) === d} className={`at-duree${(e.duree ?? 15) === d ? ' on' : ''}`} onClick={() => garder({ duree: d })}>

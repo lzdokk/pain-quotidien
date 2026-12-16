@@ -714,3 +714,11 @@ html[data-mode="soir"] .at-msg-n{color:#0E141A}
 .chip.at-autres{color:var(--accent);border-style:dashed}
 .at-sug-wrap{position:relative;flex:1 1 200px;min-width:0;display:flex}
 .at-sug-wrap .field{flex:1;min-width:0}
+
+/* ══ Choix bien visibles (public, thèmes…) : bulle pleine + coche ══ */
+.at-cadre .chip.on,.at-chips .chip.on{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;
+ box-shadow:0 8px 18px -8px var(--accent);transform:scale(1.03)}
+.at-cadre .chip.on::before,.at-chips .chip.on::before{content:'✓';margin-right:6px;font-weight:800}
+html[data-mode="soir"] .at-cadre .chip.on,html[data-mode="soir"] .at-chips .chip.on{color:#0E141A!important}
+.at-cadre .chip,.at-chips .chip{transition:background .2s,color .2s,transform .2s var(--spring,ease-out),box-shadow .2s}
+.at-cadre .chip:focus:not(.on),.at-chips .chip:focus:not(.on){outline:none;box-shadow:none}
