@@ -20,8 +20,12 @@ import { exporterPdf, exporterWord } from '@/lib/message-export';
  */
 type Passage = PassageMsg;
 type Notes = { observer: string; profondeur: string; echos: string; idee: string; constat: string; eclairage: string; esperance: string; illustration: string };
-type Point = { titre: string; verset: string; texte: string; image: string; citation?: string };
-type Msg = { titre: string; theme: string; verset: string; parabole: string; points: Point[]; conclusion: string };
+type Piste = { type: string; texte: string; ref?: string; citation?: string };
+type Point = { titre: string; verset: string; texte: string; image: string; citation?: string; minutes?: number; developper?: Piste[]; transition?: string };
+type Msg = { titre: string; theme: string; verset: string; parabole: string; points: Point[]; conclusion: string;
+  min_parabole?: number; min_conclusion?: number; conseils?: string[] };
+const PISTE: Record<string, string> = { verset: 'Lire', histoire: 'Raconter', question: 'Demander', explication: 'Expliquer' };
+const mn = (x?: number) => (x && x > 0 ? `${Math.round(x)} min` : '');
 /** partage : ancien format (texte suivi) ; message : prédication structurée. */
 type Res = { solide: string[]; vigilance: string[]; partage?: string; message?: Msg };
 /** Le message en texte simple (partage, copie, Notes). */
@@ -527,8 +531,15 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                         <span dangerouslySetInnerHTML={{ __html: joli(vc ? vc[1] : m.verset) }} />
                         {vc && <span className="at-msg-vr">{ref(vc[2])}</span>}
                       </blockquote>
+                      {(m.min_parabole || m.points.some(p => p.minutes)) && (
+                        <div className="at-deroule" aria-label="Déroulé du message">
+                          {mn(m.min_parabole) && <span><b>Parabole</b>{mn(m.min_parabole)}</span>}
+                          {m.points.map((p, i) => mn(p.minutes) && <span key={i}><b>{i + 1}</b>{mn(p.minutes)}</span>)}
+                          {mn(m.min_conclusion) && <span><b>Fin</b>{mn(m.min_conclusion)}</span>}
+                        </div>
+                      )}
                       <div className="at-msg-par">
-                        <span className="at-msg-k">La parabole</span>
+                        <span className="at-msg-k">La parabole {mn(m.min_parabole) && <i>· {mn(m.min_parabole)}</i>}</span>
                         {m.parabole.split(/\n+/).filter(Boolean).map((t, j) => <p key={j} dangerouslySetInnerHTML={{ __html: joli(t) }} />)}
                       </div>
                       <ol className="at-msg-pts">
@@ -536,18 +547,40 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                           <li key={i}>
                             <span className="at-msg-n">{i + 1}</span>
                             <div>
-                              <h4>{pt.titre} {pt.verset && ref(pt.verset)}</h4>
+                              <h4>{pt.titre} {pt.verset && ref(pt.verset)} {mn(pt.minutes) && <span className="at-min">{mn(pt.minutes)}</span>}</h4>
                               {pt.citation && <blockquote className="at-msg-cit">« {pt.citation} »</blockquote>}
                               {pt.texte.split(/\n+/).filter(Boolean).map((t, j) => <p key={j} dangerouslySetInnerHTML={{ __html: joli(t) }} />)}
                               {pt.image && <p className="at-msg-img" dangerouslySetInnerHTML={{ __html: joli(pt.image) }} />}
+                              {!!pt.developper?.length && (
+                                <div className="at-dev">
+                                  <span className="at-msg-k">Pour développer</span>
+                                  {pt.developper.map((d, j) => (
+                                    <div key={j} className="at-dev-i">
+                                      <span className={`at-dev-t at-dev-${d.type}`}>{PISTE[d.type] ?? 'Idée'}</span>
+                                      <div>
+                                        {d.type === 'verset' && d.ref && <div style={{ marginBottom: 4 }}>{ref(d.ref)}</div>}
+                                        {d.citation && <p className="at-dev-cit">« {d.citation} »</p>}
+                                        <p dangerouslySetInnerHTML={{ __html: joli(d.texte) }} />
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              {pt.transition && i < m.points.length - 1 && <p className="at-trans">→ {pt.transition}</p>}
                             </div>
                           </li>
                         ))}
                       </ol>
                       <div className="at-msg-fin">
-                        <span className="at-msg-k">Ce que la parabole nous dit</span>
+                        <span className="at-msg-k">Ce que la parabole nous dit {mn(m.min_conclusion) && <i>· {mn(m.min_conclusion)}</i>}</span>
                         <p dangerouslySetInnerHTML={{ __html: joli(m.conclusion) }} />
                       </div>
+                      {!!m.conseils?.length && (
+                        <div className="at-conseils">
+                          <span className="at-msg-k">Conseils pour le dire</span>
+                          <ul>{m.conseils.map((c, j) => <li key={j} dangerouslySetInnerHTML={{ __html: joli(c) }} />)}</ul>
+                        </div>
+                      )}
                     </div>
                   );
                 })() : (e.res.partage ?? '').split(/\n+/).filter(Boolean).map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: joli(p) }} />)}

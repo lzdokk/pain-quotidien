@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
         `3. IDÉE CENTRALE : ${court(n.idee, 300)}`, `4. CONSTAT HUMAIN : ${court(n.constat, 800)}`, `   ÉCLAIRAGE DU TEXTE : ${court(n.eclairage, 800)}`,
         `   ESPÉRANCE ET APPLICATION : ${court(n.esperance, 800)}`, `5. IMAGE CONCRÈTE : ${court(n.illustration, 600)}`
       ].join('\n');
-      const { data } = await callJSON(PartageSchema, { system: PARTAGE_SYSTEM, user, responseSchema: PARTAGE_GEMINI, maxTokens: [30, 45].includes(Number(b.duree)) ? 9000 : 6000, temperature: 0.5, timeoutMs: 100_000, userKey: access.userKey });
+      const { data } = await callJSON(PartageSchema, { system: PARTAGE_SYSTEM, user, responseSchema: PARTAGE_GEMINI, maxTokens: [30, 45].includes(Number(b.duree)) ? 14000 : 9000, temperature: 0.5, timeoutMs: 100_000, userKey: access.userKey });
       // Orthographe et accents relus, puis chaque verset écrit EN ENTIER depuis la Bible (Segond 1910).
       const res: any = polishDeep(data, { gloss: false });
       const msg = res.message;
@@ -79,6 +79,10 @@ export async function POST(req: NextRequest) {
           const [tCle, ...tPts] = await Promise.all([cle ? texteDe(cle) : Promise.resolve(''), ...msg.points.map((p: any) => texteDe(String(p.verset ?? '')))]);
           if (tCle) msg.verset = `« ${tCle} » (${cle.trim()})`;
           msg.points.forEach((p: any, i: number) => { if (tPts[i]) p.citation = tPts[i]; });
+          // Versets à lire pour développer : écrits en entier eux aussi.
+          const pistes = msg.points.flatMap((p: any) => (p.developper ?? []).filter((d: any) => d.type === 'verset' && d.ref));
+          const tP = await Promise.all(pistes.map((d: any) => texteDe(String(d.ref))));
+          pistes.forEach((d: any, i: number) => { if (tP[i]) d.citation = tP[i]; });
         } catch { /* on garde le message tel quel */ }
       }
       return NextResponse.json(res);

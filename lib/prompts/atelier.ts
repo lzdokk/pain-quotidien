@@ -62,10 +62,17 @@ Réponds en JSON { "pistes": [...] }, rien autour.`;
 // Le message est rendu comme une prédication d'église : un titre, un thème, un verset clé,
 // une parabole simple d'ouverture, 3 à 6 points bien définis, puis la conclusion qui
 // révèle le sens de la parabole.
-const PointSchema = z.object({ titre: z.string(), verset: z.string(), texte: z.string(), image: z.string() });
+// « Pour développer » : ce qui permet au prédicateur de TENIR le temps prévu (versets à lire,
+// histoire, question à l'assemblée, explication), adapté au public.
+const PisteSchema = z.object({ type: z.string(), texte: z.string(), ref: z.string().optional().default('') });
+const PointSchema = z.object({
+  titre: z.string(), verset: z.string(), texte: z.string(), image: z.string(),
+  minutes: z.number().optional(), developper: z.array(PisteSchema).optional().default([]), transition: z.string().optional().default('')
+});
 export const MessageSchema = z.object({
   titre: z.string(), theme: z.string(), verset: z.string(), parabole: z.string(),
-  points: z.array(PointSchema).min(3).max(6), conclusion: z.string()
+  points: z.array(PointSchema).min(3).max(6), conclusion: z.string(),
+  min_parabole: z.number().optional(), min_conclusion: z.number().optional(), conseils: z.array(z.string()).optional().default([])
 });
 export const PartageSchema = z.object({
   solide: z.array(z.string()).min(1).max(5),
@@ -78,11 +85,18 @@ export const PARTAGE_GEMINI = {
     vigilance: { type: 'ARRAY', items: { type: 'STRING' } },
     message: { type: 'OBJECT', properties: {
       titre: { type: 'STRING' }, theme: { type: 'STRING' }, verset: { type: 'STRING' }, parabole: { type: 'STRING' },
+      min_parabole: { type: 'NUMBER' },
       points: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
-        titre: { type: 'STRING' }, verset: { type: 'STRING' }, texte: { type: 'STRING' }, image: { type: 'STRING' } },
-        required: ['titre', 'verset', 'texte', 'image'] } },
-      conclusion: { type: 'STRING' }
-    }, required: ['titre', 'theme', 'verset', 'parabole', 'points', 'conclusion'] }
+        titre: { type: 'STRING' }, verset: { type: 'STRING' }, texte: { type: 'STRING' }, image: { type: 'STRING' },
+        minutes: { type: 'NUMBER' },
+        developper: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+          type: { type: 'STRING', enum: ['verset', 'histoire', 'question', 'explication'] }, texte: { type: 'STRING' }, ref: { type: 'STRING' } },
+          required: ['type', 'texte', 'ref'] } },
+        transition: { type: 'STRING' } },
+        required: ['titre', 'verset', 'texte', 'image', 'minutes', 'developper', 'transition'] } },
+      conclusion: { type: 'STRING' }, min_conclusion: { type: 'NUMBER' },
+      conseils: { type: 'ARRAY', items: { type: 'STRING' } }
+    }, required: ['titre', 'theme', 'verset', 'parabole', 'min_parabole', 'points', 'conclusion', 'min_conclusion', 'conseils'] }
   }, required: ['solide', 'vigilance', 'message']
 };
 export const PARTAGE_SYSTEM = `${CADRE}
@@ -114,6 +128,21 @@ On te donne ses notes de préparation sur un ou plusieurs passages (parfois de l
        · image : une seule phrase, une petite comparaison du quotidien qui rend le point évident ;
    - conclusion : 3 à 5 phrases : on revient à la parabole et on dit enfin ce qu'elle signifie,
      puis la grâce de Dieu en Yéshoua (Jésus) et une invitation concrète et douce.
+   POUR TENIR LE TEMPS (c'est un guide pour le prédicateur, pas un texte à lire d'une traite) :
+   - minutes : pour chaque point, le temps à y passer ; min_parabole et min_conclusion aussi ;
+     la somme fait la DURÉE ;
+   - developper : pour chaque point, le nombre de pistes donné par la DURÉE, chacune concrète et
+     prête à l'emploi, adaptée au PUBLIC :
+       · type « verset » : un autre passage à lire et commenter (ref = « Livre chapitre.verset »,
+         texte = ce qu'il faut en faire ressortir en 1 ou 2 phrases) ;
+       · type « histoire » : une histoire vraie de la vie courante ou un témoignage à raconter,
+         décrit en 2 ou 3 phrases (pour des jeunes : école, réseaux, sport ; pour des couples : la
+         maison ; pour des enfants : très simple) ;
+       · type « question » : une question à poser à l'assemblée pour la faire réfléchir ;
+       · type « explication » : un point du texte à expliquer (contexte, mot hébreu, coutume) ;
+       ref vide sauf pour « verset » ;
+   - transition : une phrase pour passer naturellement au point suivant (vide pour le dernier) ;
+   - conseils : 2 ou 3 conseils pratiques pour bien le dire (pause, regard, ton, objet à montrer…).
    Le PUBLIC décide du vocabulaire et des images (un ami curieux : aucun mot d'Église sans
    l'expliquer ; des jeunes : des images de leur vie ; une assemblée : un ton de prédication).
    La DURÉE décide de la longueur : le message doit tenir dans ce temps, parlé à voix posée.
@@ -135,7 +164,8 @@ export function cibleDuree(min?: number): string {
     45: ['6 points', '200 à 260 mots', '330 à 400 mots par point', '150 à 200 mots']
   };
   const [p, par, tx, fin] = t[d];
-  return `DURÉE : ${d} minutes → ${p} ; parabole ${par} ; texte ${tx} ; conclusion ${fin}.`;
+  const pistes: Record<number, string> = { 5: '1 piste', 10: '2 pistes', 15: '2 ou 3 pistes', 20: '3 pistes', 30: '3 ou 4 pistes', 45: '4 ou 5 pistes' };
+  return `DURÉE : ${d} minutes → ${p} ; parabole ${par} ; texte ${tx} ; conclusion ${fin} ; « developper » : ${pistes[d]} par point.`;
 }
 
 // ── 4. Brouillon : proposer un plan (une étape ou tout le message) ──

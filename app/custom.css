@@ -733,3 +733,20 @@ html[data-mode="soir"] .at-cadre .chip.on,html[data-mode="soir"] .at-chips .chip
 .at-exp-pdf{background:#B5483C}
 .at-exp-doc{background:#2B579A;font-size:13px}
 .at-msg-cit{margin:0 0 10px;padding:10px 14px;border-radius:18px;background:var(--accent-soft);font-family:var(--serif);font-style:italic;font-size:15.5px;line-height:1.6;color:var(--ink)}
+
+/* ══ Message : guide pour tenir le temps ══ */
+.at-deroule{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.at-deroule span{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 5px;border-radius:999px;background:var(--surface-2);font-size:12.5px;color:var(--ink-2);font-weight:600}
+.at-deroule b{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--accent);color:#fff;display:inline-grid;place-items:center;font-size:11.5px}
+html[data-mode="soir"] .at-deroule b{color:#0E141A}
+.at-msg-k i{font-style:normal;color:var(--ink-3);letter-spacing:0;text-transform:none;font-weight:600}
+.at-min{font-size:12px;font-weight:600;color:var(--ink-3);white-space:nowrap}
+.at-dev{margin:10px 0 6px;padding:12px 14px;border-radius:22px;border:1.5px dashed var(--accent-line);background:var(--surface)}
+.at-dev-i{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;margin-top:10px}
+.at-dev-t{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;background:var(--accent);white-space:nowrap;margin-top:2px}
+.at-dev-histoire{background:#B7793A}.at-dev-question{background:#6B7F4E}.at-dev-explication{background:#7A6A9A}
+.at-dev-i p{margin:0 0 4px!important;font-size:14.5px!important}
+.at-dev-cit{font-family:var(--serif);font-style:italic;color:var(--ink)!important}
+.at-trans{font-size:14px!important;color:var(--accent)!important;font-weight:600;margin-top:8px!important}
+.at-conseils{margin-top:16px;padding:14px 18px;border-radius:24px;background:var(--accent-soft)}
+.at-conseils ul{margin:4px 0 0;padding-left:18px}.at-conseils li{margin:4px 0;font-size:14.5px;line-height:1.6}
