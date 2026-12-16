@@ -8,6 +8,8 @@ import { TROIS_ID, TROIS_PLAN } from '@/lib/trois-plan';
 import { useSuivi } from './EtudierProgress';
 import { parcoursById } from '@/lib/parcours';
 import { getRemote } from '@/lib/etude-sync';
+import MesMessages from './MesMessages';
+import { listerMessages } from '@/lib/message-archive';
 
 /** Le parcours réellement suivi, comme dans Lire › Parcours (« Les 3 lectures » peut être gardé sur l'appareil). */
 function useParcoursActuel(plan: any) {
@@ -58,7 +60,9 @@ function Volet({ title, sub, count, children, defaultOpen = false }: {
   );
 }
 
-export default function Profile({ user, profile, plan, notes, highlights, conversations }: any) {
+export default function Profile({ user, profile, plan, notes, highlights, conversations, reglages, progression, partage }: any) {
+  const [nbMsg, setNbMsg] = useState<number | undefined>(undefined);
+  useEffect(() => { listerMessages().then(l => setNbMsg(l.length)).catch(() => {}); }, []);
   const [search, setSearch] = useState('');
   const [qSearch, setQSearch] = useState('');
   const [openQ, setOpenQ] = useState<string | null>(null);
@@ -107,45 +111,17 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
         <p className="lede">{user.email}</p>
       </header>
 
-      <div className="card pad">
-        <div className="mini"><strong>Parcours de lecture</strong><span>{pa.nom ?? 'Aucun parcours choisi'}</span></div>
-        {pa.nom && <div className="mini" style={{ marginTop: 10 }}><strong>Jour</strong><span>{pa.jour}{pa.total ? ` sur ${pa.total}` : ''}</span></div>}
-        {pa.etude && <div className="mini" style={{ marginTop: 10 }}><strong>Parcours d&rsquo;étude</strong><span>{pa.etude}</span></div>}
-        <a className="linkbtn" href="/lire?tab=parcours" style={{ display: 'inline-block', marginTop: 8, fontSize: 14 }}>Voir ou changer mes parcours ›</a>
-        <div className="mini" style={{ marginTop: 10 }}><strong>Jours d&rsquo;affilée</strong><span>{plan?.streak ?? 0}</span></div>
-
-        <div className="mini" style={{ marginTop: 18, alignItems: 'center' }}>
-          <strong>Rappel quotidien par email</strong>
-          <button className="btn sm" onClick={toggleReminder}
-                  style={{ background: reminder ? 'var(--accent)' : 'transparent',
-                           color: reminder ? '#fff' : 'var(--ink-2)',
-                           borderColor: reminder ? 'var(--accent)' : 'var(--line-2)' }}>
-            {reminder ? 'Activé' : 'Désactivé'}
-          </button>
-        </div>
-        {reminder && (
-          <div className="mini" style={{ marginTop: 12, alignItems: 'center' }}>
-            <strong>Heure du rappel</strong>
-            <select className="field" style={{ width: 'auto', padding: '6px 10px' }}
-                    value={hour} onChange={e => changeHour(Number(e.target.value))}>
-              {Array.from({ length: 24 }, (_, h) => (
-                <option key={h} value={h}>{String(h).padStart(2, '0')} h 00</option>
-              ))}
-            </select>
-          </div>
-        )}
-        <p className="fine" style={{ marginTop: 6 }}>
-          Un message à l&rsquo;heure choisie si tu n&rsquo;as pas encore lu, pour tenir ta série.
-          Heure de Paris.
-        </p>
-
-        <button className="btn" style={{ marginTop: 20 }}
-                onClick={async () => { await supabase.auth.signOut(); location.href = '/'; }}>
-          Se déconnecter
-        </button>
-      </div>
-
       <div className="volets">
+        <h2 className="prof-groupe">Mon activité</h2>
+        <Volet title="Mes messages" sub="Mes prédications et partages préparés" count={nbMsg}>
+          <MesMessages onCount={setNbMsg} />
+        </Volet>
+
+        <Volet title="Mes méditations" sub="Pain du jour, versets et chapitres médités">
+          <p className="empty" style={{ marginTop: 0 }}>Toutes tes méditations, rangées par date et par livre, avec une recherche.</p>
+          <a className="btn sm" href="/meditations">Ouvrir mes méditations ›</a>
+        </Volet>
+
         <Volet title="Mon carnet de bord" sub="Mes notes, par référence ou par mot" count={myNotes.length}>
           <input className="field" type="search" value={search}
                  onChange={e => setSearch(e.target.value)}
@@ -191,6 +167,53 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
               </div>
             ))}
           </div>
+        </Volet>
+
+        <h2 className="prof-groupe">Ma lecture</h2>
+        <Volet title="Ma progression" sub={pa.nom ? `${pa.nom} · jour ${pa.jour}${pa.total ? ` sur ${pa.total}` : ''}` : 'Chapitres lus, parcours, jours d’affilée'}>
+          <div className="mini"><strong>Parcours de lecture</strong><span>{pa.nom ?? 'Aucun parcours choisi'}</span></div>
+          {pa.nom && <div className="mini" style={{ marginTop: 10 }}><strong>Jour</strong><span>{pa.jour}{pa.total ? ` sur ${pa.total}` : ''}</span></div>}
+          {pa.etude && <div className="mini" style={{ marginTop: 10 }}><strong>Parcours d&rsquo;étude</strong><span>{pa.etude}</span></div>}
+          <div className="mini" style={{ marginTop: 10 }}><strong>Jours d&rsquo;affilée</strong><span>{plan?.streak ?? 0}</span></div>
+          <a className="linkbtn" href="/lire?tab=parcours" style={{ display: 'inline-block', marginTop: 8, fontSize: 14 }}>Voir ou changer mes parcours ›</a>
+          <div style={{ marginTop: 14 }}>{progression}</div>
+        </Volet>
+
+        <h2 className="prof-groupe">Réglages</h2>
+        <Volet title="Mon compte et l’app" sub="Notifications, assistant IA, apparence, rappel">
+          <div className="prof-reglages">{reglages}</div>
+          <div className="mini" style={{ marginTop: 18, alignItems: 'center' }}>
+            <strong>Rappel quotidien par email</strong>
+            <button className="btn sm" onClick={toggleReminder}
+                    style={{ background: reminder ? 'var(--accent)' : 'transparent',
+                             color: reminder ? '#fff' : 'var(--ink-2)',
+                             borderColor: reminder ? 'var(--accent)' : 'var(--line-2)' }}>
+              {reminder ? 'Activé' : 'Désactivé'}
+            </button>
+          </div>
+          {reminder && (
+            <div className="mini" style={{ marginTop: 12, alignItems: 'center' }}>
+              <strong>Heure du rappel</strong>
+              <select className="field" style={{ width: 'auto', padding: '6px 10px' }}
+                      value={hour} onChange={e => changeHour(Number(e.target.value))}>
+                {Array.from({ length: 24 }, (_, h) => (
+                  <option key={h} value={h}>{String(h).padStart(2, '0')} h 00</option>
+                ))}
+              </select>
+            </div>
+          )}
+          <p className="fine" style={{ marginTop: 6 }}>
+            Un message à l&rsquo;heure choisie si tu n&rsquo;as pas encore lu, pour tenir ta série. Heure de Paris.
+          </p>
+          <button className="btn" style={{ marginTop: 16 }}
+                  onClick={async () => { await supabase.auth.signOut(); location.href = '/'; }}>
+            Se déconnecter
+          </button>
+        </Volet>
+
+        <h2 className="prof-groupe">Partager</h2>
+        <Volet title="Partager Pain de Vie" sub="Envoyer l’app à un proche">
+          {partage}
         </Volet>
       </div>
     </main>

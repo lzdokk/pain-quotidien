@@ -30,32 +30,26 @@ export default async function Compte() {
     ]);
 
   return (
-    <>
-      <div className="wrap" style={{ marginTop: 20 }}>
+    <Profile
+      user={user}
+      profile={profile}
+      plan={plan}
+      notes={notes ?? []}
+      highlights={highlights}
+      conversations={conversations ?? []}
+      reglages={<>
         <NotifyButton />
         <AiKeyButton />
         <div style={{ margin: '10px 0' }}><ThemeButton /></div>
-        <div className="profile-actions">
-          <a className="btn" href="/meditations">Mes méditations</a>
-          <a className="btn" href="/surlignes">
-            Versets surlignés{(highlights?.length ?? 0) ? ` · ${highlights!.length}` : ''}
-          </a>
-          <ShareButton title="Pain de Vie"
-                       text="Je te partage Pain de Vie : la Bible, une méditation et une prière chaque jour. Voici comment l'installer :"
-                       url={`${SITE}/installer`}
-                       label="Partage rapide" className="btn" />
-        </div>
-        <ProgressionBible />
+      </>}
+      progression={<ProgressionBible />}
+      partage={<>
+        <ShareButton title="Pain de Vie"
+                     text="Je te partage Pain de Vie : la Bible, une méditation et une prière chaque jour. Voici comment l'installer :"
+                     url={`${SITE}/installer`}
+                     label="Partage rapide" className="btn" />
         <SharePitch url={`${SITE}/installer`} />
-      </div>
-      <Profile
-        user={user}
-        profile={profile}
-        plan={plan}
-        notes={notes ?? []}
-        highlights={highlights}
-        conversations={conversations ?? []}
-      />
-    </>
+      </>}
+    />
   );
 }

@@ -9,6 +9,7 @@ import { passageDe, cleP, EVT_MESSAGE, type PassageMsg } from '@/lib/message';
 import BookLoader from './BookLoader';
 import Pli from '@/components/Pli';
 import { exporterPdf, exporterWord } from '@/lib/message-export';
+import { archiverMessage, nouvelId } from '@/lib/message-archive';
 
 /**
  * PRÉPARER UN MESSAGE (onglet « Message » du lecteur, ex « Atelier homilétique »)
@@ -46,6 +47,8 @@ type Etat = {
   /** Ancien format : un seul passage. */
   ref?: Passage | null;
   lu: boolean; n: Notes; public: string; res: Res | null; t?: number;
+  /** Identifiant dans l'historique de mes messages (profil). */
+  id?: string;
   /** Temps disponible pour le message, en minutes. */
   duree?: number;
 };
@@ -195,6 +198,8 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
     let loc: Etat | null = null;
     try { const x = JSON.parse(localStorage.getItem('pq-' + KEY) || 'null'); if (x) loc = lire0(x); } catch {}
     if (loc) setE(loc);
+    // Un message déjà rédigé avant l'historique : on le range une fois.
+    if (loc?.res?.message && !loc.id) { const x = { ...loc, id: nouvelId() }; setE(x); try { localStorage.setItem('pq-' + KEY, JSON.stringify(x)); } catch {} archiverMessage(x); }
     getRemote(KEY).then(r => {
       if (!r) return;
       try { const rem = lire0(JSON.parse(r.body)); if (!loc || (rem.t ?? 0) > (loc.t ?? 0)) setE(rem); } catch {}
@@ -214,6 +219,7 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
 
   const garder = (n: Partial<Etat>) => {
     const x = { ...eRef.current, ...n, t: Date.now() };
+    eRef.current = x;
     setE(x);
     try { localStorage.setItem('pq-' + KEY, JSON.stringify(x)); } catch {}
     if (sync.current) clearTimeout(sync.current);
@@ -247,7 +253,11 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
     if (!estChoisi(p)) garder({ refs: [...e.refs, p] });
     setAjout(''); setAjoutErr('');
   };
-  const nouveau = () => { garder({ ...ETAT0, public: eRef.current.public, duree: eRef.current.duree }); melanger(); };
+  const nouveau = () => {
+    // Le message en cours est rangé (avec mes dernières retouches) avant de repartir de zéro.
+    if (eRef.current.res?.message) archiverMessage(eRef.current);
+    garder({ ...ETAT0, id: undefined, public: eRef.current.public, duree: eRef.current.duree }); melanger();
+  };
 
   const refs = e.refs.map(r => r.label + (r.versets?.length ? ` (versets clés : ${r.versets.join(', ')})` : '')).join(' ; ');
   const titreRefs = e.refs.map(r => r.label).join(' · ');
@@ -275,7 +285,10 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
     try {
       const r = await aiFetch('/api/atelier', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'partage', ref: refs, theme: e.theme, notes: e.n, public: e.public, duree: e.duree ?? 15 }) });
       const j = await r.json().catch(() => null);
-      if (r.ok && (j?.message || j?.partage)) garder({ res: j });
+      if (r.ok && (j?.message || j?.partage)) {
+        garder({ res: j, id: eRef.current.id ?? nouvelId() });
+        archiverMessage(eRef.current);
+      }
       else setErr(j?.needKey ? 'cle' : (j?.error ?? 'La rédaction a échoué, réessaie.'));
     } catch { setErr('La rédaction a échoué, réessaie.'); }
     setBusy('');
