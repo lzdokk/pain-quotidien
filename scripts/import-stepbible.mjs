@@ -13,6 +13,15 @@
  *   node scripts/import-stepbible.mjs stepbible/TAHOT*.txt stepbible/TAGNT*.txt
  *
  * Ré-exécutable sans risque (upsert sur book/chapter/verse/position).
+ *
+ * Numérotation : quand l'hébreu numérote autrement (titres des Psaumes, Joël,
+ * Malachie, Genèse 31-32…), STEPBible écrit « Psa.85.10(85.11)#01 » : le premier
+ * numéro est celui de nos Bibles françaises (on le garde), l'autre est l'hébreu.
+ * Le titre d'un psaume (verset 0) n'a pas de verset chez nous : ignoré.
+ *
+ * --build : lancé à chaque déploiement. Ne fait rien si tout est déjà en base ;
+ *   sinon ajoute seulement les versets à numérotation décalée. Ne fait jamais
+ *   échouer le déploiement.
  */
 import fs from 'node:fs';
 import readline from 'node:readline';
@@ -20,11 +29,18 @@ import { createClient } from '@supabase/supabase-js';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!URL || !KEY) {
-  console.error('❌ Définis NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY.');
-  process.exit(1);
+const BUILD = process.argv.includes('--build');
+const sortir = (code) => process.exit(BUILD ? 0 : code);
+if (!URL || !KEY || (BUILD && /localhost|127\.0\.0\.1/.test(URL))) {
+  if (!BUILD) console.error('❌ Définis NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY.');
+  sortir(1);
 }
-const files = process.argv.slice(2);
+let files = process.argv.slice(2).filter(a => !a.startsWith('--'));
+if (BUILD && files.length === 0) {
+  const dir = new globalThis.URL('../stepbible/', import.meta.url);
+  try { files = fs.readdirSync(dir).filter(f => /^TA(HOT|GNT).*\.txt$/.test(f)).map(f => decodeURIComponent(new globalThis.URL(f, dir).pathname)); }
+  catch { files = []; }
+}
 if (files.length === 0) {
   console.error('❌ Donne au moins un fichier : node scripts/import-stepbible.mjs <fichier...>');
   process.exit(1);
@@ -41,7 +57,9 @@ const BOOKS = {
   Phm:57,Heb:58,Jas:59,'1Pe':60,'2Pe':61,'1Jn':62,'2Jn':63,'3Jn':64,Jud:65,Rev:66
 };
 
-const REF_RE = /^([0-9A-Za-z]+)\.(\d+)\.(\d+)#(\d+)/;   // Gen.1.1#01=L / Act.1.1#01=NKO
+// Gen.1.1#01=L / Act.1.1#01=NKO / Psa.85.10(85.11)#01=L (numéro français, puis hébreu)
+const REF_RE = /^([0-9A-Za-z]+)\.(\d+)\.(\d+)(\([^)]*\))?#(\d+)/;
+const SEUL_DECALES = BUILD || process.argv.includes('--decales');
 const HEB = /[֐-׿]/;                          // caractères hébreux
 const GRC = /[Ͱ-Ͽἀ-῿]/;             // caractères grecs
 
@@ -73,7 +91,7 @@ async function flush(force = false) {
   const dedup = [...uniq.values()];
   const { error } = await sb.from('verse_words')
     .upsert(dedup, { onConflict: 'book,chapter,verse,position' });
-  if (error) { console.error('\n❌ Upsert:', error.message); process.exit(1); }
+  if (error) { console.error('\n❌ Upsert:', error.message); sortir(1); }
   totalUp += dedup.length;
   process.stdout.write(`\r  ${totalUp.toLocaleString('fr-FR')} mots importés…`);
 }
@@ -89,7 +107,9 @@ async function importFile(path) {
     if (!rm) continue;                                 // en-têtes / lignes non-donnée
     const bookId = BOOKS[rm[1]];
     if (!bookId) { skippedNoBook.add(rm[1]); continue; }
-    const chapter = +rm[2], verse = +rm[3], position = +rm[4];
+    const chapter = +rm[2], verse = +rm[3], position = +rm[5];
+    if (verse === 0) continue;                         // titre de psaume : pas de verset chez nous
+    if (SEUL_DECALES && !rm[4]) continue;              // mode rattrapage : versets décalés seulement
 
     const w1 = cols[1] || '';
     let word, strong = null, gloss = null, lang;
@@ -127,6 +147,15 @@ async function importFile(path) {
   await flush(true);
 }
 
+if (BUILD) {
+  // Déjà fait ? (Psaumes 85.10 était absent avant la correction)
+  try {
+    const { data, error } = await sb.from('verse_words').select('position').eq('book', 19).eq('chapter', 85).eq('verse', 10).limit(1);
+    if (error) { console.log('Strong : vérification impossible —', error.message); sortir(0); }
+    if (data && data.length) { console.log('Strong : versets décalés déjà en base.'); sortir(0); }
+  } catch (e) { console.log('Strong : base injoignable —', e?.message); sortir(0); }
+  console.log('Strong : ajout des versets à numérotation décalée…');
+}
 for (const f of files) {
   if (!fs.existsSync(f)) { console.error(`❌ Introuvable : ${f}`); continue; }
   await importFile(f);
