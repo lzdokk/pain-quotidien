@@ -130,11 +130,13 @@ export async function GET(req: NextRequest) {
   }
 
   // select('*') : fonctionne avant ET apres l'ajout de la colonne gloss_fr.
-  const { data: words } = await admin.from('verse_words')
+  const { data: words, error: errMots } = await admin.from('verse_words')
     .select('*')
     .eq('book', book).eq('chapter', chapter).eq('verse', verse)
     .order('position');
-  if (!words || words.length === 0) return NextResponse.json({ words: [] });
+  // Base momentanément injoignable : on le dit (le lecteur réessaie), au lieu d'un faux « aucune donnée ».
+  if (errMots) return NextResponse.json({ words: [], error: 'base' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  if (!words || words.length === 0) return NextResponse.json({ words: [] }, { headers: { 'Cache-Control': 'no-store' } });
 
   // Récupère les entrées Strong correspondantes (formats paddé / non paddé).
   const codes = [...new Set(words.map((w: any) => w.strong).filter(Boolean) as string[])];
