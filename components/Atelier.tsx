@@ -8,6 +8,7 @@ import { plainText } from '@/lib/meditation-text';
 import { passageDe, cleP, EVT_MESSAGE, type PassageMsg } from '@/lib/message';
 import BookLoader from './BookLoader';
 import Pli from '@/components/Pli';
+import { exporterPdf, exporterWord } from '@/lib/message-export';
 
 /**
  * PRÉPARER UN MESSAGE (onglet « Message » du lecteur, ex « Atelier homilétique »)
@@ -155,6 +156,15 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
   const [err, setErr] = useState<'' | 'cle' | string>('');
   const [themesChap, setThemesChap] = useState<string[]>([]);
   const [copie, setCopie] = useState('');
+  const [exp, setExp] = useState<'' | 'pdf' | 'word'>('');
+  const exporter = async (k: 'pdf' | 'word') => {
+    const m = eRef.current.res?.message; if (!m || exp) return;
+    setExp(k);
+    const meta = { passages: eRef.current.refs.map(r => r.label).join(' · '), public: eRef.current.public, duree: eRef.current.duree ?? 15 };
+    try { await (k === 'pdf' ? exporterPdf(m, meta) : exporterWord(m, meta)); }
+    catch { setErr('L’export a échoué (connexion ?). Réessaie dans un instant.'); }
+    setExp('');
+  };
   const [fiches, setFiches] = useState<Fiche[]>([]);
   const [idees, setIdees] = useState<string[]>(IDEES);
   const [sugOn, setSugOn] = useState(false);
@@ -544,6 +554,16 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                   <button className="btn primary sm" onClick={() => partager(`${texteMessage(e.res!)}\n\n📖 ${titreRefs}`)}>{copie === 'partage' ? 'Copié ✓' : 'Partager ›'}</button>
                   <button className="btn sm" onClick={() => copier(fiche(), 'fiche')}>{copie === 'fiche' ? 'Copié ✓' : 'Copier la fiche complète (Notes)'}</button>
                 </div>
+                {e.res.message && (
+                  <div className="at-export">
+                    <button className="at-exp" disabled={!!exp} onClick={() => exporter('pdf')}>
+                      <span className="at-exp-ic at-exp-pdf">PDF</span><span>{exp === 'pdf' ? 'Préparation…' : 'Exporter en PDF'}</span>
+                    </button>
+                    <button className="at-exp" disabled={!!exp} onClick={() => exporter('word')}>
+                      <span className="at-exp-ic at-exp-doc">W</span><span>{exp === 'word' ? 'Préparation…' : 'Exporter en Word'}</span>
+                    </button>
+                  </div>
+                )}
               </Pli>
             </>
           )}

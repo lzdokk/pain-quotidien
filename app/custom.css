@@ -722,3 +722,13 @@ html[data-mode="soir"] .at-msg-n{color:#0E141A}
 html[data-mode="soir"] .at-cadre .chip.on,html[data-mode="soir"] .at-chips .chip.on{color:#0E141A!important}
 .at-cadre .chip,.at-chips .chip{transition:background .2s,color .2s,transform .2s var(--spring,ease-out),box-shadow .2s}
 .at-cadre .chip:focus:not(.on),.at-chips .chip:focus:not(.on){outline:none;box-shadow:none}
+
+/* ══ Message : export PDF / Word ══ */
+.at-export{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.at-exp{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);
+ background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .2s var(--spring,ease-out)}
+.at-exp:active{transform:scale(.96)}
+.at-exp:disabled{opacity:.6}
+.at-exp-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800;letter-spacing:.02em;flex:none}
+.at-exp-pdf{background:#B5483C}
+.at-exp-doc{background:#2B579A;font-size:13px}
