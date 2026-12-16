@@ -1475,17 +1475,18 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         if (!sv) return null;
         const sug = suggestTheme(sv.text);
         return (
-          <BulleVerset anchor={`v-${s}`} onClose={fermerBulle}>
+          <BulleVerset anchor={`v-${s}`} onClose={fermerBulle}
+                       plein={editing || wbw === s || cmp === s || (explain?.kind === 'v' && explain.verse === s)}>
             <VerseTools refLabel={`${bookName} ${chapter}.${s}`} text={sv.text} color={hl[key(s)] ?? 0}
                         onShare={() => setImgShare({ text: sv.text, ref: `${bookName} ${chapter}.${s}`, v: s })}
                         suggestion={sug} hasNote={!!noteFor(s)} multiOn={multi.has(s)}
                         open={{ note: editing, strong: wbw === s, compare: cmp === s, explain: explain?.kind === 'v' && explain.verse === s }}
                         onClose={fermerBulle}
                         onColor={c => setColor(s, c)}
-                        onNote={() => setEditing(e => !e)}
-                        onExplain={() => setExplain(explain?.kind === 'v' && explain.verse === s ? null : { kind: 'v', verse: s })}
-                        onStrong={() => setWbw(wbw === s ? null : s)}
-                        onCompare={() => setCmp(cmp === s ? null : s)}
+                        onNote={() => { setExplain(null); setWbw(null); setCmp(null); setEditing(e => !e); }}
+                        onExplain={() => { setWbw(null); setCmp(null); setEditing(false); setExplain(explain?.kind === 'v' && explain.verse === s ? null : { kind: 'v', verse: s }); }}
+                        onStrong={() => { setExplain(null); setCmp(null); setEditing(false); setWbw(wbw === s ? null : s); }}
+                        onCompare={() => { setExplain(null); setWbw(null); setEditing(false); setCmp(cmp === s ? null : s); }}
                         onMulti={() => toggleMulti(s)}
                         kept={gardes.includes(s)} onKeep={() => garderVerset(book, chapter, s, !gardes.includes(s))}
                         medVerset={{ book, chapter, verse: s, bookName, text: sv.text }}

@@ -82,27 +82,25 @@ export default function VerseTools(p: Props) {
     <>
       <div className="vt-bulle">
         <span className="vref">{p.refLabel}</span>
-        <div className="vt-row vt-row4">
-          {p.medVerset
-            ? btn('mediter', 'Méditer', <Ic d="M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z" />, () => { ouvrirMediterVerset(p.medVerset!); p.onClose(); })
-            : btn('share', 'Partager', <Ic d="M12 3v12M8 7l4-4 4 4M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" />, p.onShare ?? share)}
+        <div className="vt-ronds">
           {btn('explain', 'Expliquer', <Ic d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />, p.onExplain, !!p.open?.explain)}
           {btn('classer', cur ? 'Classé' : 'Classer', (p.color ? <span className={`vt-dot s${p.color}`} /> : <Ic d="M9 11l-5 5v4h4l5-5M14 4l6 6-7 7-6-6zM15 21h6" />), () => { setClasser(o => !o); setPlus(false); }, classer)}
-          {btn('note', p.hasNote ? 'Ma note' : 'Note', <Ic d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />, p.onNote, !!p.open?.note)}
+          {btn('compare', 'Comparer', <Ic d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4" />, p.onCompare, !!p.open?.compare)}
+          {btn('strong', 'Strong', <span className="vt-he">א</span>, p.onStrong, !!p.open?.strong)}
+          <button className={`vt-btn vt-plusrond${plus ? ' on' : ''}`} onClick={() => { setPlus(o => !o); setClasser(false); }} aria-expanded={plus} aria-label="Plus d’options">
+            <span className="vt-ic"><Ic d="M12 5v14M5 12h14" /></span>
+            <span className="vt-l">{plus ? 'Moins' : 'Plus'}</span>
+          </button>
         </div>
         <button className="vbar-x vt-x" onClick={p.onClose} aria-label="Fermer">✕</button>
       </div>
 
-      <button className={`vt-plus${plus ? ' on' : ''}`} onClick={() => { setPlus(o => !o); setClasser(false); }} aria-expanded={plus}>
-        <span>{plus ? 'Moins d’options' : 'Plus d’options'}</span><span className="vt-plus-chev" aria-hidden />
-      </button>
-
       {plus && (
         <div className="vt-menu">
           {p.onMonPain && ligne('monpain', p.monPainOn ? 'Mon verset du jour · ouvrir' : 'Pour ma méditation du jour', <span className="vt-li-s">✦</span>, p.onMonPain, p.monPainOn)}
-          {ligne('strong', 'Strong · les mots hébreux et grecs', <span className="vt-he">א</span>, p.onStrong, !!p.open?.strong)}
-          {p.medVerset && ligne('share', 'Partager en image', <Ic d="M12 3v12M8 7l4-4 4 4M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" />, p.onShare ?? share)}
-          {ligne('compare', 'Comparer les versions', <Ic d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4" />, p.onCompare, !!p.open?.compare)}
+          {p.medVerset && ligne('mediter', 'Méditer ce verset', <Ic d="M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z" />, () => { ouvrirMediterVerset(p.medVerset!); p.onClose(); })}
+          {ligne('note', p.hasNote ? 'Ma note' : 'Écrire une note', <Ic d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />, p.onNote, !!p.open?.note)}
+          {ligne('share', 'Partager en image', <Ic d="M12 3v12M8 7l4-4 4 4M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" />, p.onShare ?? share)}
           {ligne('copy', copied ? 'Copié ✓' : 'Copier le verset', <Ic d="M9 9h10v12H9zM5 15V3h10" />, copy)}
           <div className="vt-menu-sep" />
           {p.onKeep && ligne('keep', p.kept ? 'Gardé pour méditer le chapitre' : 'Garder pour méditer le chapitre', <span className="vt-li-s">{p.kept ? '✓' : '＋'}</span>, p.onKeep, p.kept)}

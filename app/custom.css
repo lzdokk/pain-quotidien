@@ -606,10 +606,6 @@ html[data-mode="soir"] .retour-pill{color:#0E141A}
 html[data-mode="soir"] .at-vk .chip.on,html[data-mode="soir"] .at-sel .chip.on{color:#0E141A}
 
 /* ══ Bulle d'un verset : 4 gestes + « Plus d'options » qui se déroule ══ */
-.vt-plus{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 0;padding:10px 12px;border:0;border-radius:14px;
- background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--accent);font:inherit;font-size:14px;font-weight:650;cursor:pointer}
-.vt-plus-chev{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .25s}
-.vt-plus.on .vt-plus-chev{transform:translateY(2px) rotate(-135deg)}
 .vt-menu{margin-top:6px;border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:hidden;animation:ssIn .18s var(--ease)}
 .vt-li{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);
  font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
@@ -624,4 +620,44 @@ html[data-mode="soir"] .at-vk .chip.on,html[data-mode="soir"] .at-sel .chip.on{c
 .vt-menu-sep{height:6px;background:var(--surface-2)}
 .vt-menu-extra{border-top:1px solid var(--line);padding:10px 10px 12px}
 .vt-menu-extra .vt-chap{margin:0;padding:0;border:0}
-.vt-plus.vt-plus{flex-direction:row;min-height:0;height:auto;padding:9px 12px;line-height:1.2}
+/* ══ Bulle du verset : outils longs (Expliquer, Strong, Comparer, note) en plein écran ══ */
+.vbulle-fond{position:fixed;inset:0;z-index:479;background:rgba(20,30,40,.28);animation:fade .2s var(--ease)}
+.vbulle.plein{left:0;right:0;width:auto;transform:none;animation:vbplein .26s var(--spring,ease-out);
+ padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px);box-sizing:border-box;display:flex}
+@keyframes vbplein{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.vbulle.plein .vb-in{flex:1;min-height:0;max-height:none!important;height:auto;overflow-y:auto;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;border-radius:30px!important;padding:12px 14px 22px!important}
+html.vb-plein .tabbar,html.vb-plein .rfabs,html.vb-plein .retour-pill{opacity:0;pointer-events:none}
+html.vb-plein,html.vb-plein body{overflow:hidden}
+
+/* ══ Bulle du verset : 4 ronds (Expliquer, Classer, Comparer, Strong) + un rond « + » ══ */
+.vt-ronds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 0 2px}
+.vt-ronds .vt-btn{background:none!important;padding:2px 0!important;gap:6px;border-radius:0;color:var(--ink-2)}
+.vt-ronds .vt-ic{width:52px;height:52px;border-radius:50%;background:var(--surface-2);color:var(--accent);
+ box-shadow:inset 0 0 0 1px var(--line);transition:background .2s,color .2s,transform .2s var(--spring,ease-out)}
+.vt-ronds .vt-ic svg{width:22px;height:22px}
+.vt-ronds .vt-l{font-size:11.5px;font-weight:620}
+.vt-ronds .vt-btn.on .vt-ic{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.vt-ronds .vt-btn.on .vt-l{color:var(--accent)}
+.vt-ronds .vt-btn:active .vt-ic{transform:scale(.9)}
+.vt-plusrond .vt-ic{background:var(--accent)!important;color:#fff!important;box-shadow:0 6px 16px -6px var(--accent)!important}
+.vt-plusrond .vt-ic svg{transition:transform .25s var(--spring,ease-out)}
+.vt-plusrond.on .vt-ic svg{transform:rotate(45deg)}
+html[data-mode="soir"] .vt-plusrond .vt-ic{color:#0E141A!important}
+.vt-menu{border-radius:26px;margin-top:10px}
+.vt-li-ic{width:34px;height:34px;border-radius:50%;background:var(--surface-2)}
+.vt-li-ic svg{width:18px;height:18px}
+
+/* ══ Formes rondes partout : des bulles plutôt que des rectangles ══ */
+:root{--r:30px;--r-sm:24px}
+.card,.tile,.installer-card,.ob-card,.sw-modal,.chatbox,.md-card,.at-p,.at-plan,.at-sel,.srch-sug,.srch-livre,.sheet-in,
+.vexplain,.vbar-inline,.preview,.opener,.bookintro,.axcard,.pray-word,.keyv,.rd-sum,.mini,.banner,.vc,.wordbox,.ex-answer,
+.sharepitch-text,.sola-parable,.pray-tip,.note-canon,.prayer,.msg,.entry .enote{border-radius:30px!important}
+.prayer{border-left:0!important;box-shadow:inset 0 0 0 1px var(--accent-line)}
+.field,textarea.field,select.field{border-radius:24px!important}
+input.field,input[type="text"],input[type="search"],input[type="email"],input[type="password"],.rs-go,.srch input{border-radius:999px!important}
+.seg,.seg button,.btn,.chip,.vt-chip,.vt-chap-b,.rs-go,.tabbar a,.retour-pill{border-radius:999px!important}
+.tick,.swatch,.filter-star,.faq-q .qi,.step-n,.gospel .mv-n,.chcell,.sl-chaps button,.ss-ic,.sl-th .swatch,.day,.vt-color{border-radius:999px!important}
+.step .cles span,.vs mark,.vs .hl{border-radius:999px}
+.modal-in,.rsheet{border-radius:34px 34px 0 0!important}
+@media(min-width:700px){.modal-in{border-radius:34px!important}}

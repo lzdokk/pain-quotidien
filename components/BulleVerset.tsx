@@ -6,12 +6,27 @@ import { createPortal } from 'react-dom';
  * La petite bulle d'un verset : elle s'ouvre juste sous (ou au-dessus) du verset touché,
  * avec une pointe vers lui, et le suit quand on fait défiler. Remplace le volet du bas.
  */
-export default function BulleVerset({ anchor, children, onClose }: { anchor: string; children: React.ReactNode; onClose?: () => void }) {
+export default function BulleVerset({ anchor, children, onClose, plein = false }: { anchor: string; children: React.ReactNode; onClose?: () => void; plein?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
+  // Plein écran (Expliquer, Strong, Comparer, note) : la bulle prend toute la zone visible,
+  // calée sur la vraie hauteur (clavier compris), au-dessus de la barre d'onglets.
+  const pleinRef = useRef(plein); pleinRef.current = plein;
+  const [zone, setZone] = useState<{ top: number; h: number } | null>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!plein) { root.classList.remove('vb-plein'); return; }
+    root.classList.add('vb-plein');
+    const vv = window.visualViewport;
+    const maj = () => setZone({ top: Math.round(vv?.offsetTop ?? 0), h: Math.round(vv?.height ?? window.innerHeight) });
+    maj();
+    vv?.addEventListener('resize', maj); vv?.addEventListener('scroll', maj);
+    return () => { vv?.removeEventListener('resize', maj); vv?.removeEventListener('scroll', maj); root.classList.remove('vb-plein'); };
+  }, [plein]);
   const [pos, setPos] = useState<{ top: number; left: number; w: number; ax: number; up: boolean; maxH: number; z: number } | null>(null);
   const premier = useRef(true);
 
   const placer = () => {
+    if (pleinRef.current) return;
     const el = document.getElementById(anchor), b = box.current;
     if (!el || !b) return;
     const rs = el.getClientRects(); if (!rs.length) return;
@@ -41,6 +56,7 @@ export default function BulleVerset({ anchor, children, onClose }: { anchor: str
   };
 
   useLayoutEffect(() => { premier.current = true; placer(); }, [anchor]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { if (!plein) placer(); }, [plein]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let raf = 0;
     const tick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(placer); };
@@ -51,6 +67,7 @@ export default function BulleVerset({ anchor, children, onClose }: { anchor: str
     let h0 = 0;
     const ro = new ResizeObserver(() => {
       const b = box.current, el = document.getElementById(anchor);
+      if (pleinRef.current) { h0 = 0; return; }
       if (b && el && h0 && b.offsetHeight > h0 + 8) {
         const rs = el.getClientRects();
         if (rs.length) {
@@ -76,6 +93,7 @@ export default function BulleVerset({ anchor, children, onClose }: { anchor: str
     const down = (e: PointerEvent) => {
       const t = e.target as Element | null;
       if (!t || !fermer.current || box.current?.contains(t)) return;
+      if (pleinRef.current && t.closest('.vbulle-fond')) { fermer.current(); return; }
       if (t.closest('.vs, [id^="v-"], .sheet, .modal, .rsheet, .rsheet-back, .vi-ov, .vi-gal-back, .pdfmodal, .multibar, .tabbar, .nav')) return;
       fermer.current();
     };
@@ -86,6 +104,16 @@ export default function BulleVerset({ anchor, children, onClose }: { anchor: str
   }, []);
 
   if (typeof document === 'undefined') return null;
+  if (plein) return createPortal(
+    <>
+      <div className="vbulle-fond" aria-hidden="true" />
+      <div className="vbulle plein" ref={box} role="dialog" aria-modal="true"
+           style={{ top: (zone?.top ?? 0), height: zone?.h ?? '100%', zIndex: 480 }}>
+        <div className="vbar-inline vb-in">{children}</div>
+      </div>
+    </>,
+    document.body
+  );
   return createPortal(
     <div className={`vbulle${pos?.up ? ' up' : ''}`} ref={box}
          style={pos ? { top: pos.top, left: pos.left, width: pos.w, zIndex: pos.z, ['--ax' as any]: `${pos.ax}px` } : { visibility: 'hidden', top: 0, left: 10 }}>

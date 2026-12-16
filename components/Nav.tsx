@@ -62,15 +62,46 @@ export default function Nav(_props: { user?: any }) {
       root.style.setProperty('--vv-shift', `${clavier ? 0 : decalage}px`);
       root.classList.toggle('kb-open', clavier);
     };
-    const apresSaisie = () => setTimeout(() => { window.scrollTo(window.scrollX, window.scrollY); recaler(); }, 120);
-    vv.addEventListener('resize', recaler);
+    // Bug connu d'iOS (app installée) : après le clavier, la fenêtre reste « rétrécie »
+    // (innerHeight trop petit) tant qu'on ne force pas WebKit à recalculer. On retient la plus
+    // grande hauteur vue ; si on est en dessous sans champ actif, on fait un aller-retour
+    // d'affichage très bref qui recale la fenêtre, en gardant la position de lecture.
+    let hMax = window.innerHeight, orient = window.innerWidth > window.innerHeight;
+    const saisie = () => !!document.activeElement?.matches?.('input, textarea, select, [contenteditable="true"]');
+    const noter = () => {
+      const o = window.innerWidth > window.innerHeight;
+      if (o !== orient) { orient = o; hMax = window.innerHeight; }
+      if (!saisie()) hMax = Math.max(hMax, window.innerHeight);
+    };
+    const appli = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+    const debloquer = () => {
+      if (!appli || saisie() || window.innerHeight >= hMax - 4) return;
+      const x = window.scrollX, y = window.scrollY, b = document.body;
+      b.style.display = 'none'; void b.offsetHeight; b.style.display = '';
+      window.scrollTo(x, y); recaler();
+    };
+    const timers: number[] = [];
+    const apresSaisie = () => {
+      timers.forEach(clearTimeout); timers.length = 0;
+      [140, 420, 900].forEach(ms => timers.push(window.setTimeout(() => { if (!saisie()) { window.scrollTo(window.scrollX, window.scrollY); debloquer(); recaler(); } }, ms)));
+    };
+    const surResize = () => { noter(); recaler(); };
+    const surVisible = () => { if (document.visibilityState === 'visible') setTimeout(debloquer, 200); };
+    vv.addEventListener('resize', surResize);
+    window.addEventListener('resize', surResize);
+    document.addEventListener('visibilitychange', surVisible);
+    document.addEventListener('touchstart', debloquer, { passive: true });
     vv.addEventListener('scroll', recaler);
     window.addEventListener('orientationchange', apresSaisie);
     document.addEventListener('focusout', apresSaisie);
     document.addEventListener('focusin', recaler);
     recaler();
     return () => {
-      vv.removeEventListener('resize', recaler);
+      timers.forEach(clearTimeout);
+      vv.removeEventListener('resize', surResize);
+      window.removeEventListener('resize', surResize);
+      document.removeEventListener('visibilitychange', surVisible);
+      document.removeEventListener('touchstart', debloquer);
       vv.removeEventListener('scroll', recaler);
       window.removeEventListener('orientationchange', apresSaisie);
       document.removeEventListener('focusout', apresSaisie);
