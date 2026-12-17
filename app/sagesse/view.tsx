@@ -5,6 +5,7 @@ import { rich } from '@/lib/rich';
 import { polishDeep } from '@/lib/accents';
 import { getProverbe } from '@/lib/cache';
 import R from '@/components/R';
+import SagesseTabs from '@/components/SagesseTabs';
 
 
 // Si la fiche du chapitre n'est pas encore redigee : prieres simples.
@@ -50,6 +51,8 @@ export default async function SagesseView({ chapter }: { chapter?: number }) {
           <h1>Proverbes {ch}</h1>
           <p className="lede">{f?.title ?? 'Un chapitre par jour : le chapitre du jour du mois. Prier, lire, méditer, prier.'}</p>
         </header>
+
+        <SagesseTabs actif="proverbes" />
 
         {/* Les 31 chapitres : le jour du mois en surbrillance */}
         <nav className="pv-days" aria-label="Chapitres des Proverbes">

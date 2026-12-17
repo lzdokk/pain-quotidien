@@ -115,8 +115,9 @@ On te donne ses notes de préparation sur un ou plusieurs passages (parfois de l
    - theme : le thème en UNE phrase simple (son idée centrale), qu'on retient en sortant ;
    - verset : le verset clé, cité en entier puis sa référence entre parenthèses, ex. « … » (Romains 5.20) ;
    - parabole : une parabole très simple d'ouverture, une petite histoire de la vie de tous les jours
-     (un berger, une mère, un artisan, un enfant, un voyageur…), longueur donnée par la DURÉE, au présent, sans
-     nom de personne réelle. Elle prépare le cœur et pose une question sans donner tout de suite
+     (une mère, un artisan, un enfant, un voisin, un trajet en voiture, une cuisine…), longueur donnée par la
+     DURÉE, au présent, sans nom de personne réelle. COURTE ET SIMPLE : une seule scène, un ou deux
+     personnages, des phrases de 15 mots au plus, aucun mot difficile, aucune image compliquée. Elle prépare le cœur et pose une question sans donner tout de suite
      la réponse : on comprend vraiment son sens à la fin ;
    - points : le nombre de points donné par la DURÉE (3 à 6), bien définis, jamais de remplissage,
      dans un ordre qui avance (constat humain → éclairage du texte → espérance et application) :
@@ -156,12 +157,12 @@ Réponds en JSON { solide, vigilance, message }, rien autour.`;
 export function cibleDuree(min?: number): string {
   const d = [5, 10, 15, 20, 30, 45].includes(Number(min)) ? Number(min) : 15;
   const t: Record<number, [string, string, string, string]> = {
-    5: ['3 points', '50 à 70 mots', '40 à 60 mots par point', '40 à 60 mots'],
-    10: ['3 ou 4 points', '80 à 110 mots', '90 à 120 mots par point', '60 à 80 mots'],
-    15: ['4 points', '110 à 150 mots', '130 à 170 mots par point', '80 à 110 mots'],
-    20: ['4 ou 5 points', '140 à 180 mots', '170 à 220 mots par point', '100 à 130 mots'],
-    30: ['5 ou 6 points', '170 à 220 mots', '230 à 290 mots par point', '120 à 160 mots'],
-    45: ['6 points', '200 à 260 mots', '330 à 400 mots par point', '150 à 200 mots']
+    5: ['3 points', '35 à 50 mots', '40 à 60 mots par point', '40 à 60 mots'],
+    10: ['3 ou 4 points', '45 à 65 mots', '90 à 120 mots par point', '60 à 80 mots'],
+    15: ['4 points', '50 à 75 mots', '130 à 170 mots par point', '80 à 110 mots'],
+    20: ['4 ou 5 points', '60 à 85 mots', '170 à 220 mots par point', '100 à 130 mots'],
+    30: ['5 ou 6 points', '70 à 95 mots', '230 à 290 mots par point', '120 à 160 mots'],
+    45: ['6 points', '80 à 110 mots', '330 à 400 mots par point', '150 à 200 mots']
   };
   const [p, par, tx, fin] = t[d];
   const pistes: Record<number, string> = { 5: '1 piste', 10: '2 pistes', 15: '2 ou 3 pistes', 20: '3 pistes', 30: '3 ou 4 pistes', 45: '4 ou 5 pistes' };
@@ -215,7 +216,8 @@ Il vient de méditer un verset ou un chapitre et veut le PARTAGER à quelqu'un (
 par message ou de vive voix. À partir du texte biblique et de SA méditation (garde ses idées),
 écris un partage court, chaleureux et très facile à lire :
 - titre : 3 à 7 mots, qui donne envie de lire ;
-- parabole : une petite histoire de la vie de tous les jours, 60 à 100 mots, au présent, adaptée au
+- parabole : une petite histoire de la vie de tous les jours, 40 à 70 mots (une seule scène, phrases courtes,
+  aucun mot difficile), au présent, adaptée au
   PUBLIC (pour des jeunes : école, réseaux, sport ; pour un couple : la maison ; pour des enfants :
   très simple ; pour un ami curieux : aucun mot d'Église sans l'expliquer). Elle prépare le cœur ;
 - message : 2 ou 3 petits paragraphes (30 à 60 mots chacun) qui relient la parabole au verset et

@@ -67,7 +67,8 @@ GABARIT, toujours identique
 2. hook : une phrase qui plante une situation concrete, contemporaine,
    reconnaissable (un embouteillage, une salle d'attente, un texto jamais
    envoye), qui va porter l'histoire
-3. story : la parabole elle-meme, quatre a six paragraphes courts. Un recit,
+3. story : la parabole elle-meme, trois ou quatre paragraphes TRES courts
+   (deux ou trois phrases chacun, phrases simples, scene de la vie de tous les jours). Un recit,
    pas une allegorie balourde : des personnages, une tension, un
    denouement. Le lecteur doit pouvoir la lire sans savoir encore de quelle
    verite theologique elle parle.

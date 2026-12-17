@@ -25,7 +25,7 @@ FORMAT
 - word_sense : le sens profond de ce mot, ce que le francais ne rend pas, sa racine
   ou son image concrete, deux a trois phrases qui font comprendre le texte autrement.
 - says : ce que dit le texte dans son contexte immediat, un paragraphe.
-- parable : une image du quotidien, jamais religieuse, deux a trois phrases.
+- parable : une image du quotidien, jamais religieuse, deux phrases courtes et simples (40 mots au plus).
 - development : ce que ca ouvre, un paragraphe, avec la portee theologique.
 - cross_refs : deux a quatre references a croiser, format "Livre 1.2-3".
 

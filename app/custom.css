@@ -793,3 +793,12 @@ html[data-mode="soir"] .mm-pts span{color:#0E141A}
 .at-mode .seg button{flex:1}
 .at-mode .ix-meta{margin:8px 4px 0}
 .mm-mode{margin:0 0 10px!important}
+
+/* ══ Sagesse du jour : Proverbes, Psaumes, Job, Ecclésiaste, Cantique ══ */
+.sg-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;margin:0 0 14px;border-radius:999px;background:var(--surface-2);scrollbar-width:none}
+.sg-tabs::-webkit-scrollbar{display:none}
+.sg-tab{flex:none;padding:8px 15px;border-radius:999px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.sg-tab.on{background:var(--accent);color:#fff;box-shadow:0 6px 14px -8px var(--accent)}
+html[data-mode="soir"] .sg-tab.on{color:#0E141A}
+.pv-day.sg-part{width:auto;padding:0 12px;font-size:13px}
+.sg-titre{font-family:var(--serif);font-size:21px;margin:4px 0 8px;line-height:1.25}
