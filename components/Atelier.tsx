@@ -6,6 +6,7 @@ import { getChapterStudy } from '@/lib/study-client';
 import { rich } from '@/lib/rich';
 import { plainText } from '@/lib/meditation-text';
 import { passageDe, cleP, EVT_MESSAGE, type PassageMsg } from '@/lib/message';
+import PassagePicker from './PassagePicker';
 import BookLoader from './BookLoader';
 import Pli from '@/components/Pli';
 import { exporterPdf, exporterWord, type ModeMsg } from '@/lib/message-export';
@@ -187,8 +188,8 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
   const [sugOn, setSugOn] = useState(false);
   const melanger = (l = fiches) => { const r = auHasard(l, 6); if (r.length) setIdees(r.map(f => f.t)); };
   useEffect(() => { chargerBiblio().then(l => { setFiches(l); melanger(l); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const sugg = (() => {
-    const q = sansAccent(e.theme.trim());
+  const chercherFiches = (brut: string) => {
+    const q = sansAccent(brut.trim());
     if (q.length < 2 || !fiches.length) return [] as Fiche[];
     const debut: Fiche[] = [], mot: Fiche[] = [], dedans: Fiche[] = [];
     for (const f of fiches) {
@@ -198,9 +199,8 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
     }
     const tri = (a: Fiche, b: Fiche) => (+b.bon - +a.bon) || (+b.pret - +a.pret) || a.t.length - b.t.length;
     return [...debut.sort(tri), ...mot.sort(tri), ...dedans.sort(tri)].slice(0, 8);
-  })();
-  const [ajout, setAjout] = useState('');
-  const [ajoutErr, setAjoutErr] = useState('');
+  };
+  const sugg = chercherFiches(e.theme);
   const [planMsg, setPlanMsg] = useState('');
   const sync = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -255,13 +255,6 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
   const mediter = (refs?: Passage[], theme?: string) => {
     garder({ phase: 'atelier', lu: false, res: null, ...(refs ? { refs } : {}), ...(theme !== undefined ? { theme } : {}) });
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  };
-  /** « Romains 8.28-39 », « Jean 3 » : un passage précis ajouté à la main. */
-  const ajouter = () => {
-    const p = passageDe(ajout);
-    if (!p) { setAjoutErr('Écris une référence, par exemple « Romains 8.28-39 » ou « Jean 15 ».'); return; }
-    if (!estChoisi(p)) garder({ refs: [...e.refs, p] });
-    setAjout(''); setAjoutErr('');
   };
   const nouveau = () => {
     // Le message en cours est rangé (avec mes dernières retouches) avant de repartir de zéro.
@@ -385,19 +378,15 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
             {fiches.length > 0 && <p className="ix-meta" style={{ marginTop: 8 }}>Idées tirées des {fiches.length.toLocaleString('fr-FR')} fiches de la Bible d’étude.</p>}
           </Pli>
 
-          <Pli className="card pad" ouvert={false} titre={<>Ajouter un passage précis</>} apercu="Un verset, un chapitre ou le chapitre que tu lis">
-            <form className="at-row" onSubmit={ev => { ev.preventDefault(); ajouter(); }}>
-              <input className="field" value={ajout} onChange={ev => { setAjout(ev.target.value); setAjoutErr(''); }} placeholder="Ex. Romains 8.28-39" />
-              <button className="btn" disabled={!ajout.trim()}>Ajouter</button>
-            </form>
-            {ajoutErr && <p className="md-err" style={{ marginTop: 6 }}>{ajoutErr}</p>}
-            <button className={`btn sm${estChoisi({ book, chapter, label: `${bookName} ${chapter}` }) ? ' on' : ''}`} style={{ marginTop: 10 }}
-                    onClick={() => basculer({ book, chapter, label: `${bookName} ${chapter}` })}>
-              {estChoisi({ book, chapter, label: `${bookName} ${chapter}` }) ? '✓' : '＋'} {bookName} {chapter} (le chapitre que tu lis)
-            </button>
+          <Pli className="card pad" ouvert titre={<>Ajouter des passages</>} apercu="Livres, chapitres, versets, thèmes : plusieurs à la fois">
+            <PassagePicker choisis={e.refs} depart={{ book, chapter }}
+                           onAdd={p => { if (!estChoisi(p)) garder({ refs: [...eRef.current.refs, p] }); }}
+                           onRemove={p => garder({ refs: eRef.current.refs.filter(r => cleP(r) !== cleP(p)) })}
+                           themes={q => chercherFiches(q).map(f => ({ t: f.t, k: GENRE[f.k] ?? 'Thème' }))}
+                           onTheme={t => chercher(t)} />
             {themesChap.length > 0 && (
               <>
-                <p className="ix-meta" style={{ marginTop: 12 }}>Ou un thème de ce chapitre :</p>
+                <p className="ix-meta" style={{ marginTop: 12 }}>Ou un thème de {bookName} {chapter} :</p>
                 <div className="at-chips">
                   {themesChap.map(t => <button key={t} className="chip" onClick={() => mediter([{ book, chapter, label: `${bookName} ${chapter}` }], t)}>{t}</button>)}
                 </div>
