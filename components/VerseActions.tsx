@@ -151,7 +151,8 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
               </span>
 
               {sel === n && (
-                <BulleVerset anchor={`${uid}-${ch ?? ''}-${n}`} onClose={() => { setSel(null); setEditing(false); }}>
+                <BulleVerset anchor={`${uid}-${ch ?? ''}-${n}`} onClose={() => { setSel(null); setEditing(false); }}
+                             plein={editing || wbw === n || cmp === n || explain === n}>
                   <VerseTools refLabel={`${bookName} ${chapter}.${n}`} text={t} color={hl[n] ?? 0}
                               suggestion={suggestTheme(t)} hasNote={!!noteFor(n)} multiOn={multi.has(n)}
                               open={{ note: editing, strong: wbw === n, compare: cmp === n, explain: explain === n }}
