@@ -11,16 +11,31 @@ export default function BulleVerset({ anchor, children, onClose, plein = false }
   // Plein écran (Expliquer, Strong, Comparer, note) : la bulle prend toute la zone visible,
   // calée sur la vraie hauteur (clavier compris), au-dessus de la barre d'onglets.
   const pleinRef = useRef(plein); pleinRef.current = plein;
-  const [zone, setZone] = useState<{ top: number; h: number } | null>(null);
+  // Clavier ouvert : la bulle garde tout l'écran (haut et bas fixés) et réserve en bas la place
+  // du clavier ; le champ touché est ramené en vue DANS la bulle (on ne quitte jamais la bulle).
+  const [kb, setKb] = useState(0);
   useEffect(() => {
     const root = document.documentElement;
     if (!plein) { root.classList.remove('vb-plein'); return; }
     root.classList.add('vb-plein');
     const vv = window.visualViewport;
-    const maj = () => setZone({ top: Math.round(vv?.offsetTop ?? 0), h: Math.round(vv?.height ?? window.innerHeight) });
+    const maj = () => setKb(vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0);
+    const enVue = (ev: FocusEvent) => {
+      const t = ev.target as HTMLElement | null;
+      if (!t?.matches?.('input, textarea, [contenteditable="true"]') || !box.current?.contains(t)) return;
+      setTimeout(() => {
+        const sc = box.current?.querySelector('.vb-in') as HTMLElement | null;
+        if (!sc) return;
+        const bas = (vv ? vv.offsetTop + vv.height : window.innerHeight) - 24;
+        const r = t.getBoundingClientRect();
+        if (r.bottom > bas) sc.scrollTop += r.bottom - bas;
+        else if (r.top < 80) sc.scrollTop -= 80 - r.top;
+      }, 350);
+    };
     maj();
     vv?.addEventListener('resize', maj); vv?.addEventListener('scroll', maj);
-    return () => { vv?.removeEventListener('resize', maj); vv?.removeEventListener('scroll', maj); root.classList.remove('vb-plein'); };
+    document.addEventListener('focusin', enVue);
+    return () => { vv?.removeEventListener('resize', maj); vv?.removeEventListener('scroll', maj); document.removeEventListener('focusin', enVue); root.classList.remove('vb-plein'); };
   }, [plein]);
   const [pos, setPos] = useState<{ top: number; left: number; w: number; ax: number; up: boolean; maxH: number; z: number } | null>(null);
   const premier = useRef(true);
@@ -108,7 +123,7 @@ export default function BulleVerset({ anchor, children, onClose, plein = false }
     <>
       <div className="vbulle-fond" aria-hidden="true" />
       <div className="vbulle plein" ref={box} role="dialog" aria-modal="true"
-           style={{ top: (zone?.top ?? 0), height: zone?.h ?? '100%', zIndex: 480 }}>
+           style={{ top: 0, bottom: 0, zIndex: 480, paddingBottom: kb ? kb + 8 : undefined }}>
         <div className="vbar-inline vb-in"><div className="vb-plein-in">{children}</div></div>
       </div>
     </>,
