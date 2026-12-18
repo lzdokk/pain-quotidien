@@ -1489,6 +1489,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                         onCompare={() => { setExplain(null); setWbw(null); setEditing(false); setCmp(cmp === s ? null : s); }}
                         onMulti={() => toggleMulti(s)}
                         kept={gardes.includes(s)} onKeep={() => garderVerset(book, chapter, s, !gardes.includes(s))}
+                        onMediterChap={() => { garderVerset(book, chapter, s, true); setMedInit([...new Set([...gardes, s])].sort((a, z) => a - z)); fermerBulle(); setBubble('method'); }}
                         medVerset={{ book, chapter, verse: s, bookName, text: sv.text }}
                         messageOn={versetDansMessage(book, chapter, s)}
                         onMessage={() => {

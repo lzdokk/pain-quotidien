@@ -34,6 +34,8 @@ const joli = (s?: string | null) => rich(String(s ?? '')
 export default function MonPain({ date, readings, theme }: { date: string; readings: Lecture[]; theme?: string }) {
   const key = `monpain:${date}`;
   const [open, setOpen] = useState(false);
+  // « Modifier » depuis Mes méditations : /jour/<date>?medit=1 ouvre directement ma méditation.
+  useEffect(() => { try { if (new URLSearchParams(location.search).get('medit') === '1') setOpen(true); } catch {} }, []);
   const [e, setE] = useState<Etat>({ ri: null, v: null, note: '' });
   const eRef = useRef(e); eRef.current = e;
   const [ri, setRi] = useState(0);

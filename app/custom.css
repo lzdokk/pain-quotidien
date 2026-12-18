@@ -802,3 +802,19 @@ html[data-mode="soir"] .mm-pts span{color:#0E141A}
 html[data-mode="soir"] .sg-tab.on{color:#0E141A}
 .pv-day.sg-part{width:auto;padding:0 12px;font-size:13px}
 .sg-titre{font-family:var(--serif);font-size:21px;margin:4px 0 8px;line-height:1.25}
+
+/* ══ Bulle du verset : « Méditer… » puis le choix ══ */
+.vt-li-med .vt-li-chev{margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-size:11px;color:var(--ink-3)}
+.vt-li-med.on .vt-li-chev{background:var(--accent-soft);color:var(--accent)}
+.vt-sub{margin:0 0 6px 22px;padding-left:10px;border-left:2px solid var(--accent-line)}
+.vt-sub .vt-li{padding-top:9px;padding-bottom:9px}
+.vt-sub .vt-li-s{font-size:12px;font-weight:700;color:var(--accent)}
+
+/* ══ Mes méditations : modifier, supprimer ══ */
+.mm-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mm-del{color:#B5483C!important;border-color:rgba(181,72,60,.35)!important}
+.mm-edit{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.mm-edit .mm-qa{display:flex;flex-direction:column;gap:6px}
+.mm-edit .md-ta{width:100%;border-radius:20px;padding:10px 14px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:15px;line-height:1.55;resize:vertical}
+.mm-edit .mm-qa{padding:0!important;margin:0!important;border:0!important;background:none!important}
+.mm-edit .md-ta{margin:0!important;box-sizing:border-box;max-width:100%;min-width:0}

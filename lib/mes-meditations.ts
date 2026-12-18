@@ -114,3 +114,35 @@ export function chercher(list: Meditation[], q: string): Meditation[] {
   if (!mots.length) return list;
   return list.filter(m => { const t = norm(m.texte); return mots.every(w => t.includes(w)); });
 }
+
+/** Supprime une méditation, sur l'appareil et sur le compte (et sa marque dans la Bible). */
+export async function supprimerMeditation(m: Meditation) {
+  const [{ delRemote }, { oublierMedite }, { supprimer }] = await Promise.all([
+    import('@/lib/etude-sync'), import('@/lib/med-index'), import('@/lib/suivi-carnet')
+  ]);
+  if (m.kind === 'chapitre' && m.chap) {
+    supprimer(m.chap.id);
+    oublierMedite(m.chap.book, m.chap.chapter, (m.chap.versets ?? []).map(v => v[0]), m.id);
+    return;
+  }
+  if (m.kind === 'verset') {
+    const k = m.id.replace(/^verset:/, '');
+    try { localStorage.removeItem('pq-medv:' + k); } catch {}
+    delRemote('medv:' + k);
+    const [b, c, v] = k.split('-').map(Number);
+    if (b && c && v) oublierMedite(b, c, [v], m.id);
+    return;
+  }
+  if (m.kind === 'jour' && m.date) {
+    try { localStorage.removeItem('pq-monpain:' + m.date); } catch {}
+    delRemote('monpain:' + m.date);
+    const e = m.jour;
+    if (e?.book && (e.ch ?? e.chapter) && e.v) oublierMedite(e.book, (e.ch ?? e.chapter)!, [e.v], m.id);
+  }
+}
+
+/** Enregistre les réponses et la prière retouchées d'une méditation de chapitre. */
+export async function modifierChapitre(c: EntreeSuivi, reponses: Array<[string, string]>, priere: string) {
+  const { ajouter } = await import('@/lib/suivi-carnet');
+  ajouter({ ...c, reponses, priere });
+}

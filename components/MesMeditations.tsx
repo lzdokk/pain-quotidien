@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { ouvrirMediterVerset } from './MediterVerset';
-import { toutesMesMeditations, chercher, dateFr, type Meditation } from '@/lib/mes-meditations';
+import { toutesMesMeditations, chercher, dateFr, supprimerMeditation, modifierChapitre, type Meditation } from '@/lib/mes-meditations';
 import { rich } from '@/lib/rich';
 import BookLoader from './BookLoader';
 import { composerPriere } from './Mediter';
@@ -16,6 +16,19 @@ export default function MesMeditations() {
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<'tout' | 'jour' | 'verset' | 'chapitre'>('tout');
   const [open, setOpen] = useState<string | null>(null);
+  // Retouche d'une méditation de chapitre : réponses + prière
+  const [edit, setEdit] = useState<{ id: string; rep: Array<[string, string]>; priere: string } | null>(null);
+  const supprimer = async (m: Meditation) => {
+    if (!confirm(`Supprimer « ${m.titre.replace(/<[^>]+>/g, '')} » de mes méditations ? Elle sera effacée de ce téléphone et de ton compte.`)) return;
+    await supprimerMeditation(m);
+    setList(l => (l ?? []).filter(x => x.id !== m.id)); setOpen(null);
+  };
+  const enregistrer = async (m: Meditation) => {
+    if (!edit || !m.chap) return;
+    await modifierChapitre(m.chap, edit.rep, edit.priere);
+    setList(l => (l ?? []).map(x => x.id === m.id ? { ...x, note: edit.priere || edit.rep[0]?.[1], chap: { ...m.chap!, reponses: edit.rep, priere: edit.priere } } : x));
+    setEdit(null);
+  };
   useEffect(() => {
     try { const p = new URLSearchParams(location.search); if (p.get('q')) setQ(p.get('q')!); if (p.get('id')) setOpen(p.get('id')); } catch {}
     toutesMesMeditations().then(setList).catch(() => setList([]));
@@ -72,17 +85,40 @@ export default function MesMeditations() {
                       <div className="mp-priere"><span className="kicker">Ma prière</span><p dangerouslySetInnerHTML={{ __html: joli(m.jour.res.priere) }} /></div>
                     </>}
                   </>}
-                  {m.chap && <>
+                  {m.chap && edit?.id === m.id && (
+                    <div className="mm-edit">
+                      {edit.rep.map(([q2, a], i) => (
+                        <label key={i} className="mm-qa"><b>{q2}</b>
+                          <textarea className="md-ta" rows={3} value={a} onChange={ev => setEdit(x => x && ({ ...x, rep: x.rep.map((r, j) => j === i ? [r[0], ev.target.value] as [string, string] : r) }))} />
+                        </label>
+                      ))}
+                      <label className="mm-qa"><b>Ma prière</b>
+                        <textarea className="md-ta" rows={4} value={edit.priere} onChange={ev => setEdit(x => x && ({ ...x, priere: ev.target.value }))} />
+                      </label>
+                      <div className="share-grid">
+                        <button className="btn sm primary" onClick={() => enregistrer(m)}>Enregistrer</button>
+                        <button className="btn sm" onClick={() => setEdit(null)}>Annuler</button>
+                      </div>
+                    </div>
+                  )}
+                  {m.chap && edit?.id !== m.id && <>
                     {m.chap.versets?.length > 0 && m.chap.versets.slice(1).map(([n, t]) => <blockquote key={n} className="mp-quote">« {t} »<cite>v. {n}</cite></blockquote>)}
                     {(m.chap.reponses ?? []).map(([q2, a], i) => <div key={i} className="mm-qa"><b>{q2}</b><p className="mm-note">{a}</p></div>)}
                     {m.chap.priere && <div className="mp-priere"><span className="kicker">Ma prière</span><p className="mm-note">{m.chap.priere}</p></div>}
                   </>}
-                  <div className="share-grid" style={{ marginTop: 12 }}>
-                    {m.kind === 'verset' && m.jour?.book && m.jour.chapter && m.jour.v && (
-                      <button className="btn sm primary" onClick={() => ouvrirMediterVerset({ book: m.jour!.book!, chapter: m.jour!.chapter!, verse: m.jour!.v!, bookName: m.ref.replace(/\s+\d+\.\d+$/, ''), text: m.verset ?? '' })}>Reprendre ma méditation</button>
-                    )}
-                    <a className="btn sm" href={m.href}>{m.kind === 'jour' ? 'Revoir le pain de ce jour ›' : 'Relire le chapitre ›'}</a>
-                  </div>
+                  {edit?.id !== m.id && (
+                    <div className="mm-actions">
+                      {m.kind === 'verset' && m.jour?.book && m.jour.chapter && m.jour.v && (
+                        <button className="btn sm primary" onClick={() => ouvrirMediterVerset({ book: m.jour!.book!, chapter: m.jour!.chapter!, verse: m.jour!.v!, bookName: m.ref.replace(/\s+\d+\.\d+$/, ''), text: m.verset ?? '' })}>✎ Modifier</button>
+                      )}
+                      {m.kind === 'jour' && m.date && <a className="btn sm primary" href={`/jour/${m.date}?medit=1`}>✎ Modifier</a>}
+                      {m.kind === 'chapitre' && m.chap && (
+                        <button className="btn sm primary" onClick={() => setEdit({ id: m.id, rep: (m.chap!.reponses ?? []).map(r => [r[0], r[1]] as [string, string]), priere: m.chap!.priere ?? '' })}>✎ Modifier</button>
+                      )}
+                      <a className="btn sm" href={m.href}>{m.kind === 'jour' ? 'Revoir le pain de ce jour ›' : 'Relire le chapitre ›'}</a>
+                      <button className="btn sm mm-del" onClick={() => supprimer(m)}>Supprimer</button>
+                    </div>
+                  )}
                 </div>
               )}
             </article>
