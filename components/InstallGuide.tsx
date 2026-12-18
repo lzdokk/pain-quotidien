@@ -95,6 +95,7 @@ export default function InstallGuide({ compact = false }: { compact?: boolean })
           <ol className="ig-steps">
             <li><a className="ig-dl" href={APK_URL} download>⬇︎ Télécharger Pain-de-Vie.apk</a></li>
             <li>Ouvre le fichier téléchargé. Si Android prévient, autorise <strong>« Installer depuis cette source »</strong>.</li>
+            <li>Si Google parle de <strong>danger</strong> (Play Protect) : c’est seulement que l’app n’est pas sur le Play Store, donc <strong>pas validée par Google</strong>. Touche <strong>« Plus de détails »</strong> puis <strong>« Installer quand même »</strong>.</li>
             <li>Ouvre l'app et active les notifications.</li>
           </ol>
           <NotifStep />

@@ -7,9 +7,8 @@ import './custom.css';
 import Reveal from '@/components/Reveal';
 import NativeInit from '@/components/NativeInit';
 import OneSignalInit from '@/components/OneSignalInit';
-import InstallPrompt from '@/components/InstallPrompt';
 import RouteMemory from '@/components/RouteMemory';
-import Onboarding from '@/components/Onboarding';
+import Bienvenue from '@/components/Bienvenue';
 import AiKeySheet from '@/components/AiKeySheet';
 import Nav from '@/components/Nav';
 import { SITE_URL } from '@/lib/site';
@@ -58,16 +57,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           document.documentElement.dataset.mode=m}catch(e){}})();
         ` }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+        {/* Android : la proposition d'installation arrive tôt, on la garde pour l'écran d'accueil. */}
+        <script dangerouslySetInnerHTML={{ __html: `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pqBip=e;});` }} />
         <Nav />
         {children}
         <RouteMemory />
-        <Onboarding />
+        <Bienvenue />
         <MediterVersetHost />
         <AiKeySheet />
         <ThemeSheet />
         <NativeInit />
         <OneSignalInit />
-        <InstallPrompt />
         <Reveal />
         <MiseAJour />
       </body>

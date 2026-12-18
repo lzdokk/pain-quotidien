@@ -23,6 +23,8 @@ export default function InstallerPage() {
         <InstallGuide />
       </div>
 
+      <p style={{ textAlign: 'center', margin: '14px 0' }}><Link href="/aide" className="btn sm">▶ Tuto vidéo et guide PDF</Link></p>
+
       <div className="installer-share">
         <span>Partage l'app à un proche :</span>
         <ShareButton

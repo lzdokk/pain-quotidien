@@ -49,6 +49,11 @@ export default function AiKeySheet() {
           </div>
         ) : null}
 
+        <div className="ai-tuto">
+          <a className="btn sm" href="/aide#cle" onClick={() => setOpen(false)}>▶ Tuto vidéo</a>
+          <a className="btn sm" href="/tuto/pain-de-vie-guide.pdf" target="_blank" rel="noopener">⬇︎ Guide PDF</a>
+        </div>
+
         <ol className="ai-steps">
           <li><b>Ouvre Google AI Studio</b>
             <a className="btn sm primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Ouvrir aistudio.google.com ›</a></li>

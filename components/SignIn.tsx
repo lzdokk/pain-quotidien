@@ -20,8 +20,14 @@ function messageErreur(code?: string) {
   }
 }
 
-export default function SignIn({ user }: { user?: any }) {
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+export default function SignIn({ user, onDone, debutInscription }: {
+  user?: any;
+  /** Appelé après connexion / inscription (sinon la page se recharge). */
+  onDone?: () => void;
+  /** Ouvrir directement sur « Créer mon compte ». */
+  debutInscription?: boolean;
+}) {
+  const [mode, setMode] = useState<'login' | 'signup'>(debutInscription ? 'signup' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -54,13 +60,14 @@ export default function SignIn({ user }: { user?: any }) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setLoading(false);
       if (error) { setError(messageErreur(error.code)); return; }
+      if (onDone) { onDone(); return; }
       location.reload();
     } else {
       const { data, error } = await supabase.auth.signUp({ email, password });
       setLoading(false);
       if (error) { setError(messageErreur(error.code)); return; }
       // Confirmation par mail désactivée dans Supabase : le compte est ouvert tout de suite.
-      if (data.session) { location.reload(); return; }
+      if (data.session) { if (onDone) { onDone(); return; } location.reload(); return; }
       setSent(true);
     }
   };

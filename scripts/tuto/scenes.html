@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>
+:root{--acc:#5E7F69;--acc2:#7E9D87;--soft:#E3ECE5;--ink:#1D2520;--ink2:#56605A;--bg:#F4F1EA;--card:#FBFAF6;--line:#DCD8CE}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:720px;height:1280px;background:linear-gradient(170deg,#F7F4EE,#E9EFE9);font-family:'DM Sans',sans-serif;color:var(--ink);overflow:hidden;position:relative}
+.chap{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:12px 26px;font-size:24px;font-weight:700;color:var(--acc);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.chap b{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;align-items:center;justify-content:center;margin-right:10px;font-size:20px}
+.phone{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:400px;height:800px;background:#fff;border-radius:58px;border:12px solid #1F2421;box-shadow:0 40px 90px rgba(30,40,35,.28);overflow:hidden}
+.phone .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#1F2421;z-index:5}
+.scr{position:absolute;inset:0;padding:56px 20px 20px;font-size:17px}
+.cap{position:absolute;left:40px;right:40px;bottom:60px;min-height:250px;background:var(--card);border-radius:36px;border:1px solid var(--line);padding:26px 30px;box-shadow:0 18px 50px rgba(0,0,0,.12);display:flex;flex-direction:column;justify-content:center}
+.cap h2{font-family:'Gelasio',serif;font-size:36px;line-height:1.15;margin-bottom:10px;letter-spacing:-.01em}
+.cap p{font-size:25px;line-height:1.38;color:var(--ink2)}
+.cap p b{color:var(--ink)}
+.ring{outline:5px solid #E2A33B;outline-offset:4px;border-radius:14px;animation:none;position:relative}
+.ring::after{content:'👆';position:absolute;right:-26px;bottom:-40px;font-size:40px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:86px;background:#F2F2F4;border-top:1px solid #ddd;display:flex;align-items:center;justify-content:space-around;font-size:28px;color:#2F7BF6}
+.url{background:#ECECEF;border-radius:14px;padding:10px 14px;font-size:16px;color:#333;text-align:center}
+.pg{margin-top:18px;background:var(--bg);border-radius:20px;padding:18px;height:420px}
+.pg h3{font-family:'Gelasio',serif;font-size:24px;margin-bottom:8px}
+.pg p{font-size:15px;color:var(--ink2);line-height:1.5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#F2F2F4;border-radius:26px 26px 0 0;padding:22px 16px 30px;box-shadow:0 -10px 30px rgba(0,0,0,.15)}
+.row{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:8px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.app{width:64px;height:64px;border-radius:16px}
+.home{position:absolute;inset:0;background:linear-gradient(160deg,#3E5C70,#7C9A86);padding:70px 26px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 12px}
+.ic{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:12.5px}
+.ic i{width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.28);display:block}
+.btnA{background:var(--acc);color:#fff;border-radius:999px;padding:14px;text-align:center;font-weight:700;font-size:18px}
+.btnB{background:#fff;border:1px solid var(--line);border-radius:999px;padding:13px;text-align:center;font-weight:600;font-size:17px}
+.fld{background:#fff;border:1px solid var(--line);border-radius:999px;padding:13px 18px;font-size:16px;color:#888;margin-bottom:10px}
+.menu{position:absolute;top:96px;right:14px;width:270px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:8px 0}
+.menu div{padding:13px 18px;font-size:16.5px}
+.dlg{position:absolute;left:20px;right:20px;top:180px;background:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dlg h4{font-size:21px;margin-bottom:8px}
+.dlg p{font-size:15px;color:#555;line-height:1.45;margin-bottom:14px}
+.lnk{color:#1A73E8;font-weight:700;font-size:16px}
+.ok{width:110px;height:110px;border-radius:50%;background:var(--acc);color:#fff;font-size:64px;display:flex;align-items:center;justify-content:center;margin:40px auto 20px}
+.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;text-align:center}
+.title h1{font-family:'Gelasio',serif;font-size:64px;line-height:1.05;margin:26px 0 14px}
+.title .sub{font-size:28px;color:var(--ink2);margin-bottom:40px}
+.steps{display:flex;flex-direction:column;gap:18px;width:100%}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:20px 26px;font-size:28px;font-weight:600;text-align:left;display:flex;align-items:center;gap:16px}
+.steps b{width:48px;height:48px;border-radius:50%;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto}
+.key{font-family:'DejaVu Sans Mono',monospace;background:#F4F4F6;border-radius:12px;padding:14px;font-size:15px;word-break:break-all;margin:10px 0}
+</style></head><body><div id="root"></div>
+<script>
+const P = (inner, extra='') => `<div class="phone"><div class="notch"></div>${inner}</div>${extra}`;
+const C = (n, t) => `<div class="chap"><b>${n}</b>${t}</div>`;
+const CAP = (h, p) => `<div class="cap"><h2>${h}</h2><p>${p}</p></div>`;
+const page = `<div class="pg"><h3>Pain de Vie</h3><p>La Parole, chaque jour. Le Pain du jour, la prière, la sagesse, la Bible d’étude…</p></div>`;
+const S = {
+ titre: `<div class="title"><img src="icon.svg" style="width:150px;height:150px;border-radius:36px;box-shadow:0 20px 50px rgba(0,0,0,.2)"><h1>Pain de Vie</h1><div class="sub">Le tuto en 3 étapes</div>
+   <div class="steps"><div><b>1</b>Installer l’app</div><div><b>2</b>Créer ton compte</div><div><b>3</b>Activer l’assistant IA, gratuit</div></div></div>`,
+ ios1: C(1,'Installer l’app · iPhone') + P(`<div class="scr"><div class="url">🔒 paindevie.vercel.app</div>${page}</div><div class="bar"><span>‹</span><span>›</span><span class="ring" style="padding:4px 10px">⬆︎</span><span>📖</span><span>⧉</span></div>`)
+   + CAP('Ouvre le lien dans Safari', 'Puis touche le bouton <b>Partager ⬆︎</b>, en bas de l’écran.'),
+ ios2: C(1,'Installer l’app · iPhone') + P(`<div class="scr"><div class="url">🔒 paindevie.vercel.app</div>${page}</div><div class="sheet"><div class="row">Copier <span>⧉</span></div><div class="row">Ajouter aux favoris <span>☆</span></div><div class="row ring" style="outline-offset:2px">Sur l’écran d’accueil <span>⊞</span></div><div class="row">Imprimer <span>⎙</span></div></div>`)
+   + CAP('« Sur l’écran d’accueil »', 'Fais défiler la liste et touche <b>Sur l’écran d’accueil</b>.'),
+ ios3: C(1,'Installer l’app · iPhone') + P(`<div class="scr" style="background:#F2F2F4"><div style="display:flex;justify-content:space-between;font-size:17px;margin-bottom:24px"><span style="color:#2F7BF6">Annuler</span><b>Ajouter à l’écran</b><span class="ring" style="color:#2F7BF6;font-weight:700;padding:2px 6px">Ajouter</span></div>
+   <div class="row" style="gap:14px;justify-content:flex-start"><img class="app" src="icon.svg"><div><b>Pain de Vie</b><div style="font-size:13px;color:#888">paindevie.vercel.app</div></div></div></div>`)
+   + CAP('Touche « Ajouter »', 'En haut à droite. C’est tout !'),
+ ios4: C(1,'Installer l’app') + P(`<div class="home"><div class="grid">${'<div class="ic"><i></i>App</div>'.repeat(9)}<div class="ic"><img class="app ring" src="icon.svg" style="outline-offset:3px">Pain de Vie</div>${'<div class="ic"><i></i>App</div>'.repeat(2)}</div></div>`)
+   + CAP('L’icône est sur ton écran', 'Ouvre <b>Pain de Vie</b> depuis cette icône : l’app s’ouvre en plein écran.'),
+ and1: C(1,'Installer l’app · Android') + P(`<div class="scr"><div style="display:flex;gap:10px;align-items:center"><div class="url" style="flex:1">paindevie.vercel.app</div><span class="ring" style="font-size:24px;padding:0 8px">⋮</span></div>${page}</div>
+   <div class="menu"><div>Nouvel onglet</div><div>Favoris</div><div>Historique</div><div class="ring" style="outline-offset:0;font-weight:700">⊕ Installer l’application</div><div>Paramètres</div></div>`)
+   + CAP('Android : avec Chrome', 'Touche le menu <b>⋮</b> en haut à droite, puis <b>Installer l’application</b>.'),
+ and2: C(1,'Installer l’app · Android') + P(`<div class="scr" style="background:#555"></div><div class="dlg"><h4>⚠︎ Avertissement de Play Protect</h4><p>Cette application n’a pas été vérifiée par Google…</p>
+   <div class="lnk ring" style="display:inline-block;padding:4px 8px;margin-bottom:16px">Plus de détails ⌄</div><div class="btnB" style="margin-bottom:8px">OK</div><div class="btnA ring" style="outline-offset:3px">Installer quand même</div></div>`)
+   + CAP('« Dangereux » ? Pas de panique', 'L’app n’est simplement <b>pas validée par Google</b> (elle n’est pas sur le Play Store). Touche <b>Plus de détails</b> puis <b>Installer quand même</b>.'),
+ compte1: C(2,'Créer ton compte') + P(`<div class="scr" style="background:var(--bg)"><div style="font-family:Gelasio,serif;font-size:26px;margin:10px 0 6px">Ton carnet de bord</div><p style="font-size:14px;color:#666;margin-bottom:16px">Tes notes, tes versets surlignés, tes méditations et tes messages, sur tous tes appareils.</p>
+   <div class="fld">ton@email.fr</div><div class="fld">Mot de passe</div><div class="btnA ring" style="outline-offset:3px">Créer mon compte</div></div>`)
+   + CAP('Crée ton compte, gratuit', 'Dans <b>Profil</b> (ou à la fin de la visite) : ton e-mail et un mot de passe.'),
+ compte2: C(2,'Créer ton compte') + `<div style="position:absolute;top:190px;left:60px;right:60px;display:flex;flex-direction:column;gap:22px">
+   ${['🎨 Tes couleurs et tes notes','✦ Tes méditations','✎ Tes messages de prêche','📈 Ta progression dans la Bible'].map(x=>`<div class="btnB" style="font-size:30px;padding:26px;text-align:left">${x}</div>`).join('')}
+   <div style="text-align:center;font-size:60px;margin-top:6px">📱 ⇄ 💻</div></div>`
+   + CAP('Pourquoi un compte ?', 'Tout est <b>sauvegardé</b> et retrouvé sur <b>tous tes appareils</b>. Rien de perdu si tu changes de téléphone.'),
+ cle1: C(3,'Assistant IA · clé gratuite') + P(`<div class="scr"><div class="url ring" style="outline-offset:2px">🔒 aistudio.google.com/apikey</div><div class="pg" style="background:#fff;border:1px solid #eee"><h3 style="font-family:'DM Sans'">Google AI Studio</h3><p>Le site gratuit de Google pour créer ta clé Gemini.</p></div></div>`)
+   + CAP('Ouvre Google AI Studio', 'Dans Pain de Vie : <b>Profil › Mon assistant IA › Ouvrir aistudio.google.com</b>.'),
+ cle2: C(3,'Assistant IA · clé gratuite') + P(`<div class="scr"><div style="text-align:center;margin:40px 0 20px;font-size:26px;font-weight:700">Connexion</div><p style="text-align:center;color:#666;margin-bottom:24px">Utilise ton compte Google</p>
+   <div class="fld ring" style="outline-offset:3px;border-radius:12px">ton.adresse@gmail.com</div><div class="btnA" style="background:#1A73E8;margin-top:24px">Suivant</div></div>`)
+   + CAP('Connecte-toi', 'Avec ton compte Google habituel (ton adresse <b>Gmail</b>).'),
+ cle3: C(3,'Assistant IA · clé gratuite') + P(`<div class="scr"><div style="font-size:24px;font-weight:700;margin:10px 0 6px">API keys</div><p style="color:#666;font-size:14px;margin-bottom:24px">Clés pour utiliser Gemini</p>
+   <div class="btnA ring" style="background:#1A73E8;outline-offset:4px">＋ Create API key</div></div>`)
+   + CAP('« Create API key »', 'Touche <b>Create API key</b> (créer une clé). Accepte les conditions de Google si elles s’affichent.'),
+ cle4: C(3,'Assistant IA · clé gratuite') + P(`<div class="scr"><div style="font-size:22px;font-weight:700;margin:10px 0">Ta clé API</div><div class="key">AIzaSyB•••••••••••••••••••••••••Qx4</div>
+   <div class="btnB ring" style="outline-offset:3px">⧉ Copy (Copier)</div></div>`)
+   + CAP('Copie ta clé', 'Elle commence par <b>AIza</b> (ou <b>AQ.</b>). Garde-la pour toi, comme un mot de passe.'),
+ cle5: C(3,'Assistant IA · clé gratuite') + P(`<div class="scr" style="background:var(--bg)"><div style="font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--acc)">MON ASSISTANT IA</div><div style="font-family:Gelasio,serif;font-size:26px;margin:6px 0 16px">Ta clé Gemini, gratuite</div>
+   <div class="fld" style="color:#333">AIzaSyB•••••••••••Qx4</div><div class="btnA ring" style="outline-offset:3px">Enregistrer ma clé</div></div>`)
+   + CAP('Colle-la dans Pain de Vie', '<b>Profil › Mon assistant IA</b> : colle la clé, puis <b>Enregistrer ma clé</b>.'),
+ fin: C(3,'C’est prêt !') + P(`<div class="scr" style="background:var(--bg);text-align:center"><div class="ok">✓</div><div style="font-size:22px;font-weight:700;margin-bottom:20px">Clé vérifiée et enregistrée</div>
+   ${['Expliquer un verset','Méditer','Poser tes questions','Préparer un message'].map(x=>`<div class="btnB" style="margin:0 10px 10px">${x}</div>`).join('')}</div>`)
+   + CAP('C’est prêt !', 'Ta clé reste <b>sur ton téléphone</b>. Besoin d’aide ? Le guide PDF est sur <b>paindevie.vercel.app/aide</b>.')
+};
+const id = new URLSearchParams(location.search).get('s');
+document.getElementById('root').innerHTML = S[id] || '';
+window.SCENES = Object.keys(S);
+</script></body></html>

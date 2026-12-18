@@ -6,6 +6,7 @@ import ShareButton from '@/components/ShareButton';
 import SharePitch from '@/components/SharePitch';
 import ProgressionBible from '@/components/ProgressionBible';
 import AiKeyButton from '@/components/AiKeyButton';
+import { TutoLiens } from '@/components/TutoVideo';
 import { ThemeButton } from '@/components/ThemeSheet';
 import { loadHighlightItems } from '@/lib/highlight-items';
 import { SITE_URL } from '@/lib/site';
@@ -40,6 +41,7 @@ export default async function Compte() {
       reglages={<>
         <NotifyButton />
         <AiKeyButton />
+        <TutoLiens />
         <div style={{ margin: '10px 0' }}><ThemeButton /></div>
       </>}
       progression={<ProgressionBible />}
