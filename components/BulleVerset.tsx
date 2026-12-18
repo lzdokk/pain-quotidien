@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import * as ReactDOM from 'react-dom';
+const { createPortal } = ReactDOM;
+const flushSync: (fn: () => void) => void = (ReactDOM as any).flushSync ?? ((fn: () => void) => fn());
 
 /**
  * La petite bulle d'un verset : elle s'ouvre juste sous (ou au-dessus) du verset touché,
@@ -11,58 +13,63 @@ export default function BulleVerset({ anchor, children, onClose, plein = false }
   // Plein écran (Expliquer, Strong, Comparer, note) : la bulle prend toute la zone visible,
   // calée sur la vraie hauteur (clavier compris), au-dessus de la barre d'onglets.
   const pleinRef = useRef(plein); pleinRef.current = plein;
-  // Clavier ouvert (iPhone) : Safari fait défiler la PAGE pour montrer le champ, et la bulle
-  // part avec. Pendant la saisie on fige donc la page (elle ne peut plus bouger) et la bulle
-  // se cale exactement sur la zone visible au-dessus du clavier ; le champ reste en vue dedans.
+  // Clavier ouvert (iPhone) : Safari calcule mal les éléments « fixes » quand le clavier sort,
+  // et la bulle partait hors de l'écran. Dès qu'on touche un champ, la bulle devient donc
+  // un bloc normal de la page, posé exactement sur la zone visible : Safari fait alors défiler
+  // vers le champ… qui est DANS la bulle. À la fermeture du clavier, elle redevient fixe.
   const [zone, setZone] = useState<{ top: number; h: number } | null>(null);
+  const zoneRef = useRef(zone); zoneRef.current = zone;
+  const yAvant = useRef<number | null>(null);
   useEffect(() => {
-    const root = document.documentElement, body = document.body;
+    const root = document.documentElement;
     if (!plein) { root.classList.remove('vb-plein'); return; }
     root.classList.add('vb-plein');
     const vv = window.visualViewport;
-    let fige: number | null = null;
-    const figer = () => {
-      if (fige !== null) return;
-      fige = window.scrollY;
-      Object.assign(body.style, { position: 'fixed', top: `-${fige}px`, left: '0', right: '0', width: '100%' });
+    const champ = (t: EventTarget | null) => !!(t as HTMLElement | null)?.matches?.('input, textarea, select, [contenteditable="true"]') && !!box.current?.contains(t as Node);
+    const caler = () => {
+      const top = Math.round(window.scrollY + (vv?.offsetTop ?? 0));
+      const h = Math.round(vv?.height ?? window.innerHeight);
+      const z = zoneRef.current;
+      if (!z || z.top !== top || z.h !== h) flushSync(() => setZone({ top, h }));
     };
-    const liberer = () => {
-      if (fige === null) return;
-      const y = fige; fige = null;
-      Object.assign(body.style, { position: '', top: '', left: '', right: '', width: '' });
-      window.scrollTo({ top: y, left: 0, behavior: 'instant' as ScrollBehavior });
-    };
-    const champ = (t: EventTarget | null) => !!(t as HTMLElement | null)?.matches?.('input, textarea, [contenteditable="true"]') && !!box.current?.contains(t as Node);
-    const maj = () => {
-      if (!vv) return;
-      const clavier = window.innerHeight - vv.height > 120 || (fige !== null && champ(document.activeElement));
-      setZone(clavier ? { top: Math.max(0, Math.round(vv.offsetTop)), h: Math.round(vv.height) } : null);
-    };
-    const enVue = (t: HTMLElement) => {
+    const enVue = () => {
+      const t = document.activeElement as HTMLElement | null;
       const sc = box.current?.querySelector('.vb-in') as HTMLElement | null;
-      if (!sc) return;
+      if (!t || !sc || !champ(t)) return;
       const zr = sc.getBoundingClientRect(), r = t.getBoundingClientRect();
       if (r.bottom > zr.bottom - 16) sc.scrollTop += r.bottom - zr.bottom + 16;
       else if (r.top < zr.top + 16) sc.scrollTop -= zr.top + 16 - r.top;
     };
+    const avant = (ev: Event) => {
+      if (!champ(ev.target)) return;
+      if (yAvant.current === null) yAvant.current = window.scrollY;
+      if (!zoneRef.current) caler();
+    };
     const entree = (ev: FocusEvent) => {
       if (!champ(ev.target)) return;
-      figer(); maj();
-      const t = ev.target as HTMLElement;
-      [120, 400, 750].forEach(ms => setTimeout(() => { maj(); requestAnimationFrame(() => enVue(t)); }, ms));
+      avant(ev);
+      [150, 400, 800].forEach(ms => setTimeout(() => { if (champ(document.activeElement)) { caler(); requestAnimationFrame(enVue); } }, ms));
     };
+    const bouge = () => { if (zoneRef.current && champ(document.activeElement)) { caler(); requestAnimationFrame(enVue); } };
     const sortie = () => setTimeout(() => {
       if (champ(document.activeElement)) return;
-      liberer(); maj();
-    }, 120);
-    maj();
-    vv?.addEventListener('resize', maj); vv?.addEventListener('scroll', maj);
+      const y = yAvant.current; yAvant.current = null;
+      setZone(null);
+      if (y !== null) window.scrollTo({ top: y, left: 0, behavior: 'instant' as ScrollBehavior });
+    }, 150);
+    document.addEventListener('pointerdown', avant, true);
+    document.addEventListener('touchstart', avant, { capture: true, passive: true });
     document.addEventListener('focusin', entree);
     document.addEventListener('focusout', sortie);
+    vv?.addEventListener('resize', bouge); vv?.addEventListener('scroll', bouge);
+    window.addEventListener('scroll', bouge, { passive: true });
     return () => {
-      vv?.removeEventListener('resize', maj); vv?.removeEventListener('scroll', maj);
+      window.removeEventListener('scroll', bouge);
+      document.removeEventListener('pointerdown', avant, true);
+      document.removeEventListener('touchstart', avant, true);
       document.removeEventListener('focusin', entree); document.removeEventListener('focusout', sortie);
-      liberer(); root.classList.remove('vb-plein');
+      vv?.removeEventListener('resize', bouge); vv?.removeEventListener('scroll', bouge);
+      setZone(null); yAvant.current = null; root.classList.remove('vb-plein');
     };
   }, [plein]);
   const [pos, setPos] = useState<{ top: number; left: number; w: number; ax: number; up: boolean; maxH: number; z: number } | null>(null);
@@ -151,7 +158,7 @@ export default function BulleVerset({ anchor, children, onClose, plein = false }
     <>
       <div className="vbulle-fond" aria-hidden="true" />
       <div className="vbulle plein" ref={box} role="dialog" aria-modal="true"
-           style={zone ? { top: zone.top, height: zone.h, bottom: 'auto', zIndex: 480, paddingBottom: 8 } : { top: 0, bottom: 0, zIndex: 480 }}>
+           style={zone ? { position: 'absolute', top: zone.top, height: zone.h, bottom: 'auto', zIndex: 480, paddingTop: 8, paddingBottom: 8, animation: 'none' } : { top: 0, bottom: 0, zIndex: 480 }}>
         <div className="vbar-inline vb-in"><div className="vb-plein-in">{children}</div></div>
       </div>
     </>,
