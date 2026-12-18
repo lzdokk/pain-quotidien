@@ -8,6 +8,7 @@ import { rich } from '@/lib/rich';
 import { meditationText, plainText } from '@/lib/meditation-text';
 import { SITE_URL } from '@/lib/site';
 import dynamic from 'next/dynamic';
+import RefApercu from './RefApercu';
 import Pli from './Pli';
 import { brut } from '@/lib/brut';
 const VerseImage = dynamic(() => import('./VerseImage'), { ssr: false });
@@ -175,11 +176,7 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
             <p dangerouslySetInnerHTML={{ __html: rich(data.development) }} />
           </Pli>
           <Pli className="pli-lite" titre="À croiser" apercu={(data.cross_refs as string[] ?? []).slice(0, 3).join(' · ')}>
-            <div className="vrefs">
-              {(data.cross_refs as string[]).map(r => (
-                <button key={r} onClick={() => onGoto(r)}>{r}</button>
-              ))}
-            </div>
+            <RefApercu refs={data.cross_refs as string[]} onGoto={onGoto} />
           </Pli>
         </>
       )}
