@@ -66,16 +66,28 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
   };
   const joli = (x: string) => rich(x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 
-  const ask = async () => {
-    if (!q.trim() || asking) return;
-    setAsking(true); setAnswer(null); setAskKey(false);
+  // Questions déjà posées par d'autres sur ce passage : réponse immédiate, sans IA.
+  const [dejaQ, setDejaQ] = useState<string[]>([]);
+  const [dejaRep, setDejaRep] = useState(false);
+  useEffect(() => {
+    let ok = true;
+    fetch(`/api/verse-ask?ref=${encodeURIComponent(reference)}`).then(r => r.json()).then(j => { if (ok) setDejaQ(j.questions ?? []); }).catch(() => {});
+    return () => { ok = false; };
+  }, [reference]);
+
+  const ask = async (question?: string) => {
+    const qq = (question ?? q).trim();
+    if (!qq || asking) return;
+    if (question) setQ(question);
+    setAsking(true); setAnswer(null); setAskKey(false); setDejaRep(false);
     try {
       const r = await aiFetch('/api/verse-ask', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ reference, text, question: q })
+        body: JSON.stringify({ reference, text, question: qq })
       });
       const j = await r.json();
       if (j?.needKey) { setAskKey(true); setAsking(false); return; }
+      setDejaRep(!!j?.cached);
       setAnswer(r.ok ? j.answer : (j.error ?? 'La réponse a échoué.'));
     } catch {
       setAnswer('La réponse a échoué, réessayez.');
@@ -197,12 +209,19 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
             <textarea className="field" value={q} onChange={e => setQ(e.target.value)}
                       placeholder="Une question sur ce passage… (ex. « Pourquoi Jésus dit-il cela ? »)"
                       onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) ask(); }} />
-            <button className="btn primary sm" onClick={ask} disabled={asking || !q.trim()} style={{ marginTop: 8 }}>
+            <button className="btn primary sm" onClick={() => ask()} disabled={asking || !q.trim()} style={{ marginTop: 8 }}>
               {asking ? 'Réflexion…' : 'Demander à l’assistant'}
             </button>
+            {dejaQ.length > 0 && !answer && (
+              <div className="ex-deja">
+                <small>Déjà demandé sur ce passage · réponse immédiate</small>
+                <div className="at-chips">{dejaQ.map(x => <button key={x} className="chip" onClick={() => ask(x)}>{x}</button>)}</div>
+              </div>
+            )}
             {askKey && <NeedKey what="une réponse" />}
             {answer && (
               <div className="ex-answer">
+                {dejaRep && <p className="ex-dejarep">✓ Réponse déjà donnée à quelqu’un : servie sans appeler l’IA.</p>}
                 {answer.split('\n').filter(Boolean).map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: joli(p) }} />)}
                 <div className="share-grid" style={{ marginTop: 10 }}>
                   {text && <button className="btn sm primary" onClick={() => setImgQ(true)}>Image + ma question ›</button>}

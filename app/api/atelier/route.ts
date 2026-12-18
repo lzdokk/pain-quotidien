@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { callJSON } from '@/lib/llm';
 import { aiAccess, needKey, keyError } from '@/lib/ai-access';
+import { lireCache, ecrireCache, norm } from '@/lib/ai-cache';
 import { BOOKS } from '@/lib/refs';
 import { searchBooks } from '@/lib/bible-books';
 import { admin } from '@/lib/supabase/admin';
@@ -38,6 +39,13 @@ async function texteDe(ref: string): Promise<string> {
  */
 export async function POST(req: NextRequest) {
   const b = await req.json().catch(() => ({}));
+  // Ce qui ne contient rien de personnel est gardé et resservi à tous, sans IA :
+  //   • les passages proposés pour un thème ;
+  //   • la version « à partager » d'un verset ou d'un chapitre, quand rien n'a été écrit.
+  const cleThemes = b.mode === 'themes' ? norm(court(b.theme, 120)) : '';
+  const cleCourt = b.mode === 'court' && !String(b.notes ?? '').trim() ? `${norm(court(b.ref, 120))}|${norm(court(b.public, 80))}|${b.chapitre ? 'ch' : 'v'}` : '';
+  if (cleThemes) { const d = await lireCache('ia-themes', cleThemes); if (d) return NextResponse.json({ ...d, cached: true }); }
+  if (cleCourt) { const d = await lireCache('ia-court', cleCourt); if (d) return NextResponse.json({ ...d, cached: true }); }
   const access = await aiAccess(req);
   if (!access) return needKey();
   try {
@@ -51,6 +59,7 @@ export async function POST(req: NextRequest) {
           ? { book, chapter: p.chapitre, label: `${BOOKS[book - 1][1]} ${p.chapitre}`, pourquoi: p.pourquoi, versets: p.versets.slice(0, 3) }
           : null;
       }).filter(Boolean);
+      if (cleThemes && passages.length) await ecrireCache('ia-themes', cleThemes, cleThemes, { passages });
       return NextResponse.json({ passages });
     }
     if (b.mode === 'aide') {
@@ -96,6 +105,7 @@ export async function POST(req: NextRequest) {
       // Chapitre entier : le verset clé choisi, écrit en entier depuis la Bible.
       if (chap && res.cle) { try { res.cle_texte = await texteDe(String(res.cle)); } catch {} }
       if (!chap) res.cle = '';
+      if (cleCourt) await ecrireCache('ia-court', cleCourt, norm(court(b.ref, 120)), res);
       return NextResponse.json(res);
     }
     if (b.mode === 'plan') {
