@@ -150,6 +150,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   const [compareWith, setCompareWith] = useState<string | null>(null); // 2e traduction (comparateur chapitre)
   const [multi, setMulti] = useState<Set<number>>(new Set()); // sélection multi-versets
   const [choix, setChoix] = useState(false); // mode « je touche les versets à ajouter »
+  const [medMenu, setMedMenu] = useState(false); // « Méditer… » : ma méditation ou mon message
   const [search, setSearch] = useState('');
   const [hl, setHl] = useState<Record<string, number>>(
     Object.fromEntries((highlights ?? []).map((h: any) => [`${h.book}-${h.chapter}-${h.verse}`, h.color])));
@@ -728,6 +729,16 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     if (m[3]) setTarget(+m[3]); else window.scrollTo({ top: 0 });
   };
 
+  // Préparer un message de prêche avec ces versets : ajoutés au message, puis on ouvre l'onglet Message.
+  const versMessage = (vs: number[]) => {
+    if (!vs.length) return;
+    basculerMessage(passageVersets(book, chapter, vs), true);
+    setRetour({ tab: 'bible', y: window.scrollY });
+    try { history.pushState({ pqRetour: 1 }, ''); } catch {}
+    setBubble(null); setMedInit(null); setSel(null); setChoix(false); setMulti(new Set()); setMedMenu(false);
+    setTab('atelier');
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }), 40);
+  };
   // ── Sélection multi-versets (partager / copier un ensemble) ──────────
   const toggleMulti = (v: number) =>
     setMulti(prev => { const n = new Set(prev); n.has(v) ? n.delete(v) : n.add(v); return n; });
@@ -1525,17 +1536,26 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         );
       })()}
 
-      {(choix || multi.size > 0) && sel === null && (
+      {(choix || multi.size > 0) && sel === null && bubble !== 'method' && tab === 'bible' && (
         <MultiBar choix={choix} refLabel={`${bookName} ${chapter}.${multiRefLabel()}`} count={multi.size}
                   onValider={() => setChoix(false)} onModifier={() => setChoix(true)}
-                  onAnnuler={() => { setChoix(false); setMulti(new Set()); }}>
+                  onAnnuler={() => { setChoix(false); setMedMenu(false); setMulti(new Set()); }}>
           <button className="btn sm primary" onClick={() => setImgShare({
             text: multiSorted().map(n => verses.find(x => x.verse === n)?.text ?? '').join(' '),
             ref: `${bookName} ${chapter}.${multiRefLabel()}` })}>Image</button>
           <button className="btn sm" onClick={shareMulti}>Partager</button>
           <button className="btn sm" onClick={() => navigator.clipboard?.writeText(multiText())}>Copier</button>
-          <button className="btn sm" onClick={() => { setMedInit(multiSorted()); setBubble('method'); }}>Méditer</button>
-          <button className="btn sm" onClick={() => basculerMessage(passageVersets(book, chapter, multiSorted()), true)}>Message</button>
+          <button className={`btn sm${medMenu ? ' on' : ''}`} onClick={() => setMedMenu(m => !m)} aria-expanded={medMenu}>Méditer…</button>
+          {medMenu && (
+            <div className="mbar-med">
+              <button className="mbar-med-b" onClick={() => { setMedMenu(false); setMedInit(multiSorted()); setBubble('method'); }}>
+                <span className="mbar-med-ic">✦</span><span><b>Ma méditation</b><small>Méditer ces versets pour moi</small></span>
+              </button>
+              <button className="mbar-med-b" onClick={() => versMessage(multiSorted())}>
+                <span className="mbar-med-ic">✎</span><span><b>Mon message de prêche</b><small>Titre, thème, points, parabole</small></span>
+              </button>
+            </div>
+          )}
         </MultiBar>
       )}
 
@@ -1928,7 +1948,8 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
       {bubble === 'method' && book > 0 && (
         <Mediter book={book} chapter={chapter} bookName={bookName} verses={verses} initialSel={medInit ?? [...multi]}
                  contextes={medContextes} defaut={medDefaut}
-                 onClose={() => { setBubble(null); setMedInit(null); }} onCarnet={() => { setBubble(null); setMedInit(null); setCarnetOpen(true); }} />
+                 onClose={() => { setBubble(null); setMedInit(null); }} onCarnet={() => { setBubble(null); setMedInit(null); setCarnetOpen(true); }}
+                 onMessage={versMessage} />
       )}
       {progOpen && createPortal(
         <div className="rsheet-back" onClick={() => setProgOpen(false)}>

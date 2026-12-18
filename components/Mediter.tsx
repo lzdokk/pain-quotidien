@@ -64,7 +64,7 @@ function Champ({ label, n, aide, value, onChange, ph }: {
   );
 }
 
-export default function Mediter({ book, chapter, bookName, verses, initialSel, contextes, defaut, onClose, onCarnet }: {
+export default function Mediter({ book, chapter, bookName, verses, initialSel, contextes, defaut, onClose, onCarnet, onMessage }: {
   book: number; chapter: number; bookName: string;
   verses: Array<{ verse: number; text: string }>;
   initialSel: number[];
@@ -72,6 +72,8 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
   defaut: string;
   onClose: () => void;
   onCarnet: () => void;
+  /** Préparer un message de prêche (homilétique) avec les versets choisis. */
+  onMessage?: (vs: number[]) => void;
 }) {
   const cle = `pq-med-${book}-${chapter}`;
   const [b, setB] = useState<Brouillon>(VIDE);
@@ -185,6 +187,14 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
                 <span>{b.sel.length ? `${b.sel.length} verset${b.sel.length > 1 ? 's' : ''} : v. ${etiquetteVersets(choisis)}` : 'Aucun verset choisi'}</span>
                 <button className="btn sm primary" onClick={onClose}>Continuer ma lecture ›</button>
               </div>
+              {onMessage && (
+                <button className="md-msg" disabled={!b.sel.length} onClick={() => onMessage([...b.sel].sort((x, y) => x - y))}>
+                  <span className="md-msg-ic">✎</span>
+                  <span className="md-msg-t"><b>Préparer mon message de prêche</b>
+                    <small>{b.sel.length ? `Avec ${b.sel.length > 1 ? 'ces versets' : 'ce verset'} : titre, thème, points, parabole…` : 'Choisis d’abord un ou plusieurs versets'}</small></span>
+                  <span className="md-msg-go">›</span>
+                </button>
+              )}
             </Pli>
 
             {/* ── L'aide du chapitre ── */}
