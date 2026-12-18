@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>
+:root{--acc:#4E6A85;--ink:#1D2520;--ink2:#56605A;--card:#FBFAF6;--line:#DCD8CE}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:720px;height:1280px;background:linear-gradient(170deg,#F5F6F8,#E6ECF2);font-family:'DM Sans',sans-serif;color:var(--ink);overflow:hidden;position:relative}
+.chap{position:absolute;top:50px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:999px;padding:12px 26px;font-size:24px;font-weight:700;color:var(--acc);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.chap b{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;align-items:center;justify-content:center;margin-right:10px;font-size:18px}
+.phone{position:absolute;left:50%;top:140px;transform:translateX(-50%);width:400px;height:664px;background:#fff;border-radius:52px;border:12px solid #1F2421;box-shadow:0 40px 90px rgba(30,40,55,.28);overflow:hidden}
+.phone img{position:absolute;left:0;top:0;width:376px;height:640px}
+.ring{position:absolute;border:5px solid #E2A33B;border-radius:18px;box-shadow:0 0 0 9999px rgba(20,25,35,.28)}
+.ring::after{content:'👆';position:absolute;right:-18px;bottom:-44px;font-size:42px}
+.cap{position:absolute;left:40px;right:40px;bottom:54px;min-height:300px;background:var(--card);border-radius:36px;border:1px solid var(--line);padding:26px 30px;box-shadow:0 18px 50px rgba(0,0,0,.12);display:flex;flex-direction:column;justify-content:center}
+.cap h2{font-family:'Gelasio',serif;font-size:36px;line-height:1.15;margin-bottom:10px}
+.cap p{font-size:25px;line-height:1.38;color:var(--ink2)} .cap p b{color:var(--ink)}
+.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;text-align:center}
+.title h1{font-family:'Gelasio',serif;font-size:60px;line-height:1.05;margin:26px 0 14px}
+.title .sub{font-size:28px;color:var(--ink2);margin-bottom:36px}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.list div{background:#fff;border:1px solid var(--line);border-radius:999px;padding:16px 18px;font-size:24px;font-weight:600}
+.prof{position:absolute;inset:0;background:#F5F6F8;padding:60px 18px}
+.prof h3{font-family:'Gelasio',serif;font-size:28px;margin:0 0 14px}
+.vol{background:#fff;border-radius:22px;padding:16px 18px;margin-bottom:10px;font-size:17px;font-weight:700;display:flex;justify-content:space-between;color:#4E6A85;letter-spacing:.06em;text-transform:uppercase;font-size:13.5px}
+.vol small{display:block;text-transform:none;letter-spacing:0;color:#666;font-weight:500;font-size:14px;margin-top:4px}
+</style></head><body><div id="root"></div>
+<script>
+const K = 376/390;
+const BOX = {"accueil": {"x": 10, "y": 584.203125, "width": 370, "height": 67.796875}, "accueil2": {"x": 43.203125, "y": 393.4375, "width": 303.59375, "height": 57.09375}, "pain": {"x": 10, "y": 180.59375, "width": 370, "height": 77.03125}, "priere": {"x": 10, "y": 165, "width": 370, "height": 62}, "sagesse": {"x": 10, "y": 326, "width": 370, "height": 44}, "lire": {"x": 191.078125, "y": 13, "width": 81.4375, "height": 30}, "bulle": {"x": 10, "y": 438, "width": 370, "height": 133.578125}, "classer": {"x": 10, "y": 160, "width": 370, "height": 330}, "expliquer": {"x": 23, "y": 48.1875, "width": 344, "height": 86.390625}, "plusieurs": {"x": 10, "y": 466.421875, "width": 370, "height": 123.578125}, "actions": {"x": 10, "y": 337.671875, "width": 370, "height": 252.328125}, "mediter": {"x": 36, "y": 518.296875, "width": 318, "height": 108.5}, "message": {"x": 41, "y": 70.46875, "width": 308, "height": 53.59375}};
+const C = (n, t) => `<div class="chap"><b>${n}</b>${t}</div>`;
+const CAP = (h, p) => `<div class="cap"><h2>${h}</h2><p>${p}</p></div>`;
+const PH = (img, ring = true) => { const b = BOX[img]; const r = ring && b ? `<div class="ring" style="left:${b.x*K-6}px;top:${b.y*K-6}px;width:${b.width*K+12}px;height:${b.height*K+12}px"></div>` : '';
+  return `<div class="phone"><img src="${img}.png">${r}</div>`; };
+const S = {
+ titre: `<div class="title"><img src="icon.svg" style="width:140px;height:140px;border-radius:34px;box-shadow:0 20px 50px rgba(0,0,0,.2)"><h1>Utiliser Pain de Vie</h1><div class="sub">Le tour de l’app en 2 minutes</div>
+   <div class="list"><div>☀︎ Pain du jour</div><div>◌ Prière</div><div>❦ Sagesse</div><div>❡ Lire la Bible</div><div>✦ Méditer</div><div>✎ Message</div></div></div>`,
+ accueil: C('1','L’accueil') + PH('accueil') + CAP('La barre du bas', '<b>Accueil · Pain · Prière · Sagesse · Lire</b> : elle te suit sur chaque page.'),
+ accueil2: C('1','L’accueil') + PH('accueil2') + CAP('Le verset du jour', 'Sur l’accueil, touche <b>Pain du jour</b> pour ton rendez-vous du matin.'),
+ pain: C('2','Pain du jour') + PH('pain') + CAP('Ton Pain du jour', 'Le passage, son cœur, une courte <b>parabole</b> et une <b>méditation</b>. Les jours passés restent dans le calendrier.'),
+ priere: C('3','Prière') + PH('priere') + CAP('Prier pas à pas', '6 moments : <b>adorer, confesser, remercier, demander</b>, invoquer l’Esprit, puis <b>écouter</b>.'),
+ sagesse: C('4','Sagesse') + PH('sagesse') + CAP('Proverbes, Psaumes, Job…', 'Chaque jour une <b>portion courte</b>, une explication simple et une prière.'),
+ lire: C('5','Lire la Bible') + PH('lire') + CAP('Choisir un chapitre', 'Touche le <b>nom du livre</b> en haut pour aller n’importe où. « vers. » change la version.'),
+ bulle: C('5','Lire la Bible') + PH('bulle') + CAP('Touche un verset', 'Une bulle s’ouvre : <b>Expliquer</b>, <b>Classer</b>, <b>Comparer</b>, <b>Strong</b>, et <b>+</b> pour plus.'),
+ classer: C('5','Lire la Bible') + PH('classer') + CAP('Classer par couleur', 'Chaque couleur a son <b>thème</b> (promesses, foi, prière…). Tu les retrouves dans ton profil.'),
+ expliquer: C('5','Lire la Bible') + PH('expliquer') + CAP('Expliquer', 'Le <b>mot clé</b> en grec ou en hébreu, le sens, une image simple. En bas : <b>pose ta question</b>.'),
+ plusieurs: C('6','Plusieurs versets') + PH('plusieurs') + CAP('Choisir plusieurs versets', '<b>+ › Choisir plusieurs versets</b>, touche-les, puis <b>Valider</b> (ou Annuler).'),
+ actions: C('6','Plusieurs versets') + PH('actions') + CAP('Et ensuite ?', '<b>Image</b>, <b>Partager</b>, <b>Copier</b>, ou <b>Méditer…</b> : pour toi, ou pour ton <b>message de prêche</b>.'),
+ mediter: C('7','Méditer') + PH('mediter') + CAP('Ma méditation', 'Coche tes versets, écris ce que Dieu te dit : tout se range dans <b>Mes méditations</b>.'),
+ message: C('8','Message') + PH('message') + CAP('Préparer un message', 'Tape un <b>thème</b>, un <b>livre</b> ou des <b>versets</b> : l’app bâtit ton plan. Export <b>PDF</b> ou <b>Word</b>.'),
+ profil: C('9','Profil') + `<div class="phone"><div class="prof"><h3>Mon profil</h3>
+   <div class="vol"><div>Mon activité<small>Méditations, messages, surlignages</small></div>⌄</div>
+   <div class="vol"><div>Ma lecture<small>Progression dans la Bible</small></div>⌄</div>
+   <div class="vol" style="outline:5px solid #E2A33B;outline-offset:3px"><div>Réglages<small>Assistant IA, rappels, thème, tuto vidéo</small></div>⌄</div>
+   <div class="vol"><div>Partager<small>Envoie l’app à un proche</small></div>⌄</div></div></div>`
+   + CAP('Ton profil', 'Tes <b>méditations</b>, tes <b>messages</b>, tes réglages (assistant IA, rappels, couleurs) et le <b>tuto</b>.'),
+ fin: `<div class="title"><img src="icon.svg" style="width:120px;height:120px;border-radius:30px"><h1>Bonne lecture !</h1><div class="sub">Tu retrouves ce tuto et son guide PDF dans<br><b style="color:#1D2520">Profil › Tuto vidéo et guide PDF</b><br>et sur l’accueil.</div></div>`
+};
+const id = new URLSearchParams(location.search).get('s');
+document.getElementById('root').innerHTML = S[id] || '';
+window.SCENES = Object.keys(S);
+</script></body></html>

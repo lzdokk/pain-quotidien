@@ -1,0 +1,40 @@
+const { chromium, devices } = require('playwright');
+const OUT = '/home/claude/tuto/app/';
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 13'] });
+  await ctx.addInitScript(() => { localStorage.setItem('pq-onboarded-2','1'); localStorage.setItem('pq-install-dismissed','1'); localStorage.removeItem('pq-atelier'); });
+  await ctx.route('**/api/explain**', r => r.fulfill({ json: { word_term: 'makarios', word_lang: 'grec', word_sense: 'heureux, comblé par Dieu', says: 'Jésus déclare heureux ceux qui savent qu’ils ont besoin de Dieu : le Royaume leur est ouvert.', parable: 'Comme une main vide qui peut enfin recevoir le pain qu’on lui tend.', development: 'La pauvreté en esprit, c’est l’humilité de celui qui attend tout de Dieu.', cross_refs: ['Ésaïe 57.15', 'Luc 18.13'] } }));
+  const p = await ctx.newPage(); const boxes = {};
+  const shot = async (id, sel) => {
+    await p.waitForTimeout(700);
+    if (sel) { const r = await p.locator(sel).first().boundingBox().catch(() => null); boxes[id] = r; }
+    await p.screenshot({ path: OUT + id + '.png' }); console.log(id, JSON.stringify(boxes[id] ?? null));
+  };
+  await p.goto('http://localhost:3123/', { waitUntil: 'load' }); await p.waitForTimeout(2500);
+  await shot('accueil', '.tabbar');
+  await shot('accueil2', ':text("Pain du jour ·")');
+  await p.goto('http://localhost:3123/pain', { waitUntil: 'load' }); await p.waitForTimeout(2500); await shot('pain', 'h1');
+  await p.goto('http://localhost:3123/priere', { waitUntil: 'load' }); await p.waitForTimeout(2500);
+  await p.evaluate(() => window.scrollBy(0, 330)); await shot('priere', ':text-is("Adorer")');
+  await p.goto('http://localhost:3123/sagesse', { waitUntil: 'load' }); await p.waitForTimeout(2500); await shot('sagesse', 'button:has-text("Ecclésiaste") >> xpath=..');
+  await p.goto('http://localhost:3123/lire?ref=Matthieu%205', { waitUntil: 'load' }); await p.waitForTimeout(2500);
+  await shot('lire', '.rhead .rref, button:has-text("Matthieu 5")');
+  await p.locator('#v-3').click(); await shot('bulle', '.vbulle');
+  await p.click('.vt-ronds .vt-btn:has-text("Classer")'); await shot('classer', '.vbulle');
+  await p.click('.vt-ronds .vt-btn:has-text("Classer")');
+  await p.click('.vt-ronds .vt-btn:has-text("Expliquer")'); await p.waitForTimeout(1200); await shot('expliquer', '.vbulle.plein .vt-ronds');
+  await p.click('.vbulle.plein .vb-x, .vbulle.plein [aria-label="Fermer"]').catch(async () => { await p.keyboard.press('Escape'); });
+  await p.waitForTimeout(500);
+  if (await p.locator('.vbulle').count() === 0) await p.locator('#v-3').click();
+  await p.click('.vt-plusrond'); await p.waitForTimeout(300);
+  await p.click('text=Choisir plusieurs versets'); await p.locator('#v-4').click(); await p.locator('#v-5').click(); await shot('plusieurs', '.mbar');
+  await p.click('.mbar-valider'); await p.click('text=Méditer…'); await shot('actions', '.mbar');
+  await p.click('.mbar-med-b >> nth=0'); await p.waitForTimeout(1200); await shot('mediter', '.md-msg');
+  await p.goto('http://localhost:3123/lire?ref=Matthieu%205', { waitUntil: 'load' }); await p.waitForTimeout(2000);
+  await p.click('button:has-text("Message")'); await p.waitForTimeout(1500);
+  const inp = p.locator('.pp-champ input');
+  await inp.fill('grâce'); await p.waitForTimeout(1200);
+  await p.evaluate(() => { const r = document.querySelector('.pp-champ').getBoundingClientRect(); window.scrollBy(0, r.top - 70); }); await p.waitForTimeout(400); await shot('message', '.pp-champ');
+  require('fs').writeFileSync(OUT + 'boxes.json', JSON.stringify(boxes));
+  await b.close();
+})();

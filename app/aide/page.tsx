@@ -12,10 +12,16 @@ export default function AidePage() {
     <main className="wrap aide">
       <Link href="/" className="installer-back">‹ Retour</Link>
       <span className="kicker">Tuto</span>
-      <h1 className="aide-h1">Bien démarrer, en 3 étapes</h1>
-      <p className="aide-intro">Installer l’app, créer ton compte, activer ton assistant IA gratuit. Regarde la vidéo (1 min 20), ou garde le guide PDF sous la main.</p>
+      <h1 className="aide-h1">Les tutos de Pain de Vie</h1>
+      <p className="aide-intro">Deux vidéos courtes et leurs guides PDF : pour bien démarrer, puis pour utiliser l’app au quotidien.</p>
+      <nav className="seg aide-seg" aria-label="Choisir un tuto">
+        <a href="#demarrer">1. Bien démarrer</a>
+        <a href="#utiliser">2. Utiliser l’app</a>
+      </nav>
 
-      <TutoVideo />
+      <h2 id="demarrer" className="aide-titre">Bien démarrer, en 3 étapes</h2>
+      <p className="aide-intro">Installer l’app, créer ton compte, activer ton assistant IA gratuit.</p>
+      <TutoVideo quel="demarrer" />
 
       <section id="installer" className="card pad aide-s">
         <h2 className="aide-h2"><span className="aide-n">1</span>Installer l’app</h2>
@@ -61,6 +67,37 @@ export default function AidePage() {
         </ol>
         <p className="aide-fine">Ta clé reste sur ton téléphone : elle n’est jamais enregistrée chez nous. Aucune carte bancaire n’est demandée.</p>
         <TutoActions />
+      </section>
+
+      <h2 id="utiliser" className="aide-titre">Utiliser l’app, fonction par fonction</h2>
+      <p className="aide-intro">Le tour de l’app en moins de 2 minutes : l’accueil, le Pain du jour, la prière, la sagesse, la Bible, méditer et préparer un message.</p>
+      <TutoVideo quel="utiliser" />
+
+      <section className="card pad aide-s">
+        <h2 className="aide-h2"><span className="aide-n">☀︎</span>Au quotidien</h2>
+        <ul className="aide-l">
+          <li><b>Accueil</b> : le verset du jour. La barre du bas te suit partout : Accueil · Pain · Prière · Sagesse · Lire.</li>
+          <li><b>Pain du jour</b> : le passage, son cœur, une courte parabole et une méditation. Le calendrier garde les jours passés.</li>
+          <li><b>Prière</b> : 6 moments (adorer, confesser, remercier, demander, invoquer l’Esprit, écouter).</li>
+          <li><b>Sagesse</b> : Proverbes, Psaumes, Job, Ecclésiaste, Cantique : une portion courte par jour, avec une explication.</li>
+        </ul>
+      </section>
+      <section className="card pad aide-s">
+        <h2 className="aide-h2"><span className="aide-n">❡</span>Lire la Bible</h2>
+        <ul className="aide-l">
+          <li>Touche le <b>nom du livre</b> en haut pour changer de chapitre ; <b>« vers. »</b> change la version.</li>
+          <li><b>Touche un verset</b> : Expliquer, Classer (une couleur par thème), Comparer, Strong (le texte original mot à mot), et <b>+</b> pour plus.</li>
+          <li><b>Plusieurs versets</b> : + › Choisir plusieurs versets, touche-les, puis Valider. Ensuite : Image, Partager, Copier ou Méditer…</li>
+          <li><b>Méditer</b> : coche tes versets, écris ce que Dieu te dit ; tout va dans <b>Mes méditations</b> (modifiable).</li>
+        </ul>
+      </section>
+      <section className="card pad aide-s">
+        <h2 className="aide-h2"><span className="aide-n">✎</span>Préparer un message</h2>
+        <ul className="aide-l">
+          <li>Onglet <b>Message</b> (dans Lire) : tape un thème, un livre, un chapitre ou des versets ; l’app propose dès les premières lettres.</li>
+          <li>Choisis le <b>public</b> et la <b>durée</b> : titre, thème, points, parabole, conclusion et conseils pour tenir le temps.</li>
+          <li>Mode <b>Pour prêcher</b> ou <b>Pour partager</b> ; export <b>PDF</b> ou <b>Word</b> ; historique dans ton profil.</li>
+        </ul>
       </section>
     </main>
   );

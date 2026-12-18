@@ -10,6 +10,7 @@ const I: Record<string, JSX.Element> = {
   sagesse: <path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0012 3z" />,
   lire: <path d="M12 6.5C10.5 5 8 4.5 4 5v13c4-.5 6.5 0 8 1.5 1.5-1.5 4-2 8-1.5V5c-4-.5-6.5 0-8 1.5zM12 6.5V19" />,
   recits: <path d="M6 4h9a3 3 0 013 3v10a3 3 0 01-3 3H6a2 2 0 01-2-2V6a2 2 0 012-2zM9 9h6M9 13h6M9 17h3" />,
+  tuto: <path d="M12 21a9 9 0 100-18 9 9 0 000 18zM10 8.5v7l6-3.5-6-3.5z" />,
   cursus: <path d="M22 10 12 5 2 10l10 5 10-5zM6 12v5c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5" />
 };
 
@@ -26,6 +27,7 @@ export default function HomeTiles({ theme }: { theme: string | null }) {
     { href: '/priere', c: 'c-teal', ic: I.priere, t: 'Prière', s: 'Adorer, confesser, louer, demander, écouter' },
     { href: '/sagesse', c: 'c-sage', ic: I.sagesse, t: 'Sagesse', s: ch ? `Proverbes ${ch}` : 'Proverbes du jour' },
     { href: '/lire', c: 'c-slate wide', ic: I.lire, t: 'Lire', s: 'Bible et Bible d’étude' },
+    { href: '/aide', c: 'c-lav wide slim', ic: I.tuto, t: 'Tutos', s: 'Vidéos et guides PDF pour bien utiliser l’app' },
     ...(isAdmin ? [{ href: '/cursus', c: 'c-lav wide slim', ic: I.cursus, t: 'Cursus', s: 'Réservé au responsable' }] : [])
   ];
 
