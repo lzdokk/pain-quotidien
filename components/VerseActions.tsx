@@ -11,6 +11,7 @@ import MedMark from './MedMark';
 import BulleVerset from './BulleVerset';
 import { useMedites } from '@/lib/med-index';
 import Compare from './Compare';
+import MultiBar from './MultiBar';
 
 type Props = {
   book: number | null;
@@ -55,6 +56,7 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
   const [wbw, setWbw] = useState<number | null>(null);
   const [cmp, setCmp] = useState<number | null>(null);
   const [multi, setMulti] = useState<Set<number>>(new Set());
+  const [choix, setChoix] = useState(false);
   // Mode « Approfondir » (Strong), le meme que dans /lire.
   const [deep, setDeep] = useState(false);
   useEffect(() => {
@@ -125,8 +127,13 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
   const multiSorted = () => [...multi].sort((a, b) => a - b);
   const multiRefLabel = () => {
     const s = multiSorted(); if (!s.length) return '';
-    const contiguous = s.every((n, i) => i === 0 || n === s[i - 1] + 1);
-    return contiguous && s.length > 1 ? `${s[0]}-${s[s.length - 1]}` : s.join(', ');
+    // 3, 5, 6, 7 → « 3, 5-7 »
+    const parts: string[] = [];
+    for (let i = 0; i < s.length; i++) {
+      let j = i; while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++;
+      parts.push(j > i ? `${s[i]}-${s[j]}` : `${s[i]}`); i = j;
+    }
+    return parts.join(', ');
   };
   const multiText = () =>
     `${multiSorted().map(n => `${n}. ${textOf(n)}`).join('\n')}\n— ${bookName} ${chapter}.${multiRefLabel()}`;
@@ -141,6 +148,7 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
             <Fragment key={`${ch ?? ''}-${n}`}>
               <span id={`${uid}-${ch ?? ''}-${n}`} className={`vs${c ? ` h${c}` : ''}${sel === n ? ' sel' : ''}${multi.has(n) ? ' multi' : ''}`}
                     onClick={() => {
+                      if (choix) { toggleMulti(n); return; }
                       const opening = sel !== n;
                       setSel(opening ? n : null); setEditing(false); setNoteText(noteFor(n)?.body ?? '');
                       if (deep) setWbw(opening ? n : null);
@@ -162,7 +170,7 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
                               onExplain={() => setExplain(explain === n ? null : n)}
                               onStrong={() => setWbw(wbw === n ? null : n)}
                               onCompare={() => setCmp(cmp === n ? null : n)}
-                              onMulti={() => toggleMulti(n)}
+                              onMulti={() => { if (multi.has(n)) { toggleMulti(n); return; } setMulti(prev => new Set(prev).add(n)); setChoix(true); setSel(null); setEditing(false); }}
                               kept={gardes.includes(n)}
                               medVerset={book && (ch ?? chapter) ? { book, chapter: (ch ?? chapter)!, verse: n, bookName, text: t } : null}
                               onKeep={book && chapter && !ch ? () => garderVerset(book, chapter, n, !gardes.includes(n)) : undefined}
@@ -199,17 +207,13 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
         })}
       </div>
 
-      {multi.size > 0 && (
-        <div className="multibar">
-          <span className="multibar-ref">
-            {bookName} {chapter}.{multiRefLabel()} · {multi.size} verset{multi.size > 1 ? 's' : ''}
-          </span>
-          <div className="multibar-actions">
-            <button className="btn sm primary" onClick={() => shareText(multiText())}>Partager</button>
-            <button className="btn sm" onClick={() => navigator.clipboard?.writeText(multiText())}>Copier</button>
-            <button className="btn sm" onClick={() => setMulti(new Set())}>Effacer</button>
-          </div>
-        </div>
+      {(choix || multi.size > 0) && sel === null && (
+        <MultiBar choix={choix} refLabel={`${bookName} ${chapter}.${multiRefLabel()}`} count={multi.size}
+                  onValider={() => setChoix(false)} onModifier={() => setChoix(true)}
+                  onAnnuler={() => { setChoix(false); setMulti(new Set()); }}>
+          <button className="btn sm primary" onClick={() => shareText(multiText())}>Partager</button>
+          <button className="btn sm" onClick={() => navigator.clipboard?.writeText(multiText())}>Copier</button>
+        </MultiBar>
       )}
     </>
   );

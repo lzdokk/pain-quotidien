@@ -130,7 +130,7 @@ export default function BulleVerset({ anchor, children, onClose, plein = false }
       const t = e.target as Element | null;
       if (!t || !fermer.current || box.current?.contains(t)) return;
       if (pleinRef.current && t.closest('.vbulle-fond')) { fermer.current(); return; }
-      if (t.closest('.vs, [id^="v-"], .sheet, .modal, .rsheet, .rsheet-back, .vi-ov, .vi-gal-back, .pdfmodal, .multibar, .tabbar, .nav')) return;
+      if (t.closest('.vs, [id^="v-"], .sheet, .modal, .rsheet, .rsheet-back, .vi-ov, .vi-gal-back, .pdfmodal, .multibar, .mbar, .tabbar, .nav')) return;
       fermer.current();
     };
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') fermer.current?.(); };

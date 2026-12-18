@@ -830,3 +830,22 @@ html[data-mode="soir"] .rap .vrefs button.on{color:#0E141A}
 .rap-t sup{font-family:var(--sans);font-size:10px;color:var(--accent);font-weight:700}
 .rap-pied{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
 .rap-pied .linkbtn{font-size:13.5px}
+
+/* ══ Plusieurs versets : je touche, puis Valider / Annuler ══ */
+.mbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:120;
+ width:min(440px,calc(100vw - 20px));box-sizing:border-box;background:var(--surface);border:1px solid var(--line);
+ border-radius:30px;padding:12px 12px 12px;box-shadow:0 14px 44px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:10px;
+ animation:vbplein .24s var(--spring,ease-out)}
+@media(max-width:560px){.mbar{bottom:calc(74px + env(safe-area-inset-bottom))}}
+.mbar-tete{display:flex;align-items:center;gap:10px;padding:0 6px;min-height:30px}
+.mbar-choix .mbar-tete{flex-direction:column;align-items:flex-start;gap:2px}
+.mbar-k{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.mbar-ref{font-size:14.5px;font-weight:600;color:var(--ink);flex:1;min-width:0}
+.mbar-lien{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;font-weight:600;padding:4px 6px;cursor:pointer}
+.mbar-x{width:30px;height:30px;border-radius:50%;border:0;background:var(--surface-2);color:var(--ink-2);font-size:18px;line-height:1;cursor:pointer}
+.mbar-row{display:flex;gap:8px}
+.mbar-choix .mbar-row .btn{flex:1;justify-content:center;min-height:44px;font-size:15px}
+.mbar-valider:disabled{opacity:.45}
+.mbar-actions{flex-wrap:wrap;justify-content:center}
+.mbar-actions .btn{flex:1 1 28%;justify-content:center;min-height:40px;padding-left:8px;padding-right:8px}
+html.vb-plein .mbar{display:none}

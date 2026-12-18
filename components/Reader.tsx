@@ -39,6 +39,7 @@ import WordsBrowser from './WordsBrowser';
 import VerseTools from './VerseTools';
 import { ChapitreCarte } from './ChapitreFiche';
 import MedMark from './MedMark';
+import MultiBar from './MultiBar';
 import BulleVerset from './BulleVerset';
 import { useMedites } from '@/lib/med-index';
 import { garderVerset, versetsGardes } from '@/lib/med-pick';
@@ -148,6 +149,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   const [cmp, setCmp] = useState<number | null>(null);
   const [compareWith, setCompareWith] = useState<string | null>(null); // 2e traduction (comparateur chapitre)
   const [multi, setMulti] = useState<Set<number>>(new Set()); // sélection multi-versets
+  const [choix, setChoix] = useState(false); // mode « je touche les versets à ajouter »
   const [search, setSearch] = useState('');
   const [hl, setHl] = useState<Record<string, number>>(
     Object.fromEntries((highlights ?? []).map((h: any) => [`${h.book}-${h.chapter}-${h.verse}`, h.color])));
@@ -732,8 +734,13 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   const multiSorted = () => [...multi].sort((a, b) => a - b);
   const multiRefLabel = () => {
     const s = multiSorted(); if (!s.length) return '';
-    const contiguous = s.every((n, i) => i === 0 || n === s[i - 1] + 1);
-    return contiguous && s.length > 1 ? `${s[0]}-${s[s.length - 1]}` : s.join(', ');
+    // 3, 5, 6, 7 → « 3, 5-7 »
+    const parts: string[] = [];
+    for (let i = 0; i < s.length; i++) {
+      let j = i; while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++;
+      parts.push(j > i ? `${s[i]}-${s[j]}` : `${s[i]}`); i = j;
+    }
+    return parts.join(', ');
   };
   const multiText = () => {
     const body = multiSorted()
@@ -746,7 +753,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     try { await nav?.clipboard?.writeText(txt); } catch {}
   };
   // Change de chapitre/livre : on referme les volets ouverts et la sélection.
-  useEffect(() => { setMulti(new Set()); setSel(null); setWbw(null); setCmp(null); setExplain(null); }, [book, chapter]);
+  useEffect(() => { setMulti(new Set()); setChoix(false); setSel(null); setWbw(null); setCmp(null); setExplain(null); }, [book, chapter]);
 
   // Recherche : une reference (nom + chiffre) ouvre le passage ;
   // un simple mot lance une concordance sur toute la traduction.
@@ -1395,6 +1402,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                  <span id={`v-${v.verse}`}
                        className={`vs${c ? ` h${c}` : ''}${sel === v.verse ? ' sel' : ''}${multi.has(v.verse) ? ' multi' : ''}${famous[v.verse] ? ' famous' : ''}${jesusV.has(v.verse) ? ' jesus' : ''}${etudeOn && studyVerses.has(v.verse) ? ' stud' : ''}`}
                        onClick={() => {
+                         if (choix) { toggleMulti(v.verse); return; }
                          if (deep) { setSel(null); setWbw(wbw === v.verse ? null : v.verse); return; }
                          setSel(sel === v.verse ? null : v.verse); setEditing(false); setNoteText(noteFor(v.verse)?.body ?? '');
                        }}>
@@ -1487,7 +1495,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                         onExplain={() => { setWbw(null); setCmp(null); setEditing(false); setExplain(explain?.kind === 'v' && explain.verse === s ? null : { kind: 'v', verse: s }); }}
                         onStrong={() => { setExplain(null); setCmp(null); setEditing(false); setWbw(wbw === s ? null : s); }}
                         onCompare={() => { setExplain(null); setWbw(null); setEditing(false); setCmp(cmp === s ? null : s); }}
-                        onMulti={() => toggleMulti(s)}
+                        onMulti={() => { if (multi.has(s)) { toggleMulti(s); return; } setMulti(prev => new Set(prev).add(s)); setChoix(true); fermerBulle(); }}
                         kept={gardes.includes(s)} onKeep={() => garderVerset(book, chapter, s, !gardes.includes(s))}
                         onMediterChap={() => { garderVerset(book, chapter, s, true); setMedInit([...new Set([...gardes, s])].sort((a, z) => a - z)); fermerBulle(); setBubble('method'); }}
                         medVerset={{ book, chapter, verse: s, bookName, text: sv.text }}
@@ -1517,20 +1525,18 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         );
       })()}
 
-      {multi.size > 0 && (
-        <div className="multibar">
-          <span className="multibar-ref">
-            {bookName} {chapter}.{multiRefLabel()} · {multi.size} verset{multi.size > 1 ? 's' : ''}
-          </span>
-          <div className="multibar-actions">
-            <button className="btn sm primary" onClick={() => setImgShare({
-              text: multiSorted().map(n => verses.find(x => x.verse === n)?.text ?? '').join(' '),
-              ref: `${bookName} ${chapter}.${multiRefLabel()}` })}>Image</button>
-            <button className="btn sm" onClick={shareMulti}>Partager</button>
-            <button className="btn sm" onClick={() => navigator.clipboard?.writeText(multiText())}>Copier</button>
-            <button className="btn sm" onClick={() => setMulti(new Set())}>Effacer</button>
-          </div>
-        </div>
+      {(choix || multi.size > 0) && sel === null && (
+        <MultiBar choix={choix} refLabel={`${bookName} ${chapter}.${multiRefLabel()}`} count={multi.size}
+                  onValider={() => setChoix(false)} onModifier={() => setChoix(true)}
+                  onAnnuler={() => { setChoix(false); setMulti(new Set()); }}>
+          <button className="btn sm primary" onClick={() => setImgShare({
+            text: multiSorted().map(n => verses.find(x => x.verse === n)?.text ?? '').join(' '),
+            ref: `${bookName} ${chapter}.${multiRefLabel()}` })}>Image</button>
+          <button className="btn sm" onClick={shareMulti}>Partager</button>
+          <button className="btn sm" onClick={() => navigator.clipboard?.writeText(multiText())}>Copier</button>
+          <button className="btn sm" onClick={() => { setMedInit(multiSorted()); setBubble('method'); }}>Méditer</button>
+          <button className="btn sm" onClick={() => basculerMessage(passageVersets(book, chapter, multiSorted()), true)}>Message</button>
+        </MultiBar>
       )}
 
       {explain?.kind === 'ch' && (
