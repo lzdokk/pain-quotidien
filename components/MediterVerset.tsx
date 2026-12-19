@@ -177,17 +177,32 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
     `📖 ${lien}`
   ].join('\n\n') : '';
 
+  // Une étape à la fois : ouvrir la 2 referme la 1, et l'étape vient sous le verset (resté en haut).
+  const [etape, setEtape] = useState<number | null>(1);
+  const etapeDe = (n: number) => ({ actif: etape === n, onBascule: () => setEtape(x => (x === n ? null : n)) });
+  const feuille = useRef<HTMLDivElement>(null);
+  const bandeau = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const c = bandeau.current, f = feuille.current;
+    if (!c || !f || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => f.style.setProperty('--md-colle', `${Math.round(c.getBoundingClientRect().height) + 10}px`));
+    ro.observe(c); return () => ro.disconnect();
+  }, []);
+
   return createPortal(
     <div className="rsheet-back" onClick={onClose}>
-      <div className="rsheet md-sheet mp-sheet" onClick={ev => ev.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="mv-t">
+      <div ref={feuille} className="rsheet md-sheet mp-sheet" onClick={ev => ev.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="mv-t">
         <div className="rsheet-grip" />
         <div className="md-top">
           <span className="kicker">Méditer ce verset</span>
           <a className="mp-toutes" href="/meditations">Mes méditations ›</a>
           <button className="vbar-x" onClick={onClose} aria-label="Fermer">✕</button>
         </div>
-        <h3 id="mv-t" style={{ margin: '4px 0 0' }}>{refLabel}</h3>
-        <blockquote className="mp-quote">« {text} »<cite>{refLabel}</cite></blockquote>
+        {/* Le verset reste collé en haut pendant qu'on avance d'une étape à l'autre. */}
+        <div className="mp-colle" ref={bandeau}>
+          <h3 id="mv-t" style={{ margin: '4px 0 0' }}>{refLabel}</h3>
+          <blockquote className="mp-quote">« {text} »<cite>{refLabel}</cite></blockquote>
+        </div>
 
         <div className="mp-vmed">
           <button className="linkbtn mp-vmed-b" onClick={() => setVoirMed(x => !x)} aria-expanded={voirMed}>
@@ -199,17 +214,19 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
           )}
         </div>
 
-        <Pli className="md-card mp-card" n={1} fait={!!(e.note ?? '').trim()} titre="Ce que Dieu me dit à travers ce verset" apercu={(e.note ?? '').trim() || 'Ce que je ressens, ce qui me touche'}>
+        <Pli {...etapeDe(1)} className="md-card mp-card" n={1} fait={!!(e.note ?? '').trim()} titre="Ce que Dieu me dit à travers ce verset" apercu={(e.note ?? '').trim() || 'Ce que je ressens, ce qui me touche'}>
           {champ({ k: 'note', n: 1, label: <><b>Ce que je ressens</b>, ce que ce verset me dit pour aujourd’hui</>, ph: 'Écris ou parle simplement : ce qui te touche, ce qui te bouscule…' })}
+          <button className="btn sm mp-suite" onClick={() => setEtape(2)}>Étape suivante ›</button>
         </Pli>
-        <Pli ouvert={false} className="md-card mp-card" n={2} fait={!!(e.per ?? '').trim()} titre="Le verset pour moi" apercu={(e.per ?? '').trim() || 'Je le redis à la première personne'}>
+        <Pli {...etapeDe(2)} className="md-card mp-card" n={2} fait={!!(e.per ?? '').trim()} titre="Le verset pour moi" apercu={(e.per ?? '').trim() || 'Je le redis à la première personne'}>
           {champ({ k: 'per', n: 1, label: <><b>Je le redis pour moi</b>, à la première personne</>, ph: 'Seigneur, tu es… / Tu me dis que…' })}
           <label className="md-check">
             <input type="checkbox" checked={!!e.confesse} onChange={ev => garder({ ...eRef.current, confesse: ev.target.checked })} />
             <span>Je l&rsquo;ai proclamé à haute voix</span>
           </label>
+          <button className="btn sm mp-suite" onClick={() => setEtape(3)}>Étape suivante ›</button>
         </Pli>
-        <Pli ouvert={false} className="md-card mp-card" n={3} fait={!!priere} titre="Pour ma prière, Dieu me montre quelque chose…" apercu="Ma prière avec mes mots">
+        <Pli {...etapeDe(3)} className="md-card mp-card" n={3} fait={!!priere} titre="Pour ma prière, Dieu me montre quelque chose…" apercu="Ma prière avec mes mots">
           {CHEMIN_PRIERE.map(([k, q, ph], i) => champ({ k: `r:${k}`, n: i + 1, label: <b>{q}</b>, ph }))}
           <PriereComposee brouillon={priere} propre={e.priereIA} onPropre={pp => garder({ ...eRef.current, priereIA: pp })}
                           refLabel={refLabel} verset={text} />
@@ -220,11 +237,13 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
                                 label="Partager ma prière avec ce verset" className="btn sm" />
             </div>
           )}
+          <button className="btn sm mp-suite" onClick={() => setEtape(4)}>Étape suivante ›</button>
         </Pli>
-        <Pli ouvert={false} className="md-card mp-card" n={4} fait={!!(e.pra ?? '').trim()} titre="Aujourd’hui" apercu={(e.pra ?? '').trim() || 'Je le vis et je le redis à quelqu’un'}>
+        <Pli {...etapeDe(4)} className="md-card mp-card" n={4} fait={!!(e.pra ?? '').trim()} titre="Aujourd’hui" apercu={(e.pra ?? '').trim() || 'Je le vis et je le redis à quelqu’un'}>
           {champ({ k: 'pra', n: 1, label: <><b>J&rsquo;y pense pendant la journée</b>, je le redis à quelqu&rsquo;un et j&rsquo;obéis</>, ph: 'Aujourd’hui, je… / Je le redirai à…' })}
+          <button className="btn sm mp-suite" onClick={() => setEtape(5)}>Partager ce verset ›</button>
         </Pli>
-        <Pli ouvert={false} className="md-card mp-card" titre="Partager ce verset" apercu="Une petite parabole et un court message, selon la personne">
+        <Pli {...etapeDe(5)} className="md-card mp-card" titre="Partager ce verset" apercu="Une petite parabole et un court message, selon la personne">
           <PartageParabole cle={key} refLabel={refLabel} texte={text}
                            notes={[e.note, e.per, e.pra].map(x => String(x ?? '').trim()).filter(Boolean).join('\n')} />
         </Pli>

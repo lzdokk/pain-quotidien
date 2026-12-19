@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
  * Tous les volets sont OUVERTS d'office (on lit tout sans rien toucher) ;
  * on peut en replier un si on veut, sans que les autres bougent.
  */
-export default function Pli({ titre, apercu, n, fait, ouvert = true, className = 'card pad', id, tete, children }: {
+export default function Pli({ titre, apercu, n, fait, ouvert = true, className = 'card pad', id, tete, actif, onBascule, children }: {
   titre?: ReactNode;
   /** En-tête sur mesure (remplace numéro, titre et aperçu). */
   tete?: ReactNode;
@@ -22,15 +22,31 @@ export default function Pli({ titre, apercu, n, fait, ouvert = true, className =
   ouvert?: boolean;
   className?: string;
   id?: string;
+  /** Mode « une étape à la fois » : le parent dit quel volet est ouvert (les autres se replient). */
+  actif?: boolean;
+  onBascule?: () => void;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(ouvert);
+  const pilote = actif !== undefined;
+  const [libre, setOpen] = useState(ouvert);
+  const open = pilote ? !!actif : libre;
   const moi = useRef<HTMLElement>(null);
   const ancre = useRef<number | null>(null);
   const toucher = () => {
+    if (pilote) { onBascule?.(); return; }
     if (moi.current) ancre.current = moi.current.getBoundingClientRect().top;
     setOpen(o => !o);
   };
+  // Étape ouverte (mode pilote) : elle vient se placer juste sous ce qui reste collé en haut
+  // (le verset), une fois l'étape précédente refermée.
+  const premier = useRef(true);
+  useEffect(() => {
+    if (!pilote) return;
+    if (premier.current) { premier.current = false; return; }
+    if (!open || !moi.current) return;
+    const t = setTimeout(() => moi.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 400);
+    return () => clearTimeout(t);
+  }, [open, pilote]);
   // Le volet touché ne bouge pas à l'écran, même si celui du dessus s'est refermé.
   useLayoutEffect(() => {
     const top = ancre.current; ancre.current = null;

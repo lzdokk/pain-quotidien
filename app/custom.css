@@ -1020,3 +1020,9 @@ html[data-mode="soir"] .ex-moi{color:#0E141A!important}
 html[data-mode="soir"] .ex-envoi{color:#0E141A}
 .qa-fil{display:flex;flex-direction:column;gap:12px;padding:6px 0 14px}
 .qa-fil .ex-rep{max-width:100%}
+
+/* ══ Méditer un verset : le verset reste en haut, une étape à la fois ══ */
+.mp-colle{position:sticky;top:-13px;z-index:4;background:var(--surface);margin:0 -18px;padding:14px 18px 8px;border-radius:0 0 22px 22px;box-shadow:0 10px 14px -12px rgba(0,0,0,.25)}
+.mp-colle .mp-quote{max-height:30vh;overflow-y:auto;margin-top:10px}
+.mp-sheet .pli{scroll-margin-top:var(--md-colle,0px)}
+.mp-suite{display:flex;margin:12px 0 2px auto}
