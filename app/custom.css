@@ -1061,3 +1061,27 @@ html.vb-plein .asst-fab,html.bv-on .asst-fab,html.kb-open .asst-fab,html.asst-on
 .asst-saisie{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
 .asst-saisie .field{flex:1;min-height:46px;max-height:140px;resize:none;margin:0;font-size:16px}
 .asst-retour{flex:0 0 auto;width:42px;height:46px;border-radius:999px;border:0;background:var(--surface-2);color:var(--ink-2);font-size:18px;cursor:pointer}
+
+/* ══ Méditer en discussion ══ */
+.mg-vue{display:flex;margin:12px 0 6px}
+.mg-vue button{flex:1}
+.mg{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.mg-pas{display:flex;flex-direction:column;gap:8px}
+.mg-g{align-self:flex-start;max-width:92%;padding:11px 15px;border-radius:20px 20px 20px 6px;background:var(--surface-2)}
+.mg-g p{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink)}
+.mg-k{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
+.mg-moi-l{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.mg-moi{max-width:88%;margin:0;padding:10px 14px;border-radius:20px 20px 6px 20px;background:var(--accent);color:#fff;font-size:15px;line-height:1.45;white-space:pre-wrap}
+html[data-mode="soir"] .mg-moi{color:#0E141A}
+.mg-moi.vide{background:var(--surface-2);color:var(--ink-2);font-style:italic}
+.mg-mod{border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:600;padding:2px 6px;cursor:pointer}
+.mg-ici .md-ta{margin:0!important;max-width:100%;width:100%;box-sizing:border-box}
+.mg-saisie{display:flex;gap:8px;align-items:flex-start}
+.mg-saisie .md-ta{flex:1}
+.mg-nav{display:flex;gap:8px;flex-wrap:wrap}
+.mg-nav .btn{flex:1;justify-content:center;min-width:90px}
+.mg-fin-l{align-self:center;border:0;background:none;color:var(--accent);font:inherit;font-size:13.5px;font-weight:600;padding:4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mg-bilan{padding:12px 14px;border-radius:20px;border:1px solid var(--line);background:var(--surface)}
+.mg-bilan p{margin:0 0 10px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.mg-bilan p b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.mg-partage{margin-top:4px}

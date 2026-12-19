@@ -53,11 +53,12 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
     let loc: Etat | null = null;
     try { loc = JSON.parse(localStorage.getItem('pq-' + key) || 'null'); } catch {}
     setE(loc ?? vide());
+    setPas(premierVide(loc ?? vide())); // la discussion reprend à la première question sans réponse
     getRemote(key).then(r => {
       if (!r) return;
       try {
         const rem = JSON.parse(r.body) as Etat;
-        if (!loc || (rem.t ?? 0) > (loc.t ?? 0)) { setE(rem); localStorage.setItem('pq-' + key, r.body); }
+        if (!loc || (rem.t ?? 0) > (loc.t ?? 0)) { setE(rem); localStorage.setItem('pq-' + key, r.body); setPas(p => (p === null || p === 0 ? premierVide(rem) : p)); }
       } catch {}
     });
   }, [key]);
@@ -177,6 +178,24 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
     `📖 ${lien}`
   ].join('\n\n') : '';
 
+  // ── Vue « discussion » (par défaut) ou « par étapes » ──
+  const [vue, setVue] = useState<'chat' | 'etapes'>('chat');
+  useEffect(() => { try { if (localStorage.getItem('pq-med-vue') === 'etapes') setVue('etapes'); } catch {} }, []);
+  const choisirVue = (v: 'chat' | 'etapes') => { setVue(v); try { localStorage.setItem('pq-med-vue', v); } catch {} };
+  const ETAPES: Array<{ k: string; t: string; q: string; ph: string }> = [
+    { k: 'note', t: 'Ce que Dieu me dit', q: 'Qu’est-ce que ce verset te dit aujourd’hui ? Ce qui te touche, ce qui te bouscule…', ph: 'Écris ou parle simplement…' },
+    { k: 'per', t: 'Le verset pour moi', q: 'Redis-le pour toi, à la première personne, comme une parole que Dieu t’adresse.', ph: 'Seigneur, tu es… / Tu me dis que…' },
+    ...CHEMIN_PRIERE.map(([k, q, ph]) => ({ k: `r:${k}`, t: 'Pour ma prière', q: `Dans ce verset, Dieu te montre-t-il quelque chose ${q.charAt(0).toLowerCase()}${q.slice(1)} ?`, ph })),
+    { k: 'pra', t: 'Aujourd’hui', q: 'Comment vas-tu le vivre aujourd’hui ? À qui vas-tu le redire ?', ph: 'Aujourd’hui, je… / Je le redirai à…' }
+  ];
+  const premierVide = (x: Etat) => { const i = ETAPES.findIndex(st => !lire(x, st.k).trim()); return i < 0 ? ETAPES.length : i; };
+  const [pas, setPas] = useState<number | null>(null);
+  const ici = pas ?? 0;
+  const finChat = useRef<HTMLDivElement>(null);
+  const allerA = (n: number) => { setPas(Math.max(0, Math.min(ETAPES.length, n))); setTimeout(() => finChat.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }), 80); };
+  const valider = () => { garder(eRef.current); const suite = ETAPES.findIndex((st, i) => i > ici && !lire(eRef.current, st.k).trim()); allerA(suite < 0 ? ETAPES.length : suite); };
+  const [voirPartage, setVoirPartage] = useState(false);
+
   // Une étape à la fois : ouvrir la 2 referme la 1, et l'étape vient sous le verset (resté en haut).
   const [etape, setEtape] = useState<number | null>(1);
   const etapeDe = (n: number) => ({ actif: etape === n, onBascule: () => setEtape(x => (x === n ? null : n)) });
@@ -214,6 +233,96 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
           )}
         </div>
 
+        <div className="seg mg-vue" role="tablist" aria-label="Façon de méditer">
+          <button role="tab" aria-selected={vue === 'chat'} className={vue === 'chat' ? 'on' : ''} onClick={() => choisirVue('chat')}>💬 En discussion</button>
+          <button role="tab" aria-selected={vue === 'etapes'} className={vue === 'etapes' ? 'on' : ''} onClick={() => choisirVue('etapes')}>☰ Par étapes</button>
+        </div>
+
+        {vue === 'chat' && (
+          <div className="mg">
+            <div className="mg-g"><p>On médite ensemble 🙏 Lis le verset lentement, deux fois. Puis réponds avec tes mots, ou à la voix : il n’y a pas de mauvaise réponse.</p></div>
+            {ETAPES.slice(0, Math.min(ici, ETAPES.length)).map((st, i) => {
+              const rep = lire(e, st.k).trim();
+              return (
+                <div key={st.k} className="mg-pas">
+                  <div className="mg-g"><span className="mg-k">{st.t}</span><p>{st.q}</p></div>
+                  <div className="mg-moi-l">
+                    <p className={`mg-moi${rep ? '' : ' vide'}`}>{rep || 'Passé'}{st.k === 'per' && e.confesse ? ' · proclamé à haute voix ✓' : ''}</p>
+                    <button className="mg-mod" onClick={() => allerA(i)}>Modifier</button>
+                  </div>
+                </div>
+              );
+            })}
+
+            {ici < ETAPES.length ? (() => {
+              const st = ETAPES[ici];
+              return (
+                <div className="mg-pas mg-ici">
+                  <div className="mg-g"><span className="mg-k">{st.t} · {ici + 1}/{ETAPES.length}</span><p>{st.q}</p></div>
+                  <div className="mg-saisie">
+                    <textarea className="md-ta" rows={3} value={lire(e, st.k)} placeholder={st.ph} autoFocus={pas !== null && ici > 0}
+                              ref={el => { if (el) { el.style.height = 'auto'; el.style.height = Math.max(76, el.scrollHeight + 2) + 'px'; } }}
+                              onChange={ev => changer(st.k, ev.target.value)} onBlur={() => garder(eRef.current)} />
+                    <button type="button" className={`mp-mic sm${ecoute === st.k ? ' on' : ''}`} onClick={() => dicter(st.k)} aria-pressed={ecoute === st.k}
+                            aria-label={ecoute === st.k ? 'Arrêter la dictée' : 'Parler au lieu d’écrire'}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" />
+                      </svg>
+                      {ecoute === st.k && <span>J’écoute…</span>}
+                    </button>
+                  </div>
+                  {st.k === 'per' && (
+                    <label className="md-check">
+                      <input type="checkbox" checked={!!e.confesse} onChange={ev => garder({ ...eRef.current, confesse: ev.target.checked })} />
+                      <span>Je l&rsquo;ai proclamé à haute voix</span>
+                    </label>
+                  )}
+                  <div className="mg-nav">
+                    <button className="btn sm" disabled={ici === 0} onClick={() => allerA(ici - 1)}>‹ Retour</button>
+                    <button className="btn sm" onClick={() => { garder(eRef.current); allerA(ici + 1); }}>Passer</button>
+                    <button className="btn sm primary" disabled={!lire(e, st.k).trim()} onClick={valider}>Valider ›</button>
+                  </div>
+                  <button className="mg-fin-l" onClick={() => { garder(eRef.current); allerA(ETAPES.length); }}>Aller directement à ma méditation ›</button>
+                </div>
+              );
+            })() : (
+              <div className="mg-pas">
+                <div className="mg-g">
+                  <span className="mg-k">Ma méditation</span>
+                  <p>{rempli ? 'Merci 🙏 Voici ce que tu as reçu aujourd’hui. Tu peux la garder, en faire ton pain du jour, ou partager ce verset.' : 'Tu n’as encore rien écrit : reviens à la première question quand tu veux.'}</p>
+                </div>
+                {rempli && (
+                  <div className="mg-bilan">
+                    {ETAPES.filter(st => lire(e, st.k).trim()).map(st => (
+                      <p key={st.k}><b>{st.t}</b>{lire(e, st.k).trim()}</p>
+                    ))}
+                    {priere && (
+                      <>
+                        <p><b>Ma prière</b>{priereFinale(priere, e.priereIA)}</p>
+                        <PriereComposee brouillon={priere} propre={e.priereIA} onPropre={pp => garder({ ...eRef.current, priereIA: pp })}
+                                        refLabel={refLabel} verset={text} />
+                      </>
+                    )}
+                  </div>
+                )}
+                <div className="mg-nav">
+                  <button className="btn sm" onClick={() => allerA(ETAPES.length - 1)}>‹ Retour</button>
+                  <button className="btn sm" onClick={() => allerA(0)}>Reprendre du début</button>
+                  <button className="btn sm" onClick={() => setVoirPartage(x => !x)} aria-expanded={voirPartage}>Partager ce verset</button>
+                </div>
+                {voirPartage && (
+                  <div className="mg-partage">
+                    <PartageParabole cle={key} refLabel={refLabel} texte={text}
+                                     notes={[e.note, e.per, e.pra].map(x => String(x ?? '').trim()).filter(Boolean).join('\n')} />
+                  </div>
+                )}
+              </div>
+            )}
+            <div ref={finChat} />
+          </div>
+        )}
+
+        {vue === 'etapes' && (<>
         <Pli {...etapeDe(1)} className="md-card mp-card" n={1} fait={!!(e.note ?? '').trim()} titre="Ce que Dieu me dit à travers ce verset" apercu={(e.note ?? '').trim() || 'Ce que je ressens, ce qui me touche'}>
           {champ({ k: 'note', n: 1, label: <><b>Ce que je ressens</b>, ce que ce verset me dit pour aujourd’hui</>, ph: 'Écris ou parle simplement : ce qui te touche, ce qui te bouscule…' })}
           <button className="btn sm mp-suite" onClick={() => setEtape(2)}>Étape suivante ›</button>
@@ -247,6 +356,7 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
           <PartageParabole cle={key} refLabel={refLabel} texte={text}
                            notes={[e.note, e.per, e.pra].map(x => String(x ?? '').trim()).filter(Boolean).join('\n')} />
         </Pli>
+        </>)}
         {micMsg && <p className="ix-meta" style={{ marginTop: 6 }}>{micMsg}</p>}
 
         <div className="share-grid" style={{ marginTop: 12 }}>
