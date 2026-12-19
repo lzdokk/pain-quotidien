@@ -25,7 +25,12 @@ const stripTags = (s: string) => (s || '').replace(/<[^>]+>/g, '').replace(/\s+/
 export default function Explain({ book, chapter, verse, bookName, text, onClose, onGoto, inline }: P) {
   const [data, setData] = useState<any>(undefined);
   const [q, setQ] = useState('');
-  const [answer, setAnswer] = useState<string | null>(null);
+  // La discussion avec l'assistant : chaque question garde le fil des précédentes.
+  const [fil, setFil] = useState<Array<{ q: string; a: string | null; deja?: boolean; err?: boolean }>>([]);
+  const dernier = fil.length ? fil[fil.length - 1] : null;
+  const lastQ = dernier?.q ?? '';
+  const answer = dernier?.a ?? null;
+  const [discId, setDiscId] = useState<number | null>(null); // la discussion gardée dans « Mes discussions »
   const [asking, setAsking] = useState(false);
   const [shared, setShared] = useState(false);
   const [needKey, setNeedKey] = useState(false);   // explication à générer : clé requise
@@ -41,7 +46,7 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
 
   // Partage : le verset ET toute la méditation (texte simple, sans balises ni astérisques).
   const [img, setImg] = useState(false);
-  const fullText = () => meditationText({ reference, verseText: text, data, bookName, chapter, question: q, answer });
+  const fullText = () => meditationText({ reference, verseText: text, data, bookName, chapter, question: lastQ, answer });
   const shareExplanation = async () => {
     const body = fullText();
     const nav: any = typeof navigator !== 'undefined' ? navigator : null;
@@ -54,8 +59,7 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
   const [sharedQ, setSharedQ] = useState(false);
   const texteQR = (avecVerset: boolean) => [
     avecVerset && text ? `« ${plainText(text)} » — ${reference}` : `📖 ${reference}`,
-    `❓ ${q.trim()}`,
-    plainText(answer ?? ''),
+    ...fil.filter(x => x.a && !x.err).flatMap(x => [`❓ ${x.q}`, plainText(x.a ?? '')]),
     `Médité avec Pain de Vie : ${SITE_URL}`
   ].filter(Boolean).join('\n\n');
   const partagerQR = async () => {
@@ -68,7 +72,6 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
 
   // Questions déjà posées par d'autres sur ce passage : réponse immédiate, sans IA.
   const [dejaQ, setDejaQ] = useState<string[]>([]);
-  const [dejaRep, setDejaRep] = useState(false);
   useEffect(() => {
     let ok = true;
     fetch(`/api/verse-ask?ref=${encodeURIComponent(reference)}`).then(r => r.json()).then(j => { if (ok) setDejaQ(j.questions ?? []); }).catch(() => {});
@@ -78,21 +81,25 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
   const ask = async (question?: string) => {
     const qq = (question ?? q).trim();
     if (!qq || asking) return;
-    if (question) setQ(question);
-    setAsking(true); setAnswer(null); setAskKey(false); setDejaRep(false);
+    const historique = fil.filter(x => x.a && !x.err).slice(-6).map(x => ({ q: x.q, a: x.a }));
+    setFil(f => [...f, { q: qq, a: null }]); setQ('');
+    setAsking(true); setAskKey(false);
+    const poser = (a: string | null, extra: { deja?: boolean; err?: boolean } = {}) =>
+      setFil(f => f.map((x, i) => (i === f.length - 1 ? { ...x, a, ...extra } : x)));
     try {
       const r = await aiFetch('/api/verse-ask', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ reference, text, question: qq })
+        body: JSON.stringify({ reference, text, question: qq, historique, discussionId: discId })
       });
       const j = await r.json();
-      if (j?.needKey) { setAskKey(true); setAsking(false); return; }
-      setDejaRep(!!j?.cached);
-      setAnswer(r.ok ? j.answer : (j.error ?? 'La réponse a échoué.'));
+      if (j?.needKey) { setAskKey(true); setFil(f => f.slice(0, -1)); setQ(qq); setAsking(false); return; }
+      if (j?.discussionId) setDiscId(j.discussionId);
+      if (r.ok) poser(j.answer, { deja: !!j?.cached }); else poser(j.error ?? 'La réponse a échoué.', { err: true });
     } catch {
-      setAnswer('La réponse a échoué, réessayez.');
+      poser('La réponse a échoué, réessaie.', { err: true });
     }
     setAsking(false);
+    requestAnimationFrame(() => document.querySelector('.ex-fil .ex-msg:last-child')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   };
 
   useEffect(() => {
@@ -205,28 +212,48 @@ export default function Explain({ book, chapter, verse, bookName, text, onClose,
           </div>
 
           <div className="ex-ask">
-            <span className="kicker">Poser ma question</span>
-            <textarea className="field" value={q} onChange={e => setQ(e.target.value)}
-                      placeholder="Une question sur ce passage… (ex. « Pourquoi Jésus dit-il cela ? »)"
-                      onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) ask(); }} />
-            <button className="btn primary sm" onClick={() => ask()} disabled={asking || !q.trim()} style={{ marginTop: 8 }}>
-              {asking ? 'Réflexion…' : 'Demander à l’assistant'}
-            </button>
-            {dejaQ.length > 0 && !answer && (
+            <div className="ex-ask-tete">
+              <span className="kicker">{fil.length ? 'Ma discussion avec l’assistant' : 'Poser ma question'}</span>
+              {fil.length > 0 && !asking && <button className="ex-nouv" onClick={() => { setFil([]); setQ(''); setDiscId(null); }}>Nouvelle discussion</button>}
+            </div>
+
+            {fil.length > 0 && (
+              <div className="ex-fil" aria-live="polite">
+                {fil.map((m, i) => (
+                  <div key={i} className="ex-msg">
+                    <p className="ex-moi">{m.q}</p>
+                    <div className={`ex-rep${m.err ? ' err' : ''}`}>
+                      {m.a === null
+                        ? <p className="ex-attente"><span /><span /><span /></p>
+                        : <>
+                            {m.deja && <p className="ex-dejarep">✓ Déjà répondu à quelqu’un : sans appeler l’IA.</p>}
+                            {m.a.split('\n').filter(Boolean).map((p, k) => <p key={k} dangerouslySetInnerHTML={{ __html: joli(p) }} />)}
+                          </>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {dejaQ.length > 0 && fil.length === 0 && (
               <div className="ex-deja">
                 <small>Déjà demandé sur ce passage · réponse immédiate</small>
                 <div className="at-chips">{dejaQ.map(x => <button key={x} className="chip" onClick={() => ask(x)}>{x}</button>)}</div>
               </div>
             )}
+
+            <div className="ex-saisie">
+              <textarea className="field" value={q} onChange={e => setQ(e.target.value)} rows={2}
+                        placeholder={fil.length ? 'Une autre question, ou « explique-moi plus simplement »…' : 'Une question sur ce passage… (ex. « Pourquoi Jésus dit-il cela ? »)'}
+                        onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) ask(); }} />
+              <button className="ex-envoi" onClick={() => ask()} disabled={asking || !q.trim()} aria-label="Envoyer ma question">↑</button>
+            </div>
             {askKey && <NeedKey what="une réponse" />}
-            {answer && (
-              <div className="ex-answer">
-                {dejaRep && <p className="ex-dejarep">✓ Réponse déjà donnée à quelqu’un : servie sans appeler l’IA.</p>}
-                {answer.split('\n').filter(Boolean).map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: joli(p) }} />)}
-                <div className="share-grid" style={{ marginTop: 10 }}>
-                  {text && <button className="btn sm primary" onClick={() => setImgQ(true)}>Image + ma question ›</button>}
-                  <button className="btn sm" onClick={partagerQR}>{sharedQ ? 'Copié ✓' : 'Partager ma question et la réponse ›'}</button>
-                </div>
+
+            {answer && !asking && !dernier?.err && (
+              <div className="share-grid" style={{ marginTop: 10 }}>
+                {text && <button className="btn sm primary" onClick={() => setImgQ(true)}>Image + ma question ›</button>}
+                <button className="btn sm" onClick={partagerQR}>{sharedQ ? 'Copié ✓' : fil.length > 1 ? 'Partager la discussion ›' : 'Partager ma question et la réponse ›'}</button>
               </div>
             )}
           </div>

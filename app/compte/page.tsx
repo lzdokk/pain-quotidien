@@ -27,7 +27,7 @@ export default async function Compte() {
       sb.from('user_plan').select('*, reading_plans(name)').eq('user_id', user.id).maybeSingle(),
       sb.from('notes').select('*').not('reference', 'like', '~etude:%').order('created_at', { ascending: false }),
       loadHighlightItems(sb),
-      sb.from('conversations').select('*').order('created_at', { ascending: false }).limit(50)
+      sb.from('conversations').select('*').order('created_at', { ascending: false }).limit(3000)
     ]);
 
   return (

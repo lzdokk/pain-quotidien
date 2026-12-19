@@ -65,6 +65,7 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
   useEffect(() => { listerMessages().then(l => setNbMsg(l.length)).catch(() => {}); }, []);
   const [search, setSearch] = useState('');
   const [qSearch, setQSearch] = useState('');
+  const [voirQ, setVoirQ] = useState(30);
   const [openQ, setOpenQ] = useState<string | null>(null);
   const [myNotes, setMyNotes] = useState(notes);
   const [reminder, setReminder] = useState(Boolean(profile?.wants_reading_reminder));
@@ -89,17 +90,29 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
       norm(n.reference).includes(q) || norm(n.body).includes(q) || norm(n.verse_text).includes(q));
   }, [myNotes, search]);
 
-  // Mes questions : chaque question avec la réponse qui la suit.
-  const questions = useMemo(() => conversations
-    .filter((c: any) => c.role === 'user')
-    .map((q: any) => {
-      const rep = conversations.find((c: any) =>
-        c.role === 'assistant' && new Date(c.created_at).getTime() >= new Date(q.created_at).getTime());
-      return { id: String(q.id), q: q.content as string, a: rep ? answerText(rep.content) : '', at: q.created_at };
-    }), [conversations]);
+  // Mes discussions : une discussion complète avec l'assistant (Expliquer › Poser ma question)
+  // est gardée d'un bloc ; les anciennes questions (question + réponse) restent chacune une discussion.
+  const questions = useMemo(() => {
+    const out: Array<{ id: string; q: string; a: string; at: string; ref?: string; fil: Array<{ q: string; a: string }> }> = [];
+    const parId = new Map<number, any>(conversations.map((c: any) => [Number(c.id), c]));
+    for (const c of conversations as any[]) {
+      if (c.role === 'discussion') {
+        let d: any = {}; try { d = JSON.parse(c.content); } catch {}
+        const fil = (Array.isArray(d.fil) ? d.fil : []).filter((x: any) => x?.q);
+        if (!fil.length) continue;
+        out.push({ id: String(c.id), q: fil[0].q, a: fil.map((x: any) => x.a).join(' '), at: c.created_at, ref: d.ref ?? c.context_ref, fil });
+      } else if (c.role === 'user') {
+        // La réponse a été enregistrée juste après la question (id suivant) : on la retrouve sûrement.
+        const rep = parId.get(Number(c.id) + 1);
+        const a = rep?.role === 'assistant' ? answerText(rep.content) : '';
+        out.push({ id: String(c.id), q: c.content, a, at: c.created_at, ref: c.context_ref ?? undefined, fil: [{ q: c.content, a }] });
+      }
+    }
+    return out.sort((x, y) => new Date(y.at).getTime() - new Date(x.at).getTime());
+  }, [conversations]);
   const qFiltered = useMemo(() => {
     const q = norm(qSearch.trim());
-    return q ? questions.filter((x: any) => norm(`${x.q} ${x.a}`).includes(q)) : questions;
+    return q ? questions.filter((x: any) => norm(`${x.ref ?? ''} ${x.fil.map((m: any) => `${m.q} ${m.a}`).join(' ')}`).includes(q)) : questions;
   }, [questions, qSearch]);
   const fdate = (d: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d));
 
@@ -150,22 +163,34 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
           <a className="btn sm" href="/surlignes" style={{ marginTop: 14 }}>Ouvrir en pleine page ›</a>
         </Volet>
 
-        <Volet title="Mes questions" sub="Tout ce que j’ai demandé, avec les réponses" count={questions.length}>
+        <Volet title="Mes discussions" sub="Toutes mes questions à l’assistant, discussion par discussion" count={questions.length}>
           <input className="field" type="search" value={qSearch}
                  onChange={e => setQSearch(e.target.value)}
-                 placeholder="Chercher dans mes questions et les réponses…" />
+                 placeholder="Chercher dans mes discussions (un mot, un verset…)" />
           <div className="volet-list">
             {qFiltered.length === 0 ? (
-              <p className="empty">{qSearch ? 'Aucune question ne correspond.' : 'Aucune question pour l’instant.'}</p>
-            ) : qFiltered.map((x: any) => (
+              <p className="empty">{qSearch ? 'Aucune discussion ne correspond.' : 'Aucune question pour l’instant.'}</p>
+            ) : qFiltered.slice(0, voirQ).map((x: any) => (
               <div key={x.id} className={`qa${openQ === x.id ? ' open' : ''}`}>
                 <button className="qa-q" onClick={() => setOpenQ(openQ === x.id ? null : x.id)}>
                   <span>{x.q}</span>
-                  <small>{fdate(x.at)}</small>
+                  <small>{[x.ref, x.fil.length > 1 ? `${x.fil.length} questions` : null, fdate(x.at)].filter(Boolean).join(' · ')}</small>
                 </button>
-                {openQ === x.id && x.a && <div className="qa-a">{x.a}</div>}
+                {openQ === x.id && (
+                  <div className="qa-fil">
+                    {x.fil.map((m: any, i: number) => (
+                      <div key={i} className="ex-msg">
+                        {(i > 0 || x.fil.length > 1) && <p className="ex-moi">{m.q}</p>}
+                        {m.a && <div className="ex-rep">{String(m.a).split('\n').filter(Boolean).map((p: string, k: number) => <p key={k}>{p}</p>)}</div>}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
+            {qFiltered.length > voirQ && (
+              <button className="btn sm" style={{ marginTop: 10 }} onClick={() => setVoirQ(v => v + 30)}>Voir plus ({qFiltered.length - voirQ} autres)</button>
+            )}
           </div>
         </Volet>
 

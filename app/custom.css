@@ -998,3 +998,25 @@ html[data-mode="soir"] .aide-n{color:#0E141A}
 .ex-deja{margin-top:12px}
 .ex-deja small{display:block;font-size:12px;color:var(--ink-2);margin-bottom:6px}
 .ex-dejarep{font-size:12.5px!important;color:var(--accent)!important;font-weight:600;margin-bottom:8px!important}
+
+/* ══ Expliquer : discussion avec l'assistant ══ */
+.ex-ask-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ex-nouv{border:0;background:var(--surface-2);color:var(--accent);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer}
+.ex-fil{display:flex;flex-direction:column;gap:14px;margin:4px 0 12px}
+.ex-msg{display:flex;flex-direction:column;gap:8px}
+.ex-moi{align-self:flex-end;max-width:85%;margin:0!important;padding:10px 14px;border-radius:20px 20px 6px 20px;background:var(--accent);color:#fff!important;font-weight:550;font-size:15px;line-height:1.45}
+html[data-mode="soir"] .ex-moi{color:#0E141A!important}
+.ex-rep{align-self:flex-start;max-width:94%;padding:12px 15px;border-radius:20px 20px 20px 6px;background:var(--surface-2);font-size:15px;line-height:1.55}
+.ex-rep p{margin:0 0 8px}.ex-rep p:last-child{margin:0}
+.ex-rep.err{color:var(--ink-2);font-style:italic}
+.ex-attente{display:flex;gap:5px;padding:4px 0}
+.ex-attente span{width:7px;height:7px;border-radius:50%;background:var(--ink-2);opacity:.35;animation:exPoint 1.2s infinite}
+.ex-attente span:nth-child(2){animation-delay:.2s}.ex-attente span:nth-child(3){animation-delay:.4s}
+@keyframes exPoint{0%,100%{opacity:.25;transform:none}50%{opacity:.8;transform:translateY(-3px)}}
+.ex-saisie{display:flex;gap:8px;align-items:flex-end}
+.ex-saisie .field{flex:1;min-height:48px;resize:none;margin:0}
+.ex-envoi{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:22px;font-weight:700;cursor:pointer}
+.ex-envoi:disabled{opacity:.35;cursor:default}
+html[data-mode="soir"] .ex-envoi{color:#0E141A}
+.qa-fil{display:flex;flex-direction:column;gap:12px;padding:6px 0 14px}
+.qa-fil .ex-rep{max-width:100%}
