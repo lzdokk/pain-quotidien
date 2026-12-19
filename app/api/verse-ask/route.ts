@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { callText } from '@/lib/llm';
 import { aiAccess, needKey, keyError } from '@/lib/ai-access';
 import { admin } from '@/lib/supabase/admin';
-import { supabaseServer } from '@/lib/supabase/server';
+import { garderDiscussion as garder } from '@/lib/discussions';
 import { lireCache, ecrireCache, norm, questionGenerale } from '@/lib/ai-cache';
 import { VOICE } from '@/lib/prompts/voice';
 
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     const deja = await lireCache<string>('ia-question', cle);
     if (deja) {
       await ecrireCacheCompte(cle, reference, question, deja);
-      const id = await garderDiscussion(discussionId, reference, fil, question, deja);
+      const id = await garder({ discussionId, ref: reference, source: 'verset', fil, question, answer: deja });
       return NextResponse.json({ answer: deja, cached: true, discussionId: id });
     }
   }
@@ -53,7 +53,7 @@ Question : ${question}`,
     // Seules les questions générales sont gardées (sans nom ni compte), pour resservir à tous.
     // Une question personnelle (je, mon mari…) n'est jamais enregistrée.
     if (generale && answer?.trim()) await ecrireCache('ia-question', cle, norm(reference), answer, { q: question.trim().slice(0, 170), n: 1 });
-    const id = answer?.trim() ? await garderDiscussion(discussionId, reference, fil, question, answer) : null;
+    const id = answer?.trim() ? await garder({ discussionId, ref: reference, source: 'verset', fil, question, answer }) : null;
     return NextResponse.json({ answer, discussionId: id });
   } catch (e) {
     return keyError(e);
@@ -79,30 +79,3 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ questions }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' } });
 }
 
-/**
- * MES DISCUSSIONS (profil) : toute la discussion est gardée d'un bloc, pour le lecteur connecté
- * seulement (table « conversations », visible de lui seul). Une ligne par discussion, mise à jour
- * à chaque nouvelle question : { ref, fil: [{ q, a }] }.
- */
-async function garderDiscussion(discussionId: unknown, reference: string, fil: Array<{ q: string; a: string }>, question: string, answer: string) {
-  try {
-    const sb = await supabaseServer();
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) return null;
-    const id = Number(discussionId) || 0;
-    if (id) {
-      const { data: row } = await admin.from('conversations').select('id, user_id, content').eq('id', id).maybeSingle();
-      if (row && row.user_id === user.id) {
-        let d: any = {}; try { d = JSON.parse(row.content); } catch {}
-        const suite = [...(Array.isArray(d.fil) ? d.fil : fil), { q: question, a: answer }].slice(-60);
-        await admin.from('conversations').update({ content: JSON.stringify({ ref: reference, fil: suite }) }).eq('id', id);
-        return id;
-      }
-    }
-    const { data: neuf } = await admin.from('conversations').insert({
-      user_id: user.id, role: 'discussion', source: 'verset', context_ref: String(reference ?? '').slice(0, 120),
-      content: JSON.stringify({ ref: reference, fil: [...fil, { q: question, a: answer }] })
-    }).select('id').single();
-    return neuf?.id ?? null;
-  } catch { return null; }
-}

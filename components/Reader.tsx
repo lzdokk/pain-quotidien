@@ -557,6 +557,20 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
 
   useEffect(() => { load(); }, [load]);
 
+  // Lien direct vers un verset (?ref=Matthieu 6.33, depuis l'assistant…) : on y descend et il s'illumine.
+  const cibleV = useRef<number | null>(null);
+  useEffect(() => {
+    const n = cibleV.current;
+    if (!n || !verses?.length || !verses.some((v: any) => v.verse === n)) return;
+    cibleV.current = null;
+    setTimeout(() => {
+      const el = document.getElementById(`v-${n}`);
+      if (!el) return;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.classList.add('vs-flash'); setTimeout(() => el.classList.remove('vs-flash'), 2600);
+    }, 350);
+  }, [verses]);
+
   // Reprise a l'endroit ou on s'etait arrete, et lien direct ?ref=Jean 15
   useEffect(() => {
     try {
@@ -573,6 +587,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         const bb = sr && books.find((x: any) => x.id === sr.book);
         if (sr && bb) {
           setBook(bb.id); setChapter(Math.min(sr.chapter, bb.chapters)); setTrad(preferred); setTabState('bible');
+          if (sr.vStart && !qs.get('mediter')) cibleV.current = sr.vStart;
           if (qs.get('mediter')) { setMedInit(sr.vStart ? [sr.vStart] : null); setTimeout(() => setBubble('method'), 80); }
           return;
         }

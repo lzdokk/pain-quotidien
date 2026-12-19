@@ -9,6 +9,7 @@ import NativeInit from '@/components/NativeInit';
 import OneSignalInit from '@/components/OneSignalInit';
 import RouteMemory from '@/components/RouteMemory';
 import Bienvenue from '@/components/Bienvenue';
+import Assistant from '@/components/Assistant';
 import AiKeySheet from '@/components/AiKeySheet';
 import Nav from '@/components/Nav';
 import { SITE_URL } from '@/lib/site';
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <RouteMemory />
         <Bienvenue />
+        <Assistant />
         <MediterVersetHost />
         <AiKeySheet />
         <ThemeSheet />
