@@ -3,6 +3,7 @@ import { aiFetch } from '@/lib/ai-key';
 import { useState } from 'react';
 import R from '@/components/R';
 import LexFr, { hasLexFr } from '@/components/LexFr';
+import StrongSimple from '@/components/StrongSimple';
 
 export default function Lexique() {
   const [q, setQ] = useState('');
@@ -42,19 +43,7 @@ export default function Lexique() {
           <h3 style={{ fontFamily: 'var(--serif)', fontSize: 30, marginTop: 6 }}>{entry.lemma}</h3>
           <p className="muted" style={{ fontSize: 16 }}>{entry.translit}</p>
 
-          {entry.definition_fr ? (
-            <div className="pdv-fiche">
-              <div className="pdv-fiche-h">✦ Fiche Pain de Vie</div>
-              <h4 style={{ marginTop: 8 }}>Le sens</h4>
-              <p>{<R t={entry.definition_fr} />}</p>
-            </div>
-          ) : hasLexFr(entry) ? null : (
-            <p className="fine" style={{ marginTop: 16 }}>
-              La mise en français de cette entrée n&rsquo;a pas pu être produite
-              (limite quotidienne atteinte). La définition d&rsquo;origine reste
-              consultable ci-dessous, et le français sera ajouté au prochain passage.
-            </p>
-          )}
+          <StrongSimple code={entry.code} entry={entry} ancien={entry.definition_fr} />
           <LexFr e={entry} />
           {!hasLexFr(entry) && entry.derivation && (
             <>

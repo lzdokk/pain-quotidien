@@ -324,6 +324,7 @@ export function dayUserPrompt(d: {
   date: string; season: string | null; week: string | null;
   readings: Array<{ position: number; reference: string; title: string; text: string; substituted?: string; kind?: string }>;
   lexique?: string[];
+  recents?: string[];
 }) {
   const gospel = d.readings.find(r => r.kind === 'evangile');
   return `Redige le contenu complet de la journee suivante.
@@ -352,6 +353,28 @@ de la grace, sans les elements propres au catholicisme romain (culte et mediatio
 mariale, priere aux saints, purgatoire, merites, transsubstantiation). Reste
 respectueux, jamais polemique. Le verset du jour, lui, se choisit comme d'habitude
 parmi les versets des lectures (regle du champ "verse").
+
+VARIER L'ANGLE DU MESSAGE (règle importante)
+La foi évangélique est l'ARRIÈRE-PLAN, pas le message de chaque jour. Le message
+du jour, c'est ce que CE texte-ci dit, avec SA couleur propre.
+  - INTERDIT de ramener chaque texte à l'opposition « faire par nous-mêmes / nos
+    propres efforts / vouloir mériter » contre « la grâce ». Cette idée n'est
+    permise QUE si les lectures du jour en parlent explicitement, et jamais deux
+    fois dans la même semaine.
+  - Choisis l'angle que le texte porte vraiment, par exemple : qui est Dieu (son
+    caractère, sa fidélité, sa sainteté) ; une promesse à recevoir ; un appel à
+    obéir et à agir ; la consolation dans l'épreuve ; la vie avec les autres
+    (pardon, famille, service, unité) ; l'émerveillement et la louange ;
+    l'espérance et le retour du Messie ; notre identité d'enfants de Dieu ; la
+    vigilance et le combat spirituel ; témoigner et annoncer ; le repos et la
+    confiance ; la justice et la compassion pour les pauvres ; la prière ; la joie.
+  - L'angle du jour doit être DIFFÉRENT de celui des jours précédents (liste
+    ci-dessous) : autre idée centrale, autre image, autres formules (pas de
+    « on veut y arriver seul », « nos propres forces », « lâcher prise » répétés).
+${d.recents?.length ? `
+LES JOURS PRÉCÉDENTS (à ne pas répéter : ni la même idée centrale, ni la même image) :
+${d.recents.join('\n')}
+` : ''}
 
 ${d.lexique?.length ? `
 LEXIQUE DU SITE (mots hébreux et araméens de la page « Mots », à utiliser en

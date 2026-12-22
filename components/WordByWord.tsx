@@ -3,6 +3,7 @@ import { aiFetch } from '@/lib/ai-key';
 import { useEffect, useMemo, useState } from 'react';
 import RefChip from './RefChip';
 import { bookAbbr } from '@/lib/bible-books';
+import StrongSimple from './StrongSimple';
 import R from '@/components/R';
 import LexFr, { hasLexFr } from '@/components/LexFr';
 
@@ -184,13 +185,7 @@ export default function WordByWord({ book, chapter, verse, frText, prefer, onClo
 
              {entry && (
                <>
-                 {(entry.definition_fr || active.definition_fr || !hasLexFr(entry)) && (
-                   <div className="pdv-fiche">
-                     <div className="pdv-fiche-h">✦ Fiche Pain de Vie</div>
-                     <div className="sx-k">Le sens</div>
-                     <p className="sx-def">{<R t={lexSense(entry.definition_fr || active.definition_fr) || 'Sens français en préparation…'} />}</p>
-                   </div>
-                 )}
+                 <StrongSimple code={active.strong ?? ""} entry={entry} ancien={lexSense(entry.definition_fr || active.definition_fr)} />
                  <LexFr e={entry} />
 
                  {!entry.fr_lsg && entry.usage && entry.usage.renderings.length > 1 && (

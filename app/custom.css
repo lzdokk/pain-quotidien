@@ -1085,3 +1085,18 @@ html[data-mode="soir"] .mg-moi{color:#0E141A}
 .mg-bilan p{margin:0 0 10px;font-size:15px;line-height:1.5;white-space:pre-wrap}
 .mg-bilan p b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
 .mg-partage{margin-top:4px}
+.ix-fold{scroll-margin-top:84px}
+.ss-hist{display:flex;align-items:center;padding:0!important}
+.ss-hist-b{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:10px 12px;cursor:pointer;min-width:0}
+.ss-hist-x{flex:0 0 auto;width:34px;height:34px;margin-right:6px;border-radius:50%;border:0;background:var(--surface-2);color:var(--ink-2);font-size:16px;cursor:pointer}
+.ss-fiche p{margin:0 0 8px;line-height:1.55}
+.ss-clair{font-size:16px;color:var(--ink)}
+.ss-image{color:var(--ink-2)}
+.ss-v{margin:8px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 14px 14px 0;font-family:var(--serif);font-size:15px;line-height:1.5}
+.ss-v cite{display:block;margin-top:4px;font-family:var(--sans);font-style:normal;font-size:12px;font-weight:700;color:var(--accent)}
+.ss-ret{color:var(--ink-2)}
+.srch-lus{margin:18px 0 8px}
+.srch-lus summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink-2);padding:6px 12px;border-radius:999px;background:var(--surface-2)}
+.srch-lus summary::-webkit-details-marker{display:none}
+.srch-lus[open] summary{color:var(--accent)}
+.srch-lus .chips{margin-top:10px}

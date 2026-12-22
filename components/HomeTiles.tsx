@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { sagesseDuJour, portionsDe } from '@/lib/sagesse';
 import { useEffect, useState } from 'react';
 import { useIsAdmin } from '@/lib/useUser';
 
@@ -16,16 +17,20 @@ const I: Record<string, JSX.Element> = {
 
 export default function HomeTiles({ theme }: { theme: string | null }) {
   const isAdmin = useIsAdmin(); // le Cursus n'est visible que du responsable
-  const [ch, setCh] = useState<number | null>(null);
+  // La sagesse du jour : un jour les Proverbes, le lendemain un Psaume.
+  const [sg, setSg] = useState<string | null>(null);
   useEffect(() => {
     const d = new Date(Date.now() - 3 * 3600_000); // le jour bascule à 3 h, heure de Paris
-    setCh(Number(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric' }).format(d)));
+    const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d);
+    const s = sagesseDuJour(iso);
+    if (s.type === 'proverbes') setSg(`Proverbes ${s.ch}`);
+    else { const p = portionsDe(19)[s.i]; setSg(p ? `Psaume ${p.c}` : 'Un psaume'); }
   }, []);
 
   const tiles = [
     { href: '/pain', c: 'c-sand wide', ic: I.pain, t: 'Pain du jour', s: theme ?? 'La méditation du matin' },
     { href: '/priere', c: 'c-teal', ic: I.priere, t: 'Prière', s: 'Adorer, confesser, louer, demander, écouter' },
-    { href: '/sagesse', c: 'c-sage', ic: I.sagesse, t: 'Sagesse', s: ch ? `Proverbes ${ch}` : 'Proverbes du jour' },
+    { href: '/sagesse', c: 'c-sage', ic: I.sagesse, t: 'Sagesse', s: sg ?? 'La sagesse du jour' },
     { href: '/lire', c: 'c-slate wide', ic: I.lire, t: 'Lire', s: 'Bible et Bible d’étude' },
     { href: '/aide', c: 'c-lav wide slim', ic: I.tuto, t: 'Tutos', s: 'Vidéos et guides PDF pour bien utiliser l’app' },
     ...(isAdmin ? [{ href: '/cursus', c: 'c-lav wide slim', ic: I.cursus, t: 'Cursus', s: 'Réservé au responsable' }] : [])

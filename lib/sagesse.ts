@@ -26,3 +26,14 @@ export const refPortion = (nom: string, p: Portion, n?: number) =>
   `${nom} ${p.c}${p.v1 === 1 && (n === undefined || p.v2 >= n) ? '' : `.${p.v1}-${p.v2}`}`;
 /** Identifiant de rangement de l'explication (table générique). */
 export const idPortion = (book: number, p: Portion) => book * 1_000_000 + p.c * 1000 + p.v1;
+
+/**
+ * LA SAGESSE DU JOUR : un seul texte par jour, en alternance.
+ * Un jour les Proverbes (un chapitre, dans l'ordre), le lendemain un Psaume (une portion, dans l'ordre).
+ */
+export function sagesseDuJour(d: string): { type: 'proverbes'; ch: number } | { type: 'psaume'; i: number } {
+  const [y, m, j] = d.split('-').map(Number);
+  const k = Math.round(Date.UTC(y, m - 1, j) / 86400000); // jours depuis 1970 : continu d'une année à l'autre
+  const n = Math.floor(k / 2);
+  return k % 2 === 0 ? { type: 'proverbes', ch: (n % 31) + 1 } : { type: 'psaume', i: n % (portionsDe(19).length || 1) };
+}

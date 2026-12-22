@@ -1146,6 +1146,21 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                      placeholder="Un livre (Daniel), un passage, un mot (grâce…)" />
               <button className="btn primary" onClick={() => runSearch()}>Chercher</button>
             </div>
+            {/* Historique : seulement quand on touche la barre (vide), sans encombrer la page. */}
+            {sugOn && !search.trim() && qHist.length > 0 && (
+              <div className="srch-sug" onMouseDown={e => e.preventDefault()}>
+                <div className="ss-k">Recherches récentes</div>
+                {qHist.slice(0, 8).map(h => (
+                  <div key={`h${h}`} className="ss-item ss-hist">
+                    <button className="ss-hist-b" onClick={() => runSearch(h)}>
+                      <span className="ss-ic" aria-hidden>↺</span>
+                      <span className="ss-txt"><b>{h}</b></span>
+                    </button>
+                    <button className="ss-hist-x" aria-label={`Retirer « ${h} »`} onClick={() => forget(h)}>×</button>
+                  </div>
+                ))}
+              </div>
+            )}
             {montrerSugg && sugg && (
               <div className="srch-sug" onMouseDown={e => e.preventDefault()}>
                 {sugg.livres.map(id => {
@@ -1191,20 +1206,6 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
               <button className={`filter-star filter-med${medPan ? ' on' : ''}`} title="Mes méditations"
                       onClick={() => setMedPan(o => !o)}>✎</button>
             </div>
-
-            {qHist.length > 0 && (
-              <>
-                <div className="srch-k">Recherches récentes</div>
-                <div className="chips srch-hist">
-                  {qHist.map(h => (
-                    <span key={h} className={`chip${h === doneQ ? ' on' : ''}`}>
-                      <span onClick={() => runSearch(h)}>{h}</span>
-                      <span className="srch-x" aria-label="Retirer" onClick={() => forget(h)}>×</span>
-                    </span>
-                  ))}
-                </div>
-              </>
-            )}
 
             <div className="srch-more">
               <button className={`btn sm${medPan ? ' primary' : ''}`} onClick={() => setMedPan(o => !o)}>✎ Mes méditations</button>
@@ -1325,8 +1326,8 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
           )}
 
           {recent.length > 1 && (
-            <>
-              <h2 className="sect">Derniers chapitres lus</h2>
+            <details className="srch-lus">
+              <summary>↺ Derniers chapitres lus</summary>
               <div className="chips srch-hist">
                 {recent.slice(0, 8).map((r, i) => (
                   <span key={i} className="chip"
@@ -1335,7 +1336,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                   </span>
                 ))}
               </div>
-            </>
+            </details>
           )}
         </>
       )}

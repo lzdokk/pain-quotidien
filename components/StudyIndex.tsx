@@ -26,6 +26,7 @@ export default function StudyIndex({ plan, ready, sujets, renvois, embedded = fa
     return () => window.removeEventListener('pq-fiche-prete', on);
   }, []);
   const [view, setView] = useState<'az' | 'sujets'>('az');
+  const [sujetOn, setSujetOn] = useState<string | null>(null); // un grand thème ouvert à la fois
   const [q, setQ] = useState(initialQuery);
   useEffect(() => {
     if (embedded) return;
@@ -161,8 +162,14 @@ export default function StudyIndex({ plan, ready, sujets, renvois, embedded = fa
           )}
 
           {tab === 'theme' && view === 'sujets' && sujets.map(s => (
-            <details className="card pad ix-sujet ix-fold" key={s.id}>
-              <summary className="ix-sujet-t">{s.title}</summary>
+            <details className="card pad ix-sujet ix-fold" key={s.id} id={`sujet-${s.id}`} open={sujetOn === s.id}>
+              <summary className="ix-sujet-t" onClick={ev => {
+                // Un grand thème à la fois : ouvrir « Jésus le Messie » referme « Dieu », et on garde le thème sous les yeux.
+                ev.preventDefault();
+                const neuf = sujetOn === s.id ? null : s.id;
+                setSujetOn(neuf);
+                if (neuf) setTimeout(() => document.getElementById(`sujet-${neuf}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+              }}>{s.title}</summary>
               {s.groups.map(g => (
                 <div key={g} className="ix-group">
                   <h3>{g}</h3>

@@ -131,6 +131,10 @@ export async function GET(req: NextRequest) {
         if (readings.length === 0) { errors.push(`${date} : aucune lecture exploitable`); continue; }
 
         // ── 2. Generation du seul jour ───────────────────────────────
+        // Les 7 jours precedents (theme + message) : pour ne pas reprendre le meme angle.
+        const { data: avant } = await admin.from('daily_bread').select('date, theme_title, central_message')
+          .lt('date', date).order('date', { ascending: false }).limit(7);
+        const recents = (avant ?? []).map((x: any) => `${x.date} — ${x.theme_title} : ${String(x.central_message ?? '').slice(0, 220)}`);
         const { data: day, usage } = await callJSON(DaySchema, {
           system: WEEK_SYSTEM,
           user: dayUserPrompt({
@@ -139,7 +143,8 @@ export async function GET(req: NextRequest) {
               position: r.position, reference: r.reference, title: r.title,
               text: r.text, substituted: r.substituted, kind: r.kind
             })),
-            lexique: lexiqueDuJour()
+            lexique: lexiqueDuJour(),
+            recents
           }),
           responseSchema: DAY_GEMINI_SCHEMA,
           maxTokens: 24000,
