@@ -129,7 +129,7 @@ export default function Assistant() {
           <div className="asst-fil" aria-live="polite">
             {fil.length === 0 && (
               <div className="asst-accueil">
-                <p>Bonjour 👋 Pose-moi ta question, ou demande-moi de <b>trouver un verset</b> en le décrivant avec tes mots.</p>
+                <p>Bonjour. Pose-moi ta question, ou demande-moi de <b>trouver un verset</b> en le décrivant avec tes mots.</p>
                 <div className="asst-idees">{IDEES.map(x => <button key={x} className="chip" onClick={() => envoyer(x)}>{x}</button>)}</div>
               </div>
             )}

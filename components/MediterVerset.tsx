@@ -234,13 +234,13 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
         </div>
 
         <div className="seg mg-vue" role="tablist" aria-label="Façon de méditer">
-          <button role="tab" aria-selected={vue === 'chat'} className={vue === 'chat' ? 'on' : ''} onClick={() => choisirVue('chat')}>💬 En discussion</button>
-          <button role="tab" aria-selected={vue === 'etapes'} className={vue === 'etapes' ? 'on' : ''} onClick={() => choisirVue('etapes')}>☰ Par étapes</button>
+          <button role="tab" aria-selected={vue === 'chat'} className={vue === 'chat' ? 'on' : ''} onClick={() => choisirVue('chat')}>En discussion</button>
+          <button role="tab" aria-selected={vue === 'etapes'} className={vue === 'etapes' ? 'on' : ''} onClick={() => choisirVue('etapes')}>Par étapes</button>
         </div>
 
         {vue === 'chat' && (
           <div className="mg">
-            <div className="mg-g"><p>On médite ensemble 🙏 Lis le verset lentement, deux fois. Puis réponds avec tes mots, ou à la voix : il n’y a pas de mauvaise réponse.</p></div>
+            <div className="mg-g"><p>On médite ensemble. Lis le verset lentement, deux fois. Puis réponds avec tes mots, ou à la voix : il n’y a pas de mauvaise réponse.</p></div>
             {ETAPES.slice(0, Math.min(ici, ETAPES.length)).map((st, i) => {
               const rep = lire(e, st.k).trim();
               return (
@@ -289,7 +289,7 @@ function Fenetre({ cible, onClose }: { cible: VersetCible; onClose: () => void }
               <div className="mg-pas">
                 <div className="mg-g">
                   <span className="mg-k">Ma méditation</span>
-                  <p>{rempli ? 'Merci 🙏 Voici ce que tu as reçu aujourd’hui. Tu peux la garder, en faire ton pain du jour, ou partager ce verset.' : 'Tu n’as encore rien écrit : reviens à la première question quand tu veux.'}</p>
+                  <p>{rempli ? 'Merci. Voici ce que tu as reçu aujourd’hui. Tu peux la garder, en faire ton pain du jour, ou partager ce verset.' : 'Tu n’as encore rien écrit : reviens à la première question quand tu veux.'}</p>
                 </div>
                 {rempli && (
                   <div className="mg-bilan">

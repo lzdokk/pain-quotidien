@@ -1092,6 +1092,7 @@ html[data-mode="soir"] .mg-moi{color:#0E141A}
 .ss-fiche p{margin:0 0 8px;line-height:1.55}
 .ss-clair{font-size:16px;color:var(--ink)}
 .ss-image{color:var(--ink-2)}
+.ss-fiche p b{color:var(--ink)}
 .ss-v{margin:8px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 14px 14px 0;font-family:var(--serif);font-size:15px;line-height:1.5}
 .ss-v cite{display:block;margin-top:4px;font-family:var(--sans);font-style:normal;font-size:12px;font-weight:700;color:var(--accent)}
 .ss-ret{color:var(--ink-2)}

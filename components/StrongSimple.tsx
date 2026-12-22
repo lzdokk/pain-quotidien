@@ -43,7 +43,7 @@ export default function StrongSimple({ code, entry, ancien }: { code: string; en
       {fiche ? (
         <div className="ss-fiche">
           <p className="ss-clair"><R t={fiche.en_clair} /></p>
-          {fiche.image && <p className="ss-image">🖼 <R t={fiche.image} /></p>}
+          {fiche.image && <p className="ss-image"><b>Image · </b><R t={fiche.image} /></p>}
           {fiche.dans_la_bible && <p><b>Dans la Bible · </b><R t={fiche.dans_la_bible} /></p>}
           {fiche.verset && <blockquote className="ss-v">« {fiche.verset.texte} »<cite>{fiche.verset.ref}</cite></blockquote>}
           {fiche.a_retenir && <p className="ss-ret">À retenir : <b><R t={fiche.a_retenir} /></b></p>}
