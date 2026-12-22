@@ -13,7 +13,8 @@ partage biblique pour ses proches, son groupe de maison ou ses frères et sœurs
 Repères : l'Écriture seule fait autorité ; on lit toujours un verset dans son chapitre et dans
 toute la Bible ; la grâce de Dieu en Yéshoua (Jésus) est au centre ; pas de moralisme, pas
 d'allégorie forcée, pas de doctrine personnelle ; tutoiement, français simple et chaleureux.
-Pour le nom de Dieu : « l'Éternel », « Adonaï (Seigneur) » ou « Dieu », JAMAIS « Yéhova », « Jéhovah » ni « Yahvé ».`;
+Pour le nom de Dieu : « l'Éternel », « Adonaï (Seigneur) » ou « Dieu », JAMAIS « Yéhova », « Jéhovah » ni « Yahvé ».
+VOCABULAIRE : n'écris JAMAIS « prêche », « prêcher », « prédication » ni « prédicateur ». Dis « le message », « apporter le message », « celui qui apporte le message ».`;
 
 // ── 1. Thème → chapitres à lire ──
 export const ThemesSchema = z.object({
@@ -59,10 +60,10 @@ remarquer), pour qu'il ne s'éparpille pas. Pas de réponse toute faite, pas de 
 Réponds en JSON { "pistes": [...] }, rien autour.`;
 
 // ── 3. Partage + vérification doctrinale ──
-// Le message est rendu comme une prédication d'église : un titre, un thème, un verset clé,
+// Le message est rendu comme un message d'église : un titre, un thème, un verset clé,
 // une parabole simple d'ouverture, 3 à 6 points bien définis, puis la conclusion qui
 // révèle le sens de la parabole.
-// « Pour développer » : ce qui permet au prédicateur de TENIR le temps prévu (versets à lire,
+// « Pour développer » : ce qui permet à celui qui apporte le message de TENIR le temps prévu (versets à lire,
 // histoire, question à l'assemblée, explication), adapté au public.
 const PisteSchema = z.object({ type: z.string(), texte: z.string(), ref: z.string().optional().default('') });
 const PointSchema = z.object({
@@ -109,9 +110,9 @@ On te donne ses notes de préparation sur un ou plusieurs passages (parfois de l
    - vigilance : 0 à 4 points à reprendre (verset sorti du contexte, affirmation que le texte
      ne dit pas, moralisme sans la grâce, Christ absent, confusion doctrinale), chacun avec une
      correction courte et une référence biblique. Liste vide si tout est juste.
-2. RÉDIGER son message comme une prédication d'église, FACILE À LIRE ET À SUIVRE, fidèle à SES
+2. RÉDIGER son message comme un message d'église, FACILE À LIRE ET À SUIVRE, fidèle à SES
    idées (n'invente pas un autre message), adapté au public indiqué :
-   - titre : le titre de la prédication du jour, court et marquant (3 à 8 mots), sans référence ;
+   - titre : le titre du message, court et marquant (3 à 8 mots), sans référence ;
    - theme : le thème en UNE phrase simple (son idée centrale), qu'on retient en sortant ;
    - verset : le verset clé, cité en entier puis sa référence entre parenthèses, ex. « … » (Romains 5.20) ;
    - parabole : une parabole très simple d'ouverture, une petite histoire de la vie de tous les jours
@@ -129,7 +130,7 @@ On te donne ses notes de préparation sur un ou plusieurs passages (parfois de l
        · image : une seule phrase, une petite comparaison du quotidien qui rend le point évident ;
    - conclusion : 3 à 5 phrases : on revient à la parabole et on dit enfin ce qu'elle signifie,
      puis la grâce de Dieu en Yéshoua (Jésus) et une invitation concrète et douce.
-   POUR TENIR LE TEMPS (c'est un guide pour le prédicateur, pas un texte à lire d'une traite) :
+   POUR TENIR LE TEMPS (c'est un guide pour celui qui apporte le message, pas un texte à lire d'une traite) :
    - minutes : pour chaque point, le temps à y passer ; min_parabole et min_conclusion aussi ;
      la somme fait la DURÉE ;
    - developper : pour chaque point, le nombre de pistes donné par la DURÉE, chacune concrète et
@@ -145,7 +146,7 @@ On te donne ses notes de préparation sur un ou plusieurs passages (parfois de l
    - transition : une phrase pour passer naturellement au point suivant (vide pour le dernier) ;
    - conseils : 2 ou 3 conseils pratiques pour bien le dire (pause, regard, ton, objet à montrer…).
    Le PUBLIC décide du vocabulaire et des images (un ami curieux : aucun mot d'Église sans
-   l'expliquer ; des jeunes : des images de leur vie ; une assemblée : un ton de prédication).
+   l'expliquer ; des jeunes : des images de leur vie ; une assemblée : le ton d'un message d'église).
    La DURÉE décide de la longueur : le message doit tenir dans ce temps, parlé à voix posée.
    Phrases courtes, pas de liste dans les textes, aucune balise HTML ; **gras** au plus une fois par point.
    RELIS-TOI AVANT DE RÉPONDRE : aucune faute d'orthographe, de grammaire ni d'accent ; noms bibliques
@@ -181,7 +182,7 @@ export const PLAN_GEMINI = {
 };
 export const PLAN_SYSTEM = `${CADRE}
 
-Il prépare une prédication ou un partage. On te donne le THÈME, les PASSAGES qu'il médite (parfois
+Il prépare un message ou un partage. On te donne le THÈME, les PASSAGES qu'il médite (parfois
 plusieurs livres), son PUBLIC et ce qu'il a déjà écrit. Propose un BROUILLON qu'il pourra reprendre
 avec ses mots, en t'appuyant d'abord sur ce qu'il a écrit (ne le contredis pas, complète-le) :
 - observer : 3 à 5 faits précis des passages (qui parle, qui agit, mots qui reviennent, contrastes),

@@ -23,7 +23,7 @@ body{width:720px;height:1280px;background:linear-gradient(170deg,#F5F6F8,#E6ECF2
 </style></head><body><div id="root"></div>
 <script>
 const K = 376/390;
-const BOX = {"accueil": {"x": 10, "y": 584.203125, "width": 370, "height": 67.796875}, "accueil2": {"x": 43.203125, "y": 393.4375, "width": 303.59375, "height": 57.09375}, "pain": {"x": 10, "y": 180.59375, "width": 370, "height": 77.03125}, "priere": {"x": 10, "y": 165, "width": 370, "height": 62}, "sagesse": {"x": 10, "y": 326, "width": 370, "height": 44}, "lire": {"x": 191.078125, "y": 13, "width": 81.4375, "height": 30}, "bulle": {"x": 10, "y": 438, "width": 370, "height": 133.578125}, "classer": {"x": 10, "y": 160, "width": 370, "height": 330}, "expliquer": {"x": 23, "y": 48.1875, "width": 344, "height": 86.390625}, "plusieurs": {"x": 10, "y": 466.421875, "width": 370, "height": 123.578125}, "actions": {"x": 10, "y": 337.671875, "width": 370, "height": 252.328125}, "mediter": {"x": 36, "y": 518.296875, "width": 318, "height": 108.5}, "message": {"x": 41, "y": 70.46875, "width": 308, "height": 53.59375}};
+const BOX = {"accueil": {"x": 10, "y": 584.203125, "width": 370, "height": 67.796875}, "accueil2": {"x": 43.203125, "y": 393.4375, "width": 303.59375, "height": 57.09375}, "pain": {"x": 10, "y": 180.59375, "width": 370, "height": 77.03125}, "priere": {"x": 10, "y": 165, "width": 370, "height": 62}, "sagesse": {"x": 10, "y": 180.59375, "width": 370, "height": 38.515625}, "lire": {"x": 191.078125, "y": 13, "width": 81.4375, "height": 30}, "bulle": {"x": 10, "y": 438, "width": 370, "height": 133.578125}, "classer": {"x": 10, "y": 90, "width": 370, "height": 478}, "expliquer": {"x": 23, "y": 48.1875, "width": 344, "height": 86.390625}, "plusieurs": {"x": 10, "y": 466.421875, "width": 370, "height": 123.578125}, "actions": {"x": 10, "y": 354.46875, "width": 370, "height": 235.53125}, "mediter": {"x": 36, "y": 518.296875, "width": 318, "height": 84.5}, "message": {"x": 41, "y": 70.46875, "width": 308, "height": 53.59375}};
 const C = (n, t) => `<div class="chap"><b>${n}</b>${t}</div>`;
 const CAP = (h, p) => `<div class="cap"><h2>${h}</h2><p>${p}</p></div>`;
 const PH = (img, ring = true) => { const b = BOX[img]; const r = ring && b ? `<div class="ring" style="left:${b.x*K-6}px;top:${b.y*K-6}px;width:${b.width*K+12}px;height:${b.height*K+12}px"></div>` : '';
@@ -35,13 +35,13 @@ const S = {
  accueil2: C('1','L’accueil') + PH('accueil2') + CAP('Le verset du jour', 'Sur l’accueil, touche <b>Pain du jour</b> pour ton rendez-vous du matin.'),
  pain: C('2','Pain du jour') + PH('pain') + CAP('Ton Pain du jour', 'Le passage, son cœur, une courte <b>parabole</b> et une <b>méditation</b>. Les jours passés restent dans le calendrier.'),
  priere: C('3','Prière') + PH('priere') + CAP('Prier pas à pas', '6 moments : <b>adorer, confesser, remercier, demander</b>, invoquer l’Esprit, puis <b>écouter</b>.'),
- sagesse: C('4','Sagesse') + PH('sagesse') + CAP('Proverbes, Psaumes, Job…', 'Chaque jour une <b>portion courte</b>, une explication simple et une prière.'),
+ sagesse: C('4','Sagesse') + PH('sagesse') + CAP('Un texte de sagesse par jour', 'Un jour les <b>Proverbes</b>, le lendemain un <b>Psaume</b>, avec une explication simple et une prière.'),
  lire: C('5','Lire la Bible') + PH('lire') + CAP('Choisir un chapitre', 'Touche le <b>nom du livre</b> en haut pour aller n’importe où. « vers. » change la version.'),
  bulle: C('5','Lire la Bible') + PH('bulle') + CAP('Touche un verset', 'Une bulle s’ouvre : <b>Expliquer</b>, <b>Classer</b>, <b>Comparer</b>, <b>Strong</b>, et <b>+</b> pour plus.'),
  classer: C('5','Lire la Bible') + PH('classer') + CAP('Classer par couleur', 'Chaque couleur a son <b>thème</b> (promesses, foi, prière…). Tu les retrouves dans ton profil.'),
  expliquer: C('5','Lire la Bible') + PH('expliquer') + CAP('Expliquer', 'Le <b>mot clé</b> en grec ou en hébreu, le sens, une image simple. En bas : <b>pose ta question</b>.'),
  plusieurs: C('6','Plusieurs versets') + PH('plusieurs') + CAP('Choisir plusieurs versets', '<b>+ › Choisir plusieurs versets</b>, touche-les, puis <b>Valider</b> (ou Annuler).'),
- actions: C('6','Plusieurs versets') + PH('actions') + CAP('Et ensuite ?', '<b>Image</b>, <b>Partager</b>, <b>Copier</b>, ou <b>Méditer…</b> : pour toi, ou pour ton <b>message de prêche</b>.'),
+ actions: C('6','Plusieurs versets') + PH('actions') + CAP('Et ensuite ?', '<b>Image</b>, <b>Partager</b>, <b>Copier</b>, ou <b>Méditer…</b> : pour toi, ou pour ton <b>message</b>.'),
  mediter: C('7','Méditer') + PH('mediter') + CAP('Ma méditation', 'Coche tes versets, écris ce que Dieu te dit : tout se range dans <b>Mes méditations</b>.'),
  message: C('8','Message') + PH('message') + CAP('Préparer un message', 'Tape un <b>thème</b>, un <b>livre</b> ou des <b>versets</b> : l’app bâtit ton plan. Export <b>PDF</b> ou <b>Word</b>.'),
  profil: C('9','Profil') + `<div class="phone"><div class="prof"><h3>Mon profil</h3>

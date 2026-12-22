@@ -40,7 +40,7 @@ export default function MesMessages({ onCount }: { onCount?: (n: number) => void
   if (!l) return <p className="empty">Chargement…</p>;
   if (!l.length) return (
     <>
-      <p className="empty">Aucun message pour l’instant. Prépare ta première prédication ou ton premier partage dans Lire › Message.</p>
+      <p className="empty">Aucun message pour l’instant. Prépare ton premier message ou ton premier partage dans Lire › Message.</p>
       <a className="btn sm" href="/lire?tab=atelier">Préparer un message ›</a>
     </>
   );
@@ -66,7 +66,7 @@ export default function MesMessages({ onCount }: { onCount?: (n: number) => void
                     <ol className="mm-pts">{m.points.map((p: any, i: number) => <li key={i}><span>{i + 1}</span>{p.titre}</li>)}</ol>
                   )}
                   <div className="seg at-seg mm-mode" role="radiogroup" aria-label="Version à exporter">
-                    <button role="radio" aria-checked={mode === 'precher'} className={mode === 'precher' ? 'on' : ''} onClick={() => setMode('precher')}>Pour prêcher</button>
+                    <button role="radio" aria-checked={mode === 'precher'} className={mode === 'precher' ? 'on' : ''} onClick={() => setMode('precher')}>Pour le présenter</button>
                     <button role="radio" aria-checked={mode === 'partager'} className={mode === 'partager' ? 'on' : ''} onClick={() => setMode('partager')}>Pour partager</button>
                   </div>
                   <div className="mm-act">

@@ -16,7 +16,7 @@ const OUT = '/home/claude/tuto/app/';
   await p.goto('http://localhost:3123/pain', { waitUntil: 'load' }); await p.waitForTimeout(2500); await shot('pain', 'h1');
   await p.goto('http://localhost:3123/priere', { waitUntil: 'load' }); await p.waitForTimeout(2500);
   await p.evaluate(() => window.scrollBy(0, 330)); await shot('priere', ':text-is("Adorer")');
-  await p.goto('http://localhost:3123/sagesse', { waitUntil: 'load' }); await p.waitForTimeout(2500); await shot('sagesse', 'button:has-text("Ecclésiaste") >> xpath=..');
+  await p.goto('http://localhost:3123/sagesse', { waitUntil: 'load' }); await p.waitForTimeout(2500); await shot('sagesse', 'h1');
   await p.goto('http://localhost:3123/lire?ref=Matthieu%205', { waitUntil: 'load' }); await p.waitForTimeout(2500);
   await shot('lire', '.rhead .rref, button:has-text("Matthieu 5")');
   await p.locator('#v-3').click(); await shot('bulle', '.vbulle');

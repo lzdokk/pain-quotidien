@@ -98,7 +98,7 @@ export default function VerseTools(p: Props) {
 
       {plus && (
         <div className="vt-menu">
-          {/* Un seul « Méditer », puis le choix : ce verset, le chapitre, mon message de prêche… */}
+          {/* Un seul « Méditer », puis le choix : ce verset, le chapitre, mon message… */}
           {(p.medVerset || p.onMediterChap || p.onKeep || p.onMessage || p.onMonPain) && (
             <button className={`vt-li vt-li-med${med ? ' on' : ''}`} onClick={() => setMed(o => !o)} aria-expanded={med}>
               <span className="vt-li-ic"><Ic d="M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z" /></span>
@@ -110,7 +110,7 @@ export default function VerseTools(p: Props) {
               {p.medVerset && ligne('mediter', 'Ce verset', <span className="vt-li-s">1</span>, () => { ouvrirMediterVerset(p.medVerset!); p.onClose(); })}
               {(p.onMediterChap || p.onKeep) && ligne('medchap', p.onMediterChap ? 'Le chapitre, avec ce verset' : (p.kept ? 'Le chapitre · verset gardé' : 'Le chapitre, avec ce verset'),
                 <span className="vt-li-s">¶</span>, p.onMediterChap ?? p.onKeep!, !p.onMediterChap && !!p.kept)}
-              {p.onMessage && ligne('message', p.messageOn ? 'Mon message de prêche · retirer' : (p.multiOn ? 'Ces versets pour mon message de prêche' : 'Pour mon message de prêche'),
+              {p.onMessage && ligne('message', p.messageOn ? 'Mon message · retirer' : (p.multiOn ? 'Ces versets pour mon message' : 'Pour mon message'),
                 <span className="vt-li-s">✎</span>, p.onMessage, p.messageOn)}
               {p.onMonPain && ligne('monpain', p.monPainOn ? 'Mon verset du jour · ouvrir' : 'Pour ma méditation du jour', <span className="vt-li-s">✦</span>, p.onMonPain, p.monPainOn)}
             </div>

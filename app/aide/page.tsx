@@ -79,7 +79,7 @@ export default function AidePage() {
           <li><b>Accueil</b> : le verset du jour. La barre du bas te suit partout : Accueil · Pain · Prière · Sagesse · Lire.</li>
           <li><b>Pain du jour</b> : le passage, son cœur, une courte parabole et une méditation. Le calendrier garde les jours passés.</li>
           <li><b>Prière</b> : 6 moments (adorer, confesser, remercier, demander, invoquer l’Esprit, écouter).</li>
-          <li><b>Sagesse</b> : Proverbes, Psaumes, Job, Ecclésiaste, Cantique : une portion courte par jour, avec une explication.</li>
+          <li><b>Sagesse</b> : un texte par jour, un jour les Proverbes, le lendemain un Psaume, avec une explication simple et une prière.</li>
         </ul>
       </section>
       <section className="card pad aide-s">
@@ -96,7 +96,7 @@ export default function AidePage() {
         <ul className="aide-l">
           <li>Onglet <b>Message</b> (dans Lire) : tape un thème, un livre, un chapitre ou des versets ; l’app propose dès les premières lettres.</li>
           <li>Choisis le <b>public</b> et la <b>durée</b> : titre, thème, points, parabole, conclusion et conseils pour tenir le temps.</li>
-          <li>Mode <b>Pour prêcher</b> ou <b>Pour partager</b> ; export <b>PDF</b> ou <b>Word</b> ; historique dans ton profil.</li>
+          <li>Mode <b>Pour le présenter</b> ou <b>Pour partager</b> ; export <b>PDF</b> ou <b>Word</b> ; historique dans ton profil.</li>
         </ul>
       </section>
     </main>

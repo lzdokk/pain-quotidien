@@ -744,7 +744,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     if (m[3]) setTarget(+m[3]); else window.scrollTo({ top: 0 });
   };
 
-  // Préparer un message de prêche avec ces versets : ajoutés au message, puis on ouvre l'onglet Message.
+  // Préparer un message avec ces versets : ajoutés au message, puis on ouvre l'onglet Message.
   const versMessage = (vs: number[]) => {
     if (!vs.length) return;
     basculerMessage(passageVersets(book, chapter, vs), true);
@@ -1568,7 +1568,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
                 <span className="mbar-med-ic">✦</span><span><b>Ma méditation</b><small>Méditer ces versets pour moi</small></span>
               </button>
               <button className="mbar-med-b" onClick={() => versMessage(multiSorted())}>
-                <span className="mbar-med-ic">✎</span><span><b>Mon message de prêche</b><small>Titre, thème, points, parabole</small></span>
+                <span className="mbar-med-ic">✎</span><span><b>Mon message</b><small>Titre, thème, points, parabole</small></span>
               </button>
             </div>
           )}

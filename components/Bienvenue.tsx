@@ -33,12 +33,12 @@ const TOUR: Array<{ ic: string; k: string; t: string; p: React.ReactNode }> = [
       <p>Tu peux noter ce que Dieu te dit : tout se range dans <b>Mes méditations</b>.</p></> },
   { ic: '◌', k: 'Prière', t: 'Prier pas à pas',
     p: <><p>Six moments pour prier : <b>adorer</b>, <b>confesser</b>, <b>louer</b>, <b>demander</b> et intercéder, <b>invoquer le Ruah HaKodesh</b> (l’Esprit Saint), puis <b>écouter</b> dans le silence.</p></> },
-  { ic: '❦', k: 'Sagesse', t: 'Proverbes, Psaumes, Job…',
-    p: <><p>Chaque jour une <b>portion courte</b> des livres de sagesse et de poésie, avec une explication simple et une prière.</p></> },
+  { ic: '❦', k: 'Sagesse', t: 'Un texte de sagesse par jour',
+    p: <><p>Un jour un chapitre des <b>Proverbes</b>, le lendemain un <b>Psaume</b>, avec une explication simple et une prière.</p></> },
   { ic: '❡', k: 'Lire', t: 'Touche un verset',
     p: <><p>Une bulle s’ouvre : <b>Expliquer</b>, <b>Classer</b> par couleur, <b>Comparer</b> les versions, <b>Strong</b> (l’hébreu ou le grec mot à mot), <b>Méditer</b>.</p>
       <p>Le <b>+</b> permet de <b>choisir plusieurs versets</b> pour les partager, les méditer ou en faire un message.</p></> },
-  { ic: '✎', k: 'Message', t: 'Préparer une prédication',
+  { ic: '✎', k: 'Message', t: 'Préparer un message',
     p: <><p>Choisis un thème ou des passages : l’app t’aide à bâtir un <b>message clair</b> (titre, thème, points, parabole, conclusion), adapté à ton public et au temps dont tu disposes.</p>
       <p>Export en <b>PDF</b> ou <b>Word</b>, et historique dans ton profil.</p></> }
 ];

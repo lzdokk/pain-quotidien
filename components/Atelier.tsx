@@ -28,7 +28,7 @@ type Msg = { titre: string; theme: string; verset: string; parabole: string; poi
   min_parabole?: number; min_conclusion?: number; conseils?: string[] };
 const PISTE: Record<string, string> = { verset: 'Lire', histoire: 'Raconter', question: 'Demander', explication: 'Expliquer' };
 const mn = (x?: number) => (x && x > 0 ? `${Math.round(x)} min` : '');
-/** partage : ancien format (texte suivi) ; message : prédication structurée. */
+/** partage : ancien format (texte suivi) ; message : message structuré. */
 type Res = { solide: string[]; vigilance: string[]; partage?: string; message?: Msg };
 /** Le message en texte simple (partage, copie, Notes). */
 const texteMessage = (r: Res, mode: ModeMsg = 'partager') => {
@@ -45,7 +45,7 @@ const texteMessage = (r: Res, mode: ModeMsg = 'partager') => {
     ...(prof && m.conseils?.length ? [`Conseils pour le dire\n${m.conseils.map(c => `• ${c}`).join('\n')}`] : [])
   ].map(t => plainText(t)).join('\n\n');
 };
-/** Version choisie : pour moi (prêcher) ou pour partager à quelqu'un. Gardée sur l'appareil. */
+/** Version choisie : pour le présenter moi-même, ou pour partager à quelqu'un. Gardée sur l'appareil. */
 const MODE_K = 'pq-msg-mode';
 type Etat = {
   phase: 'theme' | 'atelier'; theme: string; passages: Passage[] | null;
@@ -330,7 +330,7 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
     <div className="atelier">
       <div className="card pad at-top">
         <h2>Préparer un message</h2>
-        <p className="ix-meta">Méditer un thème à travers plusieurs passages, puis préparer une prédication ou un partage fidèle au texte.</p>
+        <p className="ix-meta">Méditer un thème à travers plusieurs passages, puis préparer un message ou un partage fidèle au texte.</p>
         <div className="seg at-seg">
           <button className={e.phase === 'theme' ? 'on' : ''} onClick={() => garder({ phase: 'theme' })}>1. Thème et passages</button>
           <button className={e.phase === 'atelier' ? 'on' : ''} disabled={!e.refs.length} onClick={() => garder({ phase: 'atelier' })}>2. Méditer et préparer</button>
@@ -531,12 +531,12 @@ export default function Atelier({ book, chapter, bookName, onRead }: {
                 {e.res.message && (
                   <div className="at-mode">
                     <div className="seg at-seg" role="radiogroup" aria-label="Version du message">
-                      <button role="radio" aria-checked={prof} className={prof ? 'on' : ''} onClick={() => setMode('precher')}>Pour prêcher</button>
+                      <button role="radio" aria-checked={prof} className={prof ? 'on' : ''} onClick={() => setMode('precher')}>Pour le présenter</button>
                       <button role="radio" aria-checked={!prof} className={!prof ? 'on' : ''} onClick={() => setMode('partager')}>Pour partager</button>
                     </div>
                     <p className="ix-meta">{prof
                       ? 'Pour toi : avec le déroulé minuté, les pistes pour développer, les transitions et les conseils.'
-                      : 'Pour offrir à quelqu’un : le message seul, simple à méditer, sans les outils de prédication.'}</p>
+                      : 'Pour offrir à quelqu’un : le message seul, simple à méditer, sans les outils pour le présenter.'}</p>
                   </div>
                 )}
                 {e.res.message ? (() => {

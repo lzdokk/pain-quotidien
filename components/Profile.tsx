@@ -126,7 +126,7 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
 
       <div className="volets">
         <h2 className="prof-groupe">Mon activité</h2>
-        <Volet title="Mes messages" sub="Mes prédications et partages préparés" count={nbMsg}>
+        <Volet title="Mes messages" sub="Mes messages et partages préparés" count={nbMsg}>
           <MesMessages onCount={setNbMsg} />
         </Volet>
 

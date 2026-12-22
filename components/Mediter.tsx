@@ -72,7 +72,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
   defaut: string;
   onClose: () => void;
   onCarnet: () => void;
-  /** Préparer un message de prêche (homilétique) avec les versets choisis. */
+  /** Préparer un message avec les versets choisis. */
   onMessage?: (vs: number[]) => void;
 }) {
   const cle = `pq-med-${book}-${chapter}`;
@@ -190,7 +190,7 @@ export default function Mediter({ book, chapter, bookName, verses, initialSel, c
               {onMessage && (
                 <button className="md-msg" disabled={!b.sel.length} onClick={() => onMessage([...b.sel].sort((x, y) => x - y))}>
                   <span className="md-msg-ic">✎</span>
-                  <span className="md-msg-t"><b>Préparer mon message de prêche</b>
+                  <span className="md-msg-t"><b>Préparer mon message</b>
                     <small>{b.sel.length ? `Avec ${b.sel.length > 1 ? 'ces versets' : 'ce verset'} : titre, thème, points, parabole…` : 'Choisis d’abord un ou plusieurs versets'}</small></span>
                   <span className="md-msg-go">›</span>
                 </button>

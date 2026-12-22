@@ -18,7 +18,7 @@ export type MetaMsg = { passages: string; public?: string; duree?: number; marqu
 /** « precher » : avec le temps, les pistes pour développer, les transitions et les conseils.
  *  « partager » : le message seul, à offrir à quelqu'un pour qu'il le médite. */
 export type ModeMsg = 'precher' | 'partager';
-/** La version « à partager » : sans tout ce qui sert au prédicateur. */
+/** La version « à partager » : sans tout ce qui sert à celui qui le présente. */
 export function versionPartage(m: MessageMsg): MessageMsg {
   return { ...m, min_parabole: undefined, min_conclusion: undefined, conseils: [],
     points: m.points.map(p => ({ ...p, minutes: undefined, developper: [], transition: '' })) };
