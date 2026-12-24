@@ -325,6 +325,8 @@ export function dayUserPrompt(d: {
   readings: Array<{ position: number; reference: string; title: string; text: string; substituted?: string; kind?: string }>;
   lexique?: string[];
   recents?: string[];
+  objections?: string[];
+  debutsPriere?: string[];
 }) {
   const gospel = d.readings.find(r => r.kind === 'evangile');
   return `Redige le contenu complet de la journee suivante.
@@ -374,6 +376,28 @@ du jour, c'est ce que CE texte-ci dit, avec SA couleur propre.
 ${d.recents?.length ? `
 LES JOURS PRÉCÉDENTS (à ne pas répéter : ni la même idée centrale, ni la même image) :
 ${d.recents.join('\n')}
+` : ''}
+VARIER L'OBJECTION DU JOUR (witness.objection_q)
+Une objection VRAIMENT différente chaque jour, que de vraies personnes posent, en
+lien avec le texte du jour. Fais tourner les familles, par exemple : la souffrance
+et le mal ; « toutes les religions se valent » ; la Bible est-elle fiable ? ; la
+science ; « les chrétiens sont hypocrites » ; « je suis trop loin, Dieu ne peut
+pas m'aimer » ; « je n'ai pas besoin de Dieu, je suis quelqu'un de bien » ; la
+prière qui ne semble pas exaucée ; Jésus a-t-il existé, est-il ressuscité ? ;
+l'enfer et le jugement ; la morale (sexualité, argent, pardon) ; « l'Église ne
+sert à rien » ; le doute personnel. Jamais deux fois la même famille dans la semaine.
+${d.objections?.length ? `Objections déjà posées ces derniers jours (INTERDIT de les reprendre, même reformulées) :
+${d.objections.map(o => `- ${o}`).join('\n')}
+` : ''}
+VARIER LES PRIÈRES
+Chaque jour des prières neuves : d'autres débuts de phrase, d'autres images, d'autres
+mots. Ne commence pas toutes les lignes d'adoration par « Tu es » ; varie (« Toi qui… »,
+« Ta bonté… », « Je te vois… », « Adonaï (Seigneur), … », « Comme… », une question,
+une exclamation). Confession : nomme une chose concrète liée au texte du jour, pas
+toujours l'orgueil ou la peur. Louange : un merci précis tiré du texte. Demande et
+intercession : changez de personnes et de situations d'un jour à l'autre.
+${d.debutsPriere?.length ? `Débuts de prière déjà employés ces derniers jours (à NE PAS reprendre) :
+${d.debutsPriere.map(o => `- ${o}`).join('\n')}
 ` : ''}
 
 ${d.lexique?.length ? `

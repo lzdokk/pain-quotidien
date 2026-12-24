@@ -54,6 +54,17 @@ export default function Assistant() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { sessionStorage.setItem(CLE, JSON.stringify({ fil: fil.filter(m => m.r || m.err), id: discId })); } catch {} }, [fil, discId]);
 
+  // Sur l'accueil, tant que le grand verset est à l'écran, la bulle se range dans ses boutons.
+  useEffect(() => {
+    const html = document.documentElement;
+    const maj = () => html.classList.toggle('asst-hero', location.pathname === '/' && window.scrollY < window.innerHeight * 0.6);
+    maj();
+    window.addEventListener('scroll', maj, { passive: true });
+    window.addEventListener('popstate', maj);
+    const id = setInterval(maj, 1500); // navigation interne sans évènement
+    return () => { window.removeEventListener('scroll', maj); window.removeEventListener('popstate', maj); clearInterval(id); html.classList.remove('asst-hero'); };
+  }, []);
+
   useEffect(() => {
     const html = document.documentElement;
     html.classList.toggle('asst-on', ouvert);

@@ -132,9 +132,17 @@ export async function GET(req: NextRequest) {
 
         // ── 2. Generation du seul jour ───────────────────────────────
         // Les 7 jours precedents (theme + message) : pour ne pas reprendre le meme angle.
-        const { data: avant } = await admin.from('daily_bread').select('date, theme_title, central_message')
-          .lt('date', date).order('date', { ascending: false }).limit(7);
-        const recents = (avant ?? []).map((x: any) => `${x.date} — ${x.theme_title} : ${String(x.central_message ?? '').slice(0, 220)}`);
+        const { data: avant } = await admin.from('daily_bread')
+          .select('date, theme_title, central_message, objection_q, prayer_open, prayer_axes')
+          .lt('date', date).order('date', { ascending: false }).limit(10);
+        const premiere = (t: unknown) => String(t ?? '').split('\n').map(x => x.trim()).filter(Boolean)[0] ?? '';
+        const recents = (avant ?? []).slice(0, 7).map((x: any) => `${x.date} — ${x.theme_title} : ${String(x.central_message ?? '').slice(0, 220)}`);
+        // Les objections et les débuts de prière des 10 derniers jours : à ne pas reprendre.
+        const objections = (avant ?? []).map((x: any) => String(x.objection_q ?? '').trim()).filter(Boolean);
+        const debutsPriere = (avant ?? []).flatMap((x: any) => [
+          premiere(x.prayer_open),
+          ...((Array.isArray(x.prayer_axes) ? x.prayer_axes : []) as any[]).map(a => `${a.axis} : ${premiere((a.lines ?? []).join('\n'))}`)
+        ]).filter(Boolean).slice(0, 40);
         const { data: day, usage } = await callJSON(DaySchema, {
           system: WEEK_SYSTEM,
           user: dayUserPrompt({
@@ -144,7 +152,7 @@ export async function GET(req: NextRequest) {
               text: r.text, substituted: r.substituted, kind: r.kind
             })),
             lexique: lexiqueDuJour(),
-            recents
+            recents, objections, debutsPriere
           }),
           responseSchema: DAY_GEMINI_SCHEMA,
           maxTokens: 24000,

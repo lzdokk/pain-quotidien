@@ -99,7 +99,8 @@ html[data-accent]:not([data-accent="ardoise"]) .btn.primary{box-shadow:0 1px 0 r
 .hh-tap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
  padding:calc(96px + env(safe-area-inset-top)) 30px calc(180px + env(safe-area-inset-bottom));text-decoration:none;color:#fff}
 .hh-tap:active .hh-verse{transform:scale(.985)}
-.hh-date{position:absolute;top:calc(78px + env(safe-area-inset-top));left:0;right:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:650;opacity:.88;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.hh-stack{display:flex;flex-direction:column;align-items:center;max-width:100%}
+.hh-date{display:block;margin-bottom:22px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:650;opacity:.88;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .hh-verse{font-family:var(--serif);font-weight:500;line-height:1.28;letter-spacing:-.01em;max-width:600px;margin:0;
  text-shadow:0 2px 22px rgba(0,0,0,.38),0 1px 2px rgba(0,0,0,.25);transition:transform .2s var(--ease);animation:hhin .9s var(--ease) both}
 .hh-l{font-size:clamp(32px,8.6vw,50px)}.hh-m{font-size:clamp(28px,7.2vw,42px)}.hh-s{font-size:clamp(24px,6.1vw,34px)}.hh-xs{font-size:clamp(20px,5.2vw,28px)}
@@ -1036,7 +1037,7 @@ html[data-mode="soir"] .ex-envoi{color:#0E141A}
 .asst-fab span{font-size:18px}
 .asst-fab:active{transform:scale(.95)}
 @media(min-width:900px){.asst-fab{bottom:24px;left:24px}}
-html.vb-plein .asst-fab,html.bv-on .asst-fab,html.kb-open .asst-fab,html.asst-on .asst-fab{opacity:0;pointer-events:none}
+html.vb-plein .asst-fab,html.bv-on .asst-fab,html.kb-open .asst-fab,html.asst-on .asst-fab,html.asst-hero .asst-fab{opacity:0;pointer-events:none}
 .asst{position:fixed;left:0;right:0;top:0;bottom:0;z-index:700;display:flex;flex-direction:column;background:var(--bg,var(--surface));
  padding-top:env(safe-area-inset-top);animation:vbplein .28s var(--spring,ease-out)}
 @media(min-width:700px){.asst{left:auto;right:20px;top:20px;bottom:20px;width:440px;border-radius:30px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.3);overflow:hidden}}
@@ -1101,3 +1102,6 @@ html[data-mode="soir"] .mg-moi{color:#0E141A}
 .srch-lus summary::-webkit-details-marker{display:none}
 .srch-lus[open] summary{color:var(--accent)}
 .srch-lus .chips{margin-top:10px}
+
+.hh-tools .hh-asst{font-size:18px;color:#fff;font-weight:700}
+.hh-theme{max-width:calc(100vw - 150px)!important}
