@@ -95,6 +95,8 @@ export async function GET(req: NextRequest) {
   // Les éléments qui reprennent le plus de mots de la question d'abord ; au plus 3 par sorte.
   items.sort((a, b) => b.score - a.score);
   const parType = new Map<string, number>();
-  const garde = items.filter(x => x.score > 0 && (parType.set(x.type, (parType.get(x.type) ?? 0) + 1).get(x.type)! <= 3)).slice(0, 8);
+  // Ce qui ne reprend qu'un mot banal (« Dieu ») quand d'autres collent mieux est écarté.
+  const seuil = Math.max(10, (items[0]?.score ?? 0) * 0.5);
+  const garde = items.filter(x => x.score >= seuil && (parType.set(x.type, (parType.get(x.type) ?? 0) + 1).get(x.type)! <= 3)).slice(0, 8);
   return NextResponse.json({ mots, items: garde }, { headers: CACHE });
 }
