@@ -629,8 +629,13 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
       else if (!hasRef && (savedTab === 'recherche' || savedTab === 'etude' || savedTab === 'atelier')) setTabState(savedTab as Tab);
       if (qs.get('vue') === 'livres') setTabState('parcours');
       if (qs.get('fiche')) setFiche(qs.get('fiche'));
-      if (qs.get('lexique')) { setTabState('recherche'); setLexOpen(true); }
-      if (qs.get('q') && wanted === 'recherche') setSearch(qs.get('q')!);
+      if (qs.get('lexique')) { setTabState('recherche'); setLexOpen(qs.get('lexique') === '1' ? true : qs.get('lexique')!); }
+      if (qs.get('strong')) setStrongCode(qs.get('strong')!.toUpperCase());
+      if (qs.get('q') && wanted === 'recherche') {
+        setSearch(qs.get('q')!);
+        // Venu de l'assistant (« chercher dans la Bible ») : on lance la recherche tout de suite.
+        if (qs.get('go')) { const q0 = qs.get('q')!; setTimeout(() => lancerRef.current?.(q0), 400); }
+      }
       setQHist(JSON.parse(localStorage.getItem('pq-search-hist') ?? '[]'));
     } catch {}
   }, []);
@@ -915,6 +920,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
   }, [search, tousTitres, qHist, books]); // eslint-disable-line react-hooks/exhaustive-deps
   const montrerSugg = sugOn && !!sugg && search.trim() !== doneQ;
 
+  const lancerRef = useRef<((q: string) => void) | null>(null);
   const runSearch = async (qIn?: string) => {
     const q = (qIn ?? search).trim();
     if (qIn !== undefined) setSearch(qIn);
@@ -968,6 +974,8 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
     } catch {}
     setResults(data); setSearching(false);
   };
+
+  lancerRef.current = runSearch;
 
   return (
     <main className="wrap">

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useUser } from '@/lib/useUser';
@@ -7,6 +7,7 @@ import AiKeyButton from './AiKeyButton';
 import { openTheme, ThemeButton } from './ThemeSheet';
 import SignIn from './SignIn';
 import Brand from './Brand';
+import AiIcon from './AiIcon';
 
 const TABS = [
   { href: '/',          label: 'Accueil', c: 'c-slate' },
@@ -218,12 +219,22 @@ export default function Nav(_props: { user?: any }) {
 
       {/* Barre d'onglets en bas : îlot de verre flottant */}
       <nav className="tabbar" aria-label="Navigation">
-        {TABS.map(t => (
-          <Link key={t.href} href={tabHref(t.href)} prefetch className={t.c} aria-current={isActive(t)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-                 strokeLinecap="round" strokeLinejoin="round">{ICONS[t.href]}</svg>
-            <span>{t.label}</span>
-          </Link>
+        {TABS.map((t, i) => (
+          <Fragment key={t.href}>
+            {/* Au centre : l'assistant (questions, trouver un verset, chercher dans l'app). */}
+            {i === 3 && (
+              <button type="button" className="tab-ai" onClick={() => window.dispatchEvent(new CustomEvent('pq-assistant'))}
+                      aria-label="Demander à l’assistant : poser une question, trouver un verset">
+                <span className="tab-ai-rond"><AiIcon size={24} /></span>
+                <span>Demander</span>
+              </button>
+            )}
+            <Link href={tabHref(t.href)} prefetch className={t.c} aria-current={isActive(t)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+                   strokeLinecap="round" strokeLinejoin="round">{ICONS[t.href]}</svg>
+              <span>{t.label}</span>
+            </Link>
+          </Fragment>
         ))}
       </nav>
 

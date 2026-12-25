@@ -10,6 +10,7 @@ import OneSignalInit from '@/components/OneSignalInit';
 import RouteMemory from '@/components/RouteMemory';
 import Bienvenue from '@/components/Bienvenue';
 import Assistant from '@/components/Assistant';
+import MicPartout from '@/components/MicPartout';
 import AiKeySheet from '@/components/AiKeySheet';
 import Nav from '@/components/Nav';
 import { SITE_URL } from '@/lib/site';
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RouteMemory />
         <Bienvenue />
         <Assistant />
+        <MicPartout />
         <MediterVersetHost />
         <AiKeySheet />
         <ThemeSheet />

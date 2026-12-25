@@ -87,7 +87,6 @@ export default function HomeHero({ date, dateLabel, text, refLabel, theme, messa
       </a>
       <div className="hh-tools">
         {/* L'assistant : sur l'accueil, il se range ici (sa bulle flottante masquerait le thème du jour). */}
-        <button className="hh-asst" onClick={() => window.dispatchEvent(new CustomEvent('pq-assistant'))} aria-label="Demander à l’assistant">✦</button>
         {text && (
           <button onClick={() => setShare(true)} aria-label="Partager le verset du jour en image">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
