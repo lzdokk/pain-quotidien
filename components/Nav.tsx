@@ -1,5 +1,5 @@
 'use client';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useUser } from '@/lib/useUser';
@@ -157,6 +157,24 @@ export default function Nav(_props: { user?: any }) {
     router.push('/lire?tab=recherche');
   };
 
+  // Les noms des onglets ont tous la même taille, la plus grande qui tient (même avec le texte agrandi).
+  const barre = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const b = barre.current; if (!b) return;
+    const ajuster = () => {
+      const noms = [...b.querySelectorAll<HTMLElement>('a > span, .tab-ai > span:last-child')];
+      noms.forEach(n => { n.style.fontSize = ''; });
+      let t = 10.5;
+      const deborde = () => noms.some(n => n.scrollWidth > n.clientWidth + 0.5);
+      while (deborde() && t > 7.5) { t -= 0.5; noms.forEach(n => { n.style.fontSize = `${t}px`; }); }
+    };
+    ajuster();
+    const ro = new ResizeObserver(ajuster); ro.observe(b);
+    const mo = new MutationObserver(ajuster); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class', 'data-mode'] });
+    document.fonts?.ready.then(ajuster).catch(() => {});
+    return () => { ro.disconnect(); mo.disconnect(); };
+  }, []);
+
   const toggleMode = () => {
     const el = document.documentElement;
     const next = el.dataset.mode === 'soir' ? 'matin' : 'soir';
@@ -218,7 +236,7 @@ export default function Nav(_props: { user?: any }) {
       </nav>
 
       {/* Barre d'onglets en bas : îlot de verre flottant */}
-      <nav className="tabbar" aria-label="Navigation">
+      <nav className="tabbar" aria-label="Navigation" ref={barre}>
         {TABS.map((t, i) => (
           <Fragment key={t.href}>
             {/* Au centre : l'assistant (questions, trouver un verset, chercher dans l'app). */}
