@@ -1,10 +1,10 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
- * LE MICRO PARTOUT : dès qu'on touche une zone de texte (n'importe où dans l'app),
- * un petit micro apparaît dans le champ. On le touche, on parle, le texte s'écrit.
+ * LE MICRO PARTOUT : chaque zone de texte de l’app (où qu’elle soit) a son micro, toujours visible.
+ * On le touche, on parle, le texte s’écrit.
  * Reconnaissance vocale du navigateur (gratuite). Les champs qui ont déjà leur micro
  * (méditations) et les champs sensibles (clé, e-mail, mot de passe) sont laissés de côté.
  */
@@ -36,66 +36,69 @@ function ecrire(el: Champ, v: string) {
   el.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-export default function MicPartout() {
-  const [cible, setCible] = useState<Champ | null>(null);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
-  const [ecoute, setEcoute] = useState(false);
-  const [msg, setMsg] = useState('');
-  const [monte, setMonte] = useState(false);
-  const cibleRef = useRef<Champ | null>(null); cibleRef.current = cible;
-  const ecouteRef = useRef(false); ecouteRef.current = ecoute;
-  const rec = useRef<any>(null);
-  const bouton = useRef<HTMLButtonElement>(null);
+type Place = { el: Champ; top: number; left: number };
 
+/** Le champ est-il vraiment visible à cet endroit (pas caché sous une fenêtre ouverte) ? */
+function visible(el: Champ, x: number, y: number) {
+  if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
+  const pile = document.elementsFromPoint(x, y).filter(n => !(n as HTMLElement).closest?.('.mic-partout, .mic-partout-msg'));
+  const haut = pile[0];
+  return !!haut && (haut === el || el.contains(haut) || haut.contains(el) && haut.tagName === 'LABEL');
+}
+
+export default function MicPartout() {
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [ecoute, setEcoute] = useState<Champ | null>(null);
+  const [msg, setMsg] = useState<{ el: Champ; t: string } | null>(null);
+  const [monte, setMonte] = useState(false);
+  const ecouteRef = useRef<Champ | null>(null); ecouteRef.current = ecoute;
+  const rec = useRef<any>(null);
+
+  // Toutes les zones de texte à l'écran reçoivent leur micro, en permanence.
   useEffect(() => {
     setMonte(true);
-    const surFocus = (ev: FocusEvent) => {
-      const el = ev.target as Element;
-      if (accepte(el)) { if (ecouteRef.current && cibleRef.current !== el) arreter(); setCible(el); setMsg(''); }
-    };
-    const surBlur = () => setTimeout(() => {
-      const a = document.activeElement;
-      if (ecouteRef.current || a === bouton.current) return;
-      if (!accepte(a)) setCible(null);
-    }, 220);
-    document.addEventListener('focusin', surFocus);
-    document.addEventListener('focusout', surBlur);
-    return () => { document.removeEventListener('focusin', surFocus); document.removeEventListener('focusout', surBlur); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Le micro suit son champ (défilement, clavier, champ qui grandit).
-  useEffect(() => {
-    if (!cible) { setPos(null); return; }
-    cible.classList.add('mic-pad');
+    let raf = 0;
     const maj = () => {
-      if (!cible.isConnected) { setCible(null); return; }
-      const r = cible.getBoundingClientRect();
-      if (r.width < 60 || r.height < 18) { setPos(null); return; }
-      const h = 34;
-      const top = cible.tagName === 'TEXTAREA' && r.height > 56 ? r.bottom - h - 6 : r.top + (r.height - h) / 2;
-      setPos({ top: Math.round(top), left: Math.round(r.right - h - 6) });
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const out: Place[] = [];
+        document.querySelectorAll('textarea, input').forEach(n => {
+          if (!accepte(n)) return;
+          const el = n as Champ;
+          const r = el.getBoundingClientRect();
+          if (r.width < 90 || r.height < 24 || r.bottom < 0 || r.top > innerHeight) return;
+          const h = 34;
+          const top = el.tagName === 'TEXTAREA' && r.height > 60 ? r.bottom - h - 6 : r.top + (r.height - h) / 2;
+          const left = r.right - h - 6;
+          if (!visible(el, left + h / 2, top + h / 2) && ecouteRef.current !== el) return;
+          if (el.style.getPropertyValue('padding-right') !== '46px') el.style.setProperty('padding-right', '46px', 'important');
+          out.push({ el, top: Math.round(top), left: Math.round(left) });
+        });
+        setPlaces(prev => prev.length === out.length && prev.every((p, i) => p.el === out[i].el && p.top === out[i].top && p.left === out[i].left) ? prev : out);
+      });
     };
     maj();
     const vv = window.visualViewport;
     window.addEventListener('scroll', maj, true); window.addEventListener('resize', maj);
     vv?.addEventListener('resize', maj); vv?.addEventListener('scroll', maj);
-    const id = setInterval(maj, 300);
+    document.addEventListener('focusin', maj); document.addEventListener('input', maj, true);
+    const id = setInterval(maj, 450);
     return () => {
-      cible.classList.remove('mic-pad');
+      cancelAnimationFrame(raf); clearInterval(id);
       window.removeEventListener('scroll', maj, true); window.removeEventListener('resize', maj);
-      vv?.removeEventListener('resize', maj); vv?.removeEventListener('scroll', maj); clearInterval(id);
+      vv?.removeEventListener('resize', maj); vv?.removeEventListener('scroll', maj);
+      document.removeEventListener('focusin', maj); document.removeEventListener('input', maj, true);
     };
-  }, [cible]);
+  }, []);
 
   useEffect(() => () => { try { rec.current?.stop(); } catch {} }, []);
 
-  function arreter() { try { rec.current?.stop(); } catch {} setEcoute(false); }
+  function arreter() { try { rec.current?.stop(); } catch {} setEcoute(null); }
 
-  function dicter() {
-    const el = cibleRef.current; if (!el) return;
-    if (ecouteRef.current) { arreter(); return; }
+  function dicter(el: Champ) {
+    if (ecouteRef.current) { const meme = ecouteRef.current === el; arreter(); if (meme) return; }
     const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { setMsg('La dictée n’est pas proposée ici : touche le micro de ton clavier.'); return; }
+    if (!SR) { setMsg({ el, t: 'La dictée n’est pas proposée ici : touche le micro de ton clavier.' }); setTimeout(() => setMsg(null), 4000); return; }
     const r = new SR();
     r.lang = 'fr-FR'; r.continuous = true; r.interimResults = true;
     const avant = el.value;
@@ -110,30 +113,34 @@ export default function MicPartout() {
       ecrire(el, colle(base + finals, interim).replace(/\s+/g, ' '));
     };
     r.onerror = (er: any) => {
-      setEcoute(false);
-      if (er?.error === 'not-allowed' || er?.error === 'service-not-allowed') setMsg('Autorise le micro pour ce site, puis réessaie.');
+      setEcoute(null);
+      if (er?.error === 'not-allowed' || er?.error === 'service-not-allowed') { setMsg({ el, t: 'Autorise le micro pour ce site, puis réessaie.' }); setTimeout(() => setMsg(null), 4000); }
     };
-    r.onend = () => setEcoute(false);
-    try { r.start(); rec.current = r; setEcoute(true); setMsg(''); }
-    catch { setMsg('La dictée n’a pas pu démarrer : touche le micro de ton clavier.'); }
+    r.onend = () => setEcoute(c => (c === el ? null : c));
+    try { r.start(); rec.current = r; setEcoute(el); setMsg(null); }
+    catch { setMsg({ el, t: 'La dictée n’a pas pu démarrer : touche le micro de ton clavier.' }); setTimeout(() => setMsg(null), 4000); }
   }
 
-  if (!monte || !cible || !pos) return null;
+  if (!monte || !places.length) return null;
   return createPortal(
     <>
-      <button ref={bouton} type="button" className={`mic-partout${ecoute ? ' on' : ''}`} style={{ top: pos.top, left: pos.left }}
-              onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()}
-              onTouchEnd={e => { e.preventDefault(); dicter(); }} onClick={dicter}
-              aria-pressed={ecoute} aria-label={ecoute ? 'Arrêter la dictée' : 'Parler au lieu d’écrire'}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" />
-        </svg>
-      </button>
-      {(ecoute || msg) && (
-        <div className="mic-partout-msg" style={{ top: Math.max(8, pos.top - 40), left: Math.max(8, pos.left - 150) }}>
-          {ecoute ? 'J’écoute… touche le micro pour finir' : msg}
-        </div>
-      )}
+      {places.map((p, i) => {
+        const on = ecoute === p.el;
+        const bulle = on ? 'J’écoute… touche le micro pour finir' : msg?.el === p.el ? msg.t : '';
+        return (
+          <Fragment key={i}>
+            <button type="button" className={`mic-partout${on ? ' on' : ''}`} style={{ top: p.top, left: p.left }}
+                    onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()}
+                    onTouchEnd={e => { e.preventDefault(); dicter(p.el); }} onClick={() => dicter(p.el)}
+                    aria-pressed={on} aria-label={on ? 'Arrêter la dictée' : 'Parler au lieu d’écrire'}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" />
+              </svg>
+            </button>
+            {bulle && <div className="mic-partout-msg" style={{ top: Math.max(8, p.top - 40), left: Math.max(8, p.left - 150) }}>{bulle}</div>}
+          </Fragment>
+        );
+      })}
     </>,
     document.body
   );
