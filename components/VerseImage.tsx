@@ -341,53 +341,39 @@ export default function VerseImage({ text, refLabel, onClose, message, legende: 
   const blob = () => new Promise<Blob | null>(r => cv.current!.toBlob(r, 'image/jpeg', 0.93));
   const fileName = `${refLabel.replace(/[^\p{L}\d]+/gu, '-')}-pain-de-vie.jpg`;
   // WhatsApp (et d'autres) coupent la légende d'une image vers 1 000 caractères.
-  // Texte trop long : l'image part avec le début (coupé à la fin d'une phrase),
-  // et LA SUITE (pas tout le texte une deuxième fois) part en second message.
-  const LIMIT = 900;
-  const deuxParts = (t: string): [string, string] => {
-    if (t.length <= LIMIT) return [t, ''];
-    const lignes = t.split('\n');
-    const lien = [...lignes].reverse().find(l => /https?:\/\//.test(l)) ?? '';
-    const corps = lignes.filter(l => l !== lien).join('\n').trim();
-    // Morceaux = phrases, en gardant les retours à la ligne entre eux.
+  // Texte long (méditation, prière, « pour aller plus loin »…) : l'image part avec un court
+  // extrait (le titre et la première phrase), et le texte COMPLET part en second message.
+  const LIMIT = 900, APERCU = 260;
+  const extrait = (t: string) => {
+    const lignes = t.split('\n').filter(l => !/https?:\/\//.test(l));
+    const corps = lignes.join('\n').trim();
     const bouts = corps.split(/(\n+|(?<=[.!?…»])\s+)/);
-    let debut = '', i = 0;
-    for (; i < bouts.length; i += 2) {
+    let debut = '';
+    for (let i = 0; i < bouts.length; i += 2) {
       const sep = i > 0 ? bouts[i - 1] : '';
-      if ((debut + sep + bouts[i]).length > LIMIT - 70 && debut) break;
+      if ((debut + sep + bouts[i]).length > APERCU && debut.replace(/^.*\n/, '').trim().length > 40) break;
       debut += sep + bouts[i];
+      if (debut.length > APERCU) { debut = debut.slice(0, APERCU).replace(/\s+\S*$/, ''); break; }
     }
-    const suite = bouts.slice(i).join('').replace(/^\s+/, '');
-    if (!suite) return [t, ''];
-    return [
-      `${debut.trimEnd()}\n\n👇 La suite dans le message suivant`,
-      `(suite)\n${suite.trimEnd()}${lien ? `\n\n${lien}` : ''}`
-    ];
-  };
-  const shortText = (t: string) => deuxParts(t)[0];
-  const suiteDe = (t: string) => deuxParts(t)[1] || t;
-  // La légende « Pour aller plus loin » : coupée à la fin d'une phrase si elle dépasse la limite.
-  const courte = (t: string) => {
-    if (t.length <= LIMIT) return t;
-    const cut = t.slice(0, LIMIT); const k = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
-    return (k > 200 ? cut.slice(0, k + 1) : cut.replace(/\s+\S*$/, '') + '…');
+    return `${debut.trimEnd()} …\n\n👇 Le texte complet suit dans le message suivant`;
   };
   const [afterShare, setAfterShare] = useState(false);
+  const joint = attach ? (legende || medit) : null;   // le texte qui accompagne l'image
+  const long = !!joint && joint.length > LIMIT;
   const shareImg = async () => {
     setBusy(true); setMsg(''); setAfterShare(false);
-    if (attach && medit && !legende && medit.length > LIMIT) { try { await navigator.clipboard.writeText(suiteDe(medit)); } catch {} }
+    if (long) { try { await navigator.clipboard.writeText(joint!); } catch {} }
     try {
       const b = await blob(); if (!b) return;
       const file = new File([b], fileName, { type: 'image/jpeg' });
       const nav: any = navigator;
-      const withText = attach && medit;
       if (nav.canShare?.({ files: [file] })) {
-        await nav.share(withText ? { files: [file], title: refLabel, text: legende ? courte(legende) : shortText(medit!) } : { files: [file], title: refLabel });
+        await nav.share(joint ? { files: [file], title: refLabel, text: long ? extrait(joint) : joint } : { files: [file], title: refLabel });
       } else download(b);
-      if (withText && !legende && medit!.length > LIMIT) setAfterShare(true);
+      if (long) setAfterShare(true);
     } catch (e: any) {
       if (e?.name !== 'AbortError') setMsg('Partage impossible : utilise « Enregistrer ».');
-      else if (attach && medit && !legende && medit.length > LIMIT) setAfterShare(true);
+      else if (long) setAfterShare(true);
     }
     finally { setBusy(false); }
   };
@@ -396,8 +382,8 @@ export default function VerseImage({ text, refLabel, onClose, message, legende: 
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
   const save = async () => { const b = await blob(); if (b) download(b); };
-  const shareText = async (seulementSuite = false) => {
-    const t = attach && medit ? (seulementSuite ? suiteDe(medit) : medit) : `« ${text} » ${refLabel}`; const nav: any = navigator;
+  const shareText = async () => {
+    const t = joint ?? `« ${text} » ${refLabel}`; const nav: any = navigator;
     if (nav.share) { try { await nav.share({ text: t }); return; } catch { /* annulé */ } }
     try { await navigator.clipboard.writeText(t); setMsg('Texte copié ✓'); } catch {}
   };
@@ -539,18 +525,18 @@ export default function VerseImage({ text, refLabel, onClose, message, legende: 
         <label className="vi-sign"><input type="checkbox" checked={o.sign} onChange={e => set({ sign: e.target.checked })} /> Signature « Pain de Vie »</label>
         <label className={`vi-sign${medit ? '' : ' off'}`}>
           <input type="checkbox" checked={attach && !!medit} disabled={!medit} onChange={e => setAttach(e.target.checked)} />
-          {medit ? (legende ? 'Joindre « Pour aller plus loin » sous l’image' : medit.length <= LIMIT ? 'Joindre le texte sous l’image' : 'Joindre le texte complet (en 2 messages : l’image avec le début, puis la suite)') : 'Méditation pas encore écrite pour ce verset (ouvre « Méditer » d’abord)'}
+          {medit ? (legende ? 'Joindre « Pour aller plus loin » sous l’image' : medit.length <= LIMIT ? 'Joindre le texte sous l’image' : 'Joindre le texte (l’image avec un extrait, puis le texte complet)') : 'Méditation pas encore écrite pour ce verset (ouvre « Méditer » d’abord)'}
         </label>
 
         <div className="vi-actions">
           <button className="btn primary" onClick={shareImg} disabled={!ready || busy}>{busy ? 'Préparation…' : 'Partager l’image'}</button>
           <button className="btn" onClick={save} disabled={!ready}>Enregistrer</button>
-          <button className="btn" onClick={() => shareText()}>{attach && medit ? 'Texte seul (en entier)' : 'Verset seul'}</button>
+          <button className="btn" onClick={shareText}>{joint ? 'Texte seul (en entier)' : 'Verset seul'}</button>
         </div>
-        {afterShare && medit && (
+        {afterShare && joint && (
           <div className="vi-after">
-            <p>L’image est partie avec le début du texte. Envoie maintenant <b>la suite</b> dans un second message, à la même personne (elle est aussi copiée : tu peux la coller).</p>
-            <button className="btn primary" onClick={() => shareText(true)}>Envoyer la suite</button>
+            <p>L’image est partie avec un court extrait. Envoie maintenant <b>le texte complet</b> dans un second message, à la même personne (il est aussi copié : tu peux le coller).</p>
+            <button className="btn primary" onClick={shareText}>Envoyer le texte complet</button>
           </div>
         )}
         {msg && <p className="fine" style={{ textAlign: 'center', marginTop: 8 }}>{msg}</p>}
