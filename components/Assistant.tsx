@@ -5,6 +5,7 @@ import { aiFetch } from '@/lib/ai-key';
 import { rich } from '@/lib/rich';
 import NeedKey from './NeedKey';
 import AiIcon from './AiIcon';
+import { supabase } from '@/lib/supabase/client';
 import StrongModal from './StrongModal';
 import { searchBooks, bookName } from '@/lib/bible-books';
 import { getStudyList, type StudyList } from '@/lib/study-client';
@@ -35,6 +36,33 @@ const IDEES = [
   'Comment prier quand je ne sais pas quoi dire ?'
 ];
 const CLE = 'pq-assistant-fil';
+
+/* ── HISTORIQUE : mes discussions, rangées par thème ─────────────────────────── */
+const CLE_HIST = 'pq-asst-hist';
+type Hist = { k: string; id: number | null; at: string; fil: Array<{ q: string; r: NonNullable<Msg['r']> }> };
+const lireHist = (): Hist[] => { try { return JSON.parse(localStorage.getItem(CLE_HIST) ?? '[]'); } catch { return []; } };
+const nouvelleCle = () => `l${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const THEMES: Array<[string, RegExp]> = [
+  ['Prière', /\bpri(er|e|es|ons|ere|eres)\b|intercession|adorer|adoration|louange|jeune\b/],
+  ['Personnages', /qui (etait|est|sont|etaient)\b|\b(elie|elisee|moise|david|abraham|isaac|jacob|joseph|noe|adam|eve|salomon|daniel|esther|ruth|jonas|samuel|sara|rebecca|rachel|lea|marie|pierre|paul|jean|judas|thomas|lazare|marthe|nicodeme|zachee|job|josue|gedeon|samson|debora|nehemie|esdras|ezechiel|esaie|jeremie|etienne|timothee|barnabas)\b/],
+  ['Noms de Dieu et mots', /hebreu|grec|araméen|arameen|nom de dieu|noms de dieu|yhwh|yahweh|adonai|elohim|el shaddai|strong|que (signifie|veut dire)|sens du mot|traduction/],
+  ['Trouver un verset', /verset|passage|ou (la bible|dans la bible|est-ce)|trouve|chapitre/],
+  ['Foi et doctrine', /grace|salut|sauve|peche|pardon de dieu|trinite|saint-esprit|esprit saint|ruah|bapteme|croix|resurrection|\bfoi\b|enfer|paradis|ciel|royaume|alliance|\bloi\b|jugement|apocalypse|eglise|sainte cene|repentance|sanctification|ange|demon|satan/],
+  ['Vie et émotions', /peur|triste|tristesse|angoisse|anxi|colere|souffr|deuil|mort de|malad|couple|mariage|enfant|famille|travail|argent|pardonner|solitude|seul|doute|decourag|depress|stress|tentation|addiction|conflit|amitie|amour/]
+];
+const sansA = (x: string) => (x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const themeDe = (h: Hist) => {
+  const t = sansA(h.fil.map(x => x.q).join(' '));
+  return THEMES.find(([, re]) => re.test(t))?.[0] ?? 'Autres';
+};
+const quand = (iso: string) => {
+  const d = new Date(iso), auj = new Date(); auj.setHours(0, 0, 0, 0);
+  const j = Math.round((auj.getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000);
+  if (j <= 0) return 'aujourd’hui';
+  if (j === 1) return 'hier';
+  if (j < 7) return `il y a ${j} jours`;
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+};
 const echap = (x: string) => rich(x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 
 export default function Assistant() {
@@ -50,6 +78,11 @@ export default function Assistant() {
   const [monte, setMonte] = useState(false);
   const [trouve, setTrouve] = useState<{ q: string; items: Trouve[]; mots: string[] } | null>(null);
   const [strong, setStrong] = useState<string | null>(null);
+  const [vue, setVue] = useState<'fil' | 'hist'>('fil');
+  const [hist, setHist] = useState<Hist[]>([]);
+  const [histQ, setHistQ] = useState('');
+  const [histTheme, setHistTheme] = useState<string | null>(null);
+  const cleRef = useRef<string>('');
   const etude = useRef<Promise<StudyList> | null>(null);
   const bas = useRef<HTMLDivElement>(null);
   const champ = useRef<HTMLTextAreaElement>(null);
@@ -57,7 +90,8 @@ export default function Assistant() {
   // La discussion en cours survit à un changement de page.
   useEffect(() => {
     setMonte(true);
-    try { const s = JSON.parse(sessionStorage.getItem(CLE) ?? 'null'); if (s?.fil) { setFil(s.fil.filter((m: Msg) => m.r || m.err || m.local)); setDiscId(s.id ?? null); discRef.current = s.id ?? null; } } catch {}
+    try { const s = JSON.parse(sessionStorage.getItem(CLE) ?? 'null'); if (s?.fil) { setFil(s.fil.filter((m: Msg) => m.r || m.err || m.local)); setDiscId(s.id ?? null); discRef.current = s.id ?? null; cleRef.current = s.cle ?? ''; } } catch {}
+    setHist(lireHist());
     const ouvrir = (ev: Event) => {
       setOuvert(true);
       const question = (ev as CustomEvent).detail?.question;
@@ -66,7 +100,51 @@ export default function Assistant() {
     window.addEventListener('pq-assistant', ouvrir);
     return () => window.removeEventListener('pq-assistant', ouvrir);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { try { sessionStorage.setItem(CLE, JSON.stringify({ fil: fil.filter(m => m.r || m.err || m.local), id: discId })); } catch {} }, [fil, discId]);
+  useEffect(() => { try { sessionStorage.setItem(CLE, JSON.stringify({ fil: fil.filter(m => m.r || m.err || m.local), id: discId, cle: cleRef.current })); } catch {} }, [fil, discId]);
+
+  // Chaque discussion répondue entre dans l'historique (sur ce téléphone).
+  useEffect(() => {
+    const faits = fil.filter(m => m.r).map(m => ({ q: m.q, r: m.r! }));
+    if (!faits.length) return;
+    if (!cleRef.current) cleRef.current = nouvelleCle();
+    const k = cleRef.current;
+    const l = lireHist().filter(h => h.k !== k && !(discId && h.id === discId));
+    const ancien = lireHist().find(h => h.k === k);
+    const suite = [{ k, id: discId, at: ancien?.at ?? new Date().toISOString(), fil: faits }, ...l].slice(0, 120);
+    try { localStorage.setItem(CLE_HIST, JSON.stringify(suite)); } catch {}
+    setHist(suite);
+  }, [fil, discId]);
+
+  // Connecté : on ajoute les discussions gardées sur le compte (autres appareils, Expliquer…).
+  useEffect(() => {
+    if (vue !== 'hist') return;
+    let fini = false;
+    (async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser(); if (!user) return;
+        const { data } = await supabase.from('conversations').select('id, content, created_at')
+          .eq('user_id', user.id).eq('role', 'discussion').order('created_at', { ascending: false }).limit(150);
+        if (fini || !data) return;
+        const locaux = lireHist();
+        const ids = new Set(locaux.map(h => h.id).filter(Boolean));
+        const distants: Hist[] = [];
+        for (const c of data as any[]) {
+          if (ids.has(Number(c.id))) continue;
+          let d: any = {}; try { d = JSON.parse(c.content); } catch {}
+          const f = (Array.isArray(d.fil) ? d.fil : []).filter((x: any) => x?.q);
+          if (f.length) distants.push({ k: `s${c.id}`, id: Number(c.id), at: c.created_at, fil: f.map((x: any) => ({ q: x.q, r: { reponse: String(x.a ?? ''), versets: [], suites: [] } })) });
+        }
+        setHist([...locaux, ...distants].sort((a, b) => b.at.localeCompare(a.at)));
+      } catch {}
+    })();
+    return () => { fini = true; };
+  }, [vue]);
+
+  const reprendre = (h: Hist) => {
+    setFil(h.fil.map(x => ({ q: x.q, r: x.r })));
+    setDiscId(h.id); discRef.current = h.id; cleRef.current = h.k.startsWith('s') ? nouvelleCle() : h.k;
+    setVue('fil'); setQ(''); setBesoinCle(false);
+  };
 
   useEffect(() => {
     const html = document.documentElement;
@@ -157,7 +235,7 @@ export default function Assistant() {
   async function envoyer(question?: string) {
     const texte = (question ?? q).trim();
     if (!texte || enCours) return;
-    setQ(''); setTrouve(null); setBesoinCle(false); setEnCours(true);
+    setQ(''); setTrouve(null); setBesoinCle(false); setEnCours(true); setVue('fil');
     const historique = filRef.current.filter(m => m.r).slice(-6).map(m => ({ q: m.q, a: m.r!.reponse }));
     setFil(f => [...f, { q: texte, attente: true }]);
     const poser = (m: Partial<Msg>) => setFil(f => f.map((x, i) => (i === f.length - 1 ? { ...x, ...m, attente: false } : x)));
@@ -175,7 +253,7 @@ export default function Assistant() {
   }
 
   const reformuler = () => { const d = fil[fil.length - 1]; if (!d || enCours) return; setFil(f => f.slice(0, -1)); setQ(d.q); setTimeout(() => champ.current?.focus(), 30); };
-  const nouvelle = () => { setFil([]); setDiscId(null); discRef.current = null; setQ(''); setBesoinCle(false); };
+  const nouvelle = () => { setFil([]); setDiscId(null); discRef.current = null; cleRef.current = ''; setQ(''); setBesoinCle(false); setVue('fil'); };
   const copier = (v: Verset) => navigator.clipboard?.writeText(`« ${v.texte} » ${v.ref}`).catch(() => {});
 
   if (!monte) return null;
@@ -186,15 +264,70 @@ export default function Assistant() {
              style={zone ? { top: zone.top, height: zone.h, bottom: 'auto' } : undefined}>
           <div className="asst-tete">
             <span className="asst-ic"><AiIcon size={21} /></span>
-            <div className="asst-titre"><b>Assistant</b><small>Cherche dans l’app, puis demande à l’IA</small></div>
-            {fil.length > 0 && <button className="asst-lien" onClick={nouvelle} disabled={enCours}>Nouvelle</button>}
+            <div className="asst-titre"><b>{vue === 'hist' ? 'Mes discussions' : 'Assistant'}</b><small>{vue === 'hist' ? 'Rangées par thème · touche pour reprendre' : 'Cherche dans l’app, puis demande à l’IA'}</small></div>
+            {vue === 'fil' && fil.length > 0 && <button className="asst-lien" onClick={nouvelle} disabled={enCours}>Nouvelle</button>}
+            <button className={`asst-hist-b${vue === 'hist' ? ' on' : ''}`} onClick={() => { setVue(v => (v === 'hist' ? 'fil' : 'hist')); setHistQ(''); setHistTheme(null); }}
+                    aria-label={vue === 'hist' ? 'Revenir à la discussion' : 'Mes discussions passées'} aria-pressed={vue === 'hist'}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3.5 12a8.5 8.5 0 102.5-6" /><path d="M3 4v4.5h4.5" /><path d="M12 7.5V12l3 2" />
+              </svg>
+            </button>
             <button className="asst-x" onClick={() => setOuvert(false)} aria-label="Fermer">✕</button>
           </div>
 
-          <div className="asst-fil" aria-live="polite">
+          {vue === 'hist' && (() => {
+            const n = sansA(histQ.trim());
+            const avecTheme = hist.map(h => ({ h, t: themeDe(h) }));
+            const trouves = avecTheme.filter(({ h }) => !n || sansA(h.fil.map(x => `${x.q} ${x.r.reponse}`).join(' ')).includes(n));
+            const comptes = new Map<string, number>();
+            trouves.forEach(({ t }) => comptes.set(t, (comptes.get(t) ?? 0) + 1));
+            const ordre = [...THEMES.map(([t]) => t), 'Autres'].filter(t => comptes.get(t));
+            const vus = histTheme ? [histTheme] : ordre;
+            return (
+              <div className="asst-fil asst-hist">
+                <input className="field asst-hist-q" type="search" value={histQ} onChange={e => setHistQ(e.target.value)}
+                       placeholder="Chercher un mot, un nom…" />
+                {ordre.length > 0 && (
+                  <div className="asst-hist-themes">
+                    <button className={`chip${!histTheme ? ' on' : ''}`} onClick={() => setHistTheme(null)}>Tout · {trouves.length}</button>
+                    {ordre.map(t => <button key={t} className={`chip${histTheme === t ? ' on' : ''}`} onClick={() => setHistTheme(histTheme === t ? null : t)}>{t} · {comptes.get(t)}</button>)}
+                  </div>
+                )}
+                {!hist.length && <p className="asst-hist-vide">Pas encore de discussion. Tes questions à l’assistant viendront se ranger ici, par thème.</p>}
+                {hist.length > 0 && !trouves.length && <p className="asst-hist-vide">Rien trouvé pour « {histQ} ».</p>}
+                {vus.map(t => {
+                  const l = trouves.filter(x => x.t === t);
+                  if (!l.length) return null;
+                  return (
+                    <section key={t} className="asst-hist-g">
+                      <h3>{t}</h3>
+                      {l.map(({ h }) => (
+                        <button key={h.k} className="asst-hist-i" onClick={() => reprendre(h)}>
+                          <b>{h.fil[0].q}</b>
+                          <small>{quand(h.at)}{h.fil.length > 1 ? ` · ${h.fil.length} questions` : ''}{h.fil.length > 1 ? ` · dernière : ${h.fil[h.fil.length - 1].q.slice(0, 50)}${h.fil[h.fil.length - 1].q.length > 50 ? '…' : ''}` : ''}</small>
+                        </button>
+                      ))}
+                    </section>
+                  );
+                })}
+              </div>
+            );
+          })()}
+
+          {vue === 'fil' && <div className="asst-fil" aria-live="polite">
             {fil.length === 0 && (
               <div className="asst-accueil">
                 <p>Bonjour. Pose-moi ta question, ou demande-moi de <b>trouver un verset</b> en le décrivant avec tes mots.</p>
+                {hist.length > 0 && (
+                  <div className="asst-recents">
+                    <div className="asst-trouve-k">Mes dernières questions <button className="asst-lien" onClick={() => setVue('hist')}>Tout voir ›</button></div>
+                    {hist.slice(0, 3).map(h => (
+                      <button key={h.k} className="asst-hist-i" onClick={() => reprendre(h)}>
+                        <b>{h.fil[0].q}</b><small>{themeDe(h)} · {quand(h.at)}</small>
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="asst-idees">{IDEES.map(x => <button key={x} className="chip" onClick={() => envoyer(x)}>{x}</button>)}</div>
               </div>
             )}
@@ -240,7 +373,7 @@ export default function Assistant() {
             ))}
             {besoinCle && <NeedKey what="une réponse de l’assistant" />}
             <div ref={bas} />
-          </div>
+          </div>}
 
           {trouve && trouve.q === q.trim() && !enCours && (
             <div className="asst-trouve" onMouseDown={e => e.preventDefault()}>
