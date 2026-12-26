@@ -340,21 +340,32 @@ export default function VerseImage({ text, refLabel, onClose, message, legende: 
 
   const blob = () => new Promise<Blob | null>(r => cv.current!.toBlob(r, 'image/jpeg', 0.93));
   const fileName = `${refLabel.replace(/[^\p{L}\d]+/gu, '-')}-pain-de-vie.jpg`;
-  // WhatsApp (et d'autres) coupent la légende d'une image vers 1 000 caractères :
-  // l'image part avec une version courte, la méditation complète part en second message.
+  // WhatsApp (et d'autres) coupent la légende d'une image vers 1 000 caractères.
+  // Texte trop long : l'image part avec le début (coupé à la fin d'une phrase),
+  // et LA SUITE (pas tout le texte une deuxième fois) part en second message.
   const LIMIT = 900;
-  const shortText = (t: string) => {
-    if (t.length <= LIMIT) return t;
-    const link = t.split('\n').reverse().find(l => /https?:\/\//.test(l)) ?? '';
-    const paras = t.split('\n\n');
-    let out = '';
-    for (const p of paras) {
-      if (/https?:\/\//.test(p)) continue;
-      if ((out + '\n\n' + p).length > LIMIT - 120) break;
-      out = out ? `${out}\n\n${p}` : p;
+  const deuxParts = (t: string): [string, string] => {
+    if (t.length <= LIMIT) return [t, ''];
+    const lignes = t.split('\n');
+    const lien = [...lignes].reverse().find(l => /https?:\/\//.test(l)) ?? '';
+    const corps = lignes.filter(l => l !== lien).join('\n').trim();
+    // Morceaux = phrases, en gardant les retours à la ligne entre eux.
+    const bouts = corps.split(/(\n+|(?<=[.!?…»])\s+)/);
+    let debut = '', i = 0;
+    for (; i < bouts.length; i += 2) {
+      const sep = i > 0 ? bouts[i - 1] : '';
+      if ((debut + sep + bouts[i]).length > LIMIT - 70 && debut) break;
+      debut += sep + bouts[i];
     }
-    return `${out}\n\n📖 La méditation complète suit dans le message suivant${link ? ` · ${link.replace(/^Pain de Vie · /, '')}` : ''}`;
+    const suite = bouts.slice(i).join('').replace(/^\s+/, '');
+    if (!suite) return [t, ''];
+    return [
+      `${debut.trimEnd()}\n\n👇 La suite dans le message suivant`,
+      `(suite)\n${suite.trimEnd()}${lien ? `\n\n${lien}` : ''}`
+    ];
   };
+  const shortText = (t: string) => deuxParts(t)[0];
+  const suiteDe = (t: string) => deuxParts(t)[1] || t;
   // La légende « Pour aller plus loin » : coupée à la fin d'une phrase si elle dépasse la limite.
   const courte = (t: string) => {
     if (t.length <= LIMIT) return t;
@@ -364,7 +375,7 @@ export default function VerseImage({ text, refLabel, onClose, message, legende: 
   const [afterShare, setAfterShare] = useState(false);
   const shareImg = async () => {
     setBusy(true); setMsg(''); setAfterShare(false);
-    if (attach && medit && !legende) { try { await navigator.clipboard.writeText(medit); } catch {} }
+    if (attach && medit && !legende && medit.length > LIMIT) { try { await navigator.clipboard.writeText(suiteDe(medit)); } catch {} }
     try {
       const b = await blob(); if (!b) return;
       const file = new File([b], fileName, { type: 'image/jpeg' });
@@ -385,8 +396,8 @@ export default function VerseImage({ text, refLabel, onClose, message, legende: 
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
   const save = async () => { const b = await blob(); if (b) download(b); };
-  const shareText = async () => {
-    const t = attach && medit ? medit : `« ${text} » ${refLabel}`; const nav: any = navigator;
+  const shareText = async (seulementSuite = false) => {
+    const t = attach && medit ? (seulementSuite ? suiteDe(medit) : medit) : `« ${text} » ${refLabel}`; const nav: any = navigator;
     if (nav.share) { try { await nav.share({ text: t }); return; } catch { /* annulé */ } }
     try { await navigator.clipboard.writeText(t); setMsg('Texte copié ✓'); } catch {}
   };
@@ -528,18 +539,18 @@ export default function VerseImage({ text, refLabel, onClose, message, legende: 
         <label className="vi-sign"><input type="checkbox" checked={o.sign} onChange={e => set({ sign: e.target.checked })} /> Signature « Pain de Vie »</label>
         <label className={`vi-sign${medit ? '' : ' off'}`}>
           <input type="checkbox" checked={attach && !!medit} disabled={!medit} onChange={e => setAttach(e.target.checked)} />
-          {medit ? (legende ? 'Joindre « Pour aller plus loin » sous l’image' : medit.length <= LIMIT ? 'Joindre le message sous l’image' : 'Joindre la méditation complète au message') : 'Méditation pas encore écrite pour ce verset (ouvre « Méditer » d’abord)'}
+          {medit ? (legende ? 'Joindre « Pour aller plus loin » sous l’image' : medit.length <= LIMIT ? 'Joindre le texte sous l’image' : 'Joindre le texte complet (en 2 messages : l’image avec le début, puis la suite)') : 'Méditation pas encore écrite pour ce verset (ouvre « Méditer » d’abord)'}
         </label>
 
         <div className="vi-actions">
           <button className="btn primary" onClick={shareImg} disabled={!ready || busy}>{busy ? 'Préparation…' : 'Partager l’image'}</button>
           <button className="btn" onClick={save} disabled={!ready}>Enregistrer</button>
-          <button className="btn" onClick={shareText}>{attach && medit ? 'Méditation (texte)' : 'Verset seul'}</button>
+          <button className="btn" onClick={() => shareText()}>{attach && medit ? 'Texte seul (en entier)' : 'Verset seul'}</button>
         </div>
         {afterShare && medit && (
           <div className="vi-after">
-            <p>L’image est partie avec le début de la méditation. Envoie maintenant <b>la méditation complète</b> dans un second message (elle est aussi copiée : tu peux la coller).</p>
-            <button className="btn primary" onClick={shareText}>Envoyer la méditation complète</button>
+            <p>L’image est partie avec le début du texte. Envoie maintenant <b>la suite</b> dans un second message, à la même personne (elle est aussi copiée : tu peux la coller).</p>
+            <button className="btn primary" onClick={() => shareText(true)}>Envoyer la suite</button>
           </div>
         )}
         {msg && <p className="fine" style={{ textAlign: 'center', marginTop: 8 }}>{msg}</p>}
