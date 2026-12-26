@@ -88,17 +88,16 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
   const textOf = (n: number) => verses.find(([m]) => m === n)?.[1] ?? '';
   const noteFor = (v: number) => myNotes.find(n => n.verse === v);
 
-  const setColor = async (v: number, color: number) => {
-    const next = { ...hl }; color ? next[v] = color : delete next[v];
-    setHl(next); // on garde le volet ouvert pour voir le thème appliqué
+  const setColor = async (v: number, color: number, chap: number = chapter) => {
+    if (chap === chapter) { const next = { ...hl }; color ? next[v] = color : delete next[v]; setHl(next); } // on garde le volet ouvert
     if (!user) return;
-    if (color) await supabase.from('highlights').upsert({ user_id: user.id, book, chapter, verse: v, color });
-    else await supabase.from('highlights').delete().eq('user_id', user.id).eq('book', book).eq('chapter', chapter).eq('verse', v);
+    if (color) await supabase.from('highlights').upsert({ user_id: user.id, book, chapter: chap, verse: v, color });
+    else await supabase.from('highlights').delete().eq('user_id', user.id).eq('book', book).eq('chapter', chap).eq('verse', v);
   };
 
-  const saveNote = async (v: number) => {
+  const saveNote = async (v: number, chap: number = chapter) => {
     if (!user) return alert('Connectez-vous pour écrire dans votre carnet.');
-    const reference = `${bookName} ${chapter}.${v}`;
+    const reference = `${bookName} ${chap}.${v}`;
     const existing = noteFor(v);
     if (!noteText.trim()) {
       if (existing) { await supabase.from('notes').delete().eq('id', existing.id); setMyNotes(n => n.filter(x => x.id !== existing.id)); }
@@ -107,7 +106,7 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
       setMyNotes(n => n.map(x => x.id === existing.id ? { ...x, body: noteText } : x));
     } else {
       const { data } = await supabase.from('notes')
-        .insert({ user_id: user.id, book, chapter, verse: v, reference, verse_text: textOf(v), body: noteText })
+        .insert({ user_id: user.id, book, chapter: chap, verse: v, reference, verse_text: textOf(v), body: noteText })
         .select().single();
       if (data) setMyNotes(n => [data, ...n]);
     }
@@ -144,32 +143,35 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
       <div className="scripture">
         {verses.map(([n, t, ch]) => {
           const c = hl[n];
+          // Une lecture peut couvrir deux chapitres (ex. Actes 6,8-10 ; 7,54-60) : chaque verset garde SON chapitre.
+          const cv = (ch ?? chapter)!;
+          const k = ch ? ch * 1000 + n : n;
           return (
             <Fragment key={`${ch ?? ''}-${n}`}>
-              <span id={`${uid}-${ch ?? ''}-${n}`} className={`vs${c ? ` h${c}` : ''}${sel === n ? ' sel' : ''}${multi.has(n) ? ' multi' : ''}`}
+              <span id={`${uid}-${ch ?? ''}-${n}`} className={`vs${c ? ` h${c}` : ''}${sel === k ? ' sel' : ''}${multi.has(n) ? ' multi' : ''}`}
                     onClick={() => {
                       if (choix) { toggleMulti(n); return; }
-                      const opening = sel !== n;
-                      setSel(opening ? n : null); setEditing(false); setNoteText(noteFor(n)?.body ?? '');
-                      if (deep) setWbw(opening ? n : null);
+                      const opening = sel !== k;
+                      setSel(opening ? k : null); setEditing(false); setNoteText(noteFor(n)?.body ?? '');
+                      if (deep) setWbw(opening ? k : null);
                     }}>
                 {!ch && medites[n] && <MedMark m={medites[n]} />}
                 <span className="vn">{ch ? `${ch}.${n}` : n}</span>{t}
                 {noteFor(n) && <span className="noteflag">note</span>}
               </span>
 
-              {sel === n && (
+              {sel === k && (
                 <BulleVerset anchor={`${uid}-${ch ?? ''}-${n}`} onClose={() => { setSel(null); setEditing(false); }}
-                             plein={editing || wbw === n || cmp === n || explain === n}>
-                  <VerseTools refLabel={`${bookName} ${chapter}.${n}`} text={t} color={hl[n] ?? 0}
+                             plein={editing || wbw === k || cmp === k || explain === k}>
+                  <VerseTools refLabel={`${bookName} ${cv}.${n}`} text={t} color={hl[n] ?? 0}
                               suggestion={suggestTheme(t)} hasNote={!!noteFor(n)} multiOn={multi.has(n)}
-                              open={{ note: editing, strong: wbw === n, compare: cmp === n, explain: explain === n }}
+                              open={{ note: editing, strong: wbw === k, compare: cmp === k, explain: explain === k }}
                               onClose={() => { setSel(null); setEditing(false); }}
-                              onColor={c => setColor(n, c)}
+                              onColor={c => setColor(n, c, cv)}
                               onNote={() => setEditing(e => !e)}
-                              onExplain={() => setExplain(explain === n ? null : n)}
-                              onStrong={() => setWbw(wbw === n ? null : n)}
-                              onCompare={() => setCmp(cmp === n ? null : n)}
+                              onExplain={() => setExplain(explain === k ? null : k)}
+                              onStrong={() => setWbw(wbw === k ? null : k)}
+                              onCompare={() => setCmp(cmp === k ? null : k)}
                               onMulti={() => { if (multi.has(n)) { toggleMulti(n); return; } setMulti(prev => new Set(prev).add(n)); setChoix(true); setSel(null); setEditing(false); }}
                               kept={gardes.includes(n)}
                               medVerset={book && (ch ?? chapter) ? { book, chapter: (ch ?? chapter)!, verse: n, bookName, text: t } : null}
@@ -184,19 +186,19 @@ export default function VerseActions({ book, chapter, bookName, verses, user: us
                                 onChange={e => setNoteText(e.target.value)}
                                 placeholder="Ce que ce verset vous dit, une question, un lien avec votre vie…" />
                       <div className="share-grid" style={{ marginTop: 10 }}>
-                        <button className="btn primary" onClick={() => saveNote(n)}>Enregistrer dans mon carnet</button>
+                        <button className="btn primary" onClick={() => saveNote(n, cv)}>Enregistrer dans mon carnet</button>
                       </div>
                     </div>
                   )}
 
-                  {wbw === n && <WordByWord book={book} chapter={chapter} verse={n} frText={t}
+                  {wbw === k && <WordByWord book={book} chapter={cv} verse={n} frText={t}
                                           prefer={deep ? 'grec' : undefined} onClose={() => setWbw(null)} />}
-                  {cmp === n && (
-                    <Compare book={book} chapter={chapter} verse={n}
-                             refLabel={`${bookName} ${chapter}.${n}`} onClose={() => setCmp(null)} />
+                  {cmp === k && (
+                    <Compare book={book} chapter={cv} verse={n}
+                             refLabel={`${bookName} ${cv}.${n}`} onClose={() => setCmp(null)} />
                   )}
-                  {explain === n && (
-                    <Explain book={book} chapter={chapter} verse={n} bookName={bookName} text={t} inline
+                  {explain === k && (
+                    <Explain book={book} chapter={cv} verse={n} bookName={bookName} text={t} inline
                              onClose={() => setExplain(null)}
                              onGoto={(ref) => { location.href = `/lire?ref=${encodeURIComponent(ref)}`; }} />
                   )}
