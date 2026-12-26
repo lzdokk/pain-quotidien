@@ -340,40 +340,23 @@ export default function VerseImage({ text, refLabel, onClose, message, legende: 
 
   const blob = () => new Promise<Blob | null>(r => cv.current!.toBlob(r, 'image/jpeg', 0.93));
   const fileName = `${refLabel.replace(/[^\p{L}\d]+/gu, '-')}-pain-de-vie.jpg`;
-  // WhatsApp (et d'autres) coupent la légende d'une image vers 1 000 caractères.
-  // Texte long (méditation, prière, « pour aller plus loin »…) : l'image part avec un court
-  // extrait (le titre et la première phrase), et le texte COMPLET part en second message.
-  const LIMIT = 900, APERCU = 260;
-  const extrait = (t: string) => {
-    const lignes = t.split('\n').filter(l => !/https?:\/\//.test(l));
-    const corps = lignes.join('\n').trim();
-    const bouts = corps.split(/(\n+|(?<=[.!?…»])\s+)/);
-    let debut = '';
-    for (let i = 0; i < bouts.length; i += 2) {
-      const sep = i > 0 ? bouts[i - 1] : '';
-      if ((debut + sep + bouts[i]).length > APERCU && debut.replace(/^.*\n/, '').trim().length > 40) break;
-      debut += sep + bouts[i];
-      if (debut.length > APERCU) { debut = debut.slice(0, APERCU).replace(/\s+\S*$/, ''); break; }
-    }
-    return `${debut.trimEnd()} …\n\n👇 Le texte complet suit dans le message suivant`;
-  };
+  // L'image part SEULE ; le texte (méditation, prière, « pour aller plus loin »…) est copié
+  // en entier et part ensuite dans un message à part : rien n'est jamais coupé.
   const [afterShare, setAfterShare] = useState(false);
   const joint = attach ? (legende || medit) : null;   // le texte qui accompagne l'image
-  const long = !!joint && joint.length > LIMIT;
   const shareImg = async () => {
     setBusy(true); setMsg(''); setAfterShare(false);
-    if (long) { try { await navigator.clipboard.writeText(joint!); } catch {} }
+    if (joint) { try { await navigator.clipboard.writeText(joint); } catch {} }
     try {
       const b = await blob(); if (!b) return;
       const file = new File([b], fileName, { type: 'image/jpeg' });
       const nav: any = navigator;
-      if (nav.canShare?.({ files: [file] })) {
-        await nav.share(joint ? { files: [file], title: refLabel, text: long ? extrait(joint) : joint } : { files: [file], title: refLabel });
-      } else download(b);
-      if (long) setAfterShare(true);
+      if (nav.canShare?.({ files: [file] })) await nav.share({ files: [file], title: refLabel });
+      else download(b);
+      if (joint) setAfterShare(true);
     } catch (e: any) {
       if (e?.name !== 'AbortError') setMsg('Partage impossible : utilise « Enregistrer ».');
-      else if (long) setAfterShare(true);
+      else if (joint) setAfterShare(true);
     }
     finally { setBusy(false); }
   };
@@ -525,7 +508,7 @@ export default function VerseImage({ text, refLabel, onClose, message, legende: 
         <label className="vi-sign"><input type="checkbox" checked={o.sign} onChange={e => set({ sign: e.target.checked })} /> Signature « Pain de Vie »</label>
         <label className={`vi-sign${medit ? '' : ' off'}`}>
           <input type="checkbox" checked={attach && !!medit} disabled={!medit} onChange={e => setAttach(e.target.checked)} />
-          {medit ? (legende ? 'Joindre « Pour aller plus loin » sous l’image' : medit.length <= LIMIT ? 'Joindre le texte sous l’image' : 'Joindre le texte (l’image avec un extrait, puis le texte complet)') : 'Méditation pas encore écrite pour ce verset (ouvre « Méditer » d’abord)'}
+          {medit ? (legende ? 'Copier « Pour aller plus loin » pour l’envoyer après l’image' : 'Copier le texte complet pour l’envoyer après l’image') : 'Méditation pas encore écrite pour ce verset (ouvre « Méditer » d’abord)'}
         </label>
 
         <div className="vi-actions">
@@ -535,7 +518,7 @@ export default function VerseImage({ text, refLabel, onClose, message, legende: 
         </div>
         {afterShare && joint && (
           <div className="vi-after">
-            <p>L’image est partie avec un court extrait. Envoie maintenant <b>le texte complet</b> dans un second message, à la même personne (il est aussi copié : tu peux le coller).</p>
+            <p>L’image est partie seule. <b>Le texte complet est copié</b> : colle-le dans la conversation, ou touche le bouton pour l’envoyer.</p>
             <button className="btn primary" onClick={shareText}>Envoyer le texte complet</button>
           </div>
         )}
