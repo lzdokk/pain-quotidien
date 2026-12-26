@@ -7,6 +7,9 @@ import NeedKey from './NeedKey';
 import AiIcon from './AiIcon';
 import { supabase } from '@/lib/supabase/client';
 import StrongModal from './StrongModal';
+import VerseImage from './VerseImage';
+import { passageDe } from '@/lib/message';
+import { putRemote } from '@/lib/etude-sync';
 import { searchBooks, bookName } from '@/lib/bible-books';
 import { getStudyList, type StudyList } from '@/lib/study-client';
 
@@ -19,7 +22,20 @@ import { getStudyList, type StudyList } from '@/lib/study-client';
  */
 type Verset = { ref: string; texte: string; pourquoi?: string; lien: string };
 type Local = { titre: string; sous?: string; texte: string; lien?: string; lienTxt?: string };
-type Msg = { q: string; r?: { reponse: string; versets: Verset[]; suites: string[]; cached?: boolean }; err?: string; attente?: boolean; local?: Local };
+type Pain = { titre: string; verset: { ref: string; texte: string } | null; message: string; priere: string; pas: string; prenom?: string };
+type Msg = { q: string; r?: { reponse: string; versets: Verset[]; suites: string[]; cached?: boolean }; err?: string; attente?: boolean; local?: Local; pain?: Pain };
+/** Le pain du jour personnalisé, prêt à envoyer (WhatsApp : *gras*). */
+const textePain = (p: Pain) => [
+  `*${p.titre}*`,
+  p.verset ? `« ${p.verset.texte} »\n${p.verset.ref}` : '',
+  p.message,
+  `Une prière pour toi :\n${p.priere}`,
+  p.pas ? `Pour aujourd’hui : ${p.pas}` : '',
+  'Pain de Vie · https://paindevie.vercel.app'
+].filter(Boolean).join('\n\n');
+// « Bascule ça en message », « fais-en un pain du jour pour elle »…
+const veutMessage = (t: string) => /\b(bascul|transform|convert|chang|fais|faire|mets|met|passe|cree|creer|prepare|preparer)\w*\b.*\bmessage\b|^(en )?message$/.test(sansA(t)) && !/\?$/.test(t.trim());
+const veutPain = (t: string) => /\bpain (du jour|quotidien|de vie)\b/.test(sansA(t)) && /\b(bascul|transform|convert|fais|faire|cree|creer|ecri|prepare|envoy|pour (lui|elle))/.test(sansA(t));
 /** Ce que l'app connaît déjà (mots hébreux, Strong, dictionnaire, questions, histoires, fiches, livres). */
 type Trouve = { type: string; id: string; titre: string; sous?: string; texte?: string };
 const sansAcc = (x: string) => (x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -83,6 +99,10 @@ export default function Assistant() {
   const [histQ, setHistQ] = useState('');
   const [histTheme, setHistTheme] = useState<string | null>(null);
   const cleRef = useRef<string>('');
+  const [transfo, setTransfo] = useState<null | 'pain'>(null);
+  const [prenom, setPrenom] = useState('');
+  const [enTransfo, setEnTransfo] = useState<'' | 'message' | 'pain'>('');
+  const [image, setImage] = useState<Pain | null>(null);
   const etude = useRef<Promise<StudyList> | null>(null);
   const bas = useRef<HTMLDivElement>(null);
   const champ = useRef<HTMLTextAreaElement>(null);
@@ -90,7 +110,7 @@ export default function Assistant() {
   // La discussion en cours survit à un changement de page.
   useEffect(() => {
     setMonte(true);
-    try { const s = JSON.parse(sessionStorage.getItem(CLE) ?? 'null'); if (s?.fil) { setFil(s.fil.filter((m: Msg) => m.r || m.err || m.local)); setDiscId(s.id ?? null); discRef.current = s.id ?? null; cleRef.current = s.cle ?? ''; } } catch {}
+    try { const s = JSON.parse(sessionStorage.getItem(CLE) ?? 'null'); if (s?.fil) { setFil(s.fil.filter((m: Msg) => m.r || m.err || m.local || m.pain)); setDiscId(s.id ?? null); discRef.current = s.id ?? null; cleRef.current = s.cle ?? ''; } } catch {}
     setHist(lireHist());
     const ouvrir = (ev: Event) => {
       setOuvert(true);
@@ -100,7 +120,7 @@ export default function Assistant() {
     window.addEventListener('pq-assistant', ouvrir);
     return () => window.removeEventListener('pq-assistant', ouvrir);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { try { sessionStorage.setItem(CLE, JSON.stringify({ fil: fil.filter(m => m.r || m.err || m.local), id: discId, cle: cleRef.current })); } catch {} }, [fil, discId]);
+  useEffect(() => { try { sessionStorage.setItem(CLE, JSON.stringify({ fil: fil.filter(m => m.r || m.err || m.local || m.pain), id: discId, cle: cleRef.current })); } catch {} }, [fil, discId]);
 
   // Chaque discussion répondue entre dans l'historique (sur ce téléphone).
   useEffect(() => {
@@ -139,6 +159,53 @@ export default function Assistant() {
     })();
     return () => { fini = true; };
   }, [vue]);
+
+  const filPourIA = () => filRef.current.filter(m => m.r).map(m => ({
+    q: m.q, a: [m.r!.reponse, ...m.r!.versets.map(v => `${v.ref} : « ${v.texte} »`)].join('\n')
+  }));
+
+  /** La discussion → l'onglet Message, prérempli (thème, public, passages, premières idées). */
+  async function enMessage() {
+    if (enTransfo) return;
+    setEnTransfo('message'); setTransfo(null);
+    try {
+      const r = await aiFetch('/api/assistant/transformer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'message', fil: filPourIA() }) });
+      const j = await r.json().catch(() => ({}));
+      if (j?.needKey) { setBesoinCle(true); return; }
+      if (!r.ok || !j.theme) { setFil(f => [...f, { q: 'Préparer un message', err: j?.error ?? 'La préparation a échoué. Réessaie.' }]); return; }
+      const refs = (j.passages ?? []).map((x: string) => passageDe(x)).filter(Boolean);
+      const etat = {
+        phase: refs.length ? 'atelier' : 'theme', theme: j.theme, passages: null, refs, lu: false,
+        n: { observer: '', profondeur: '', echos: '', idee: j.idee ?? '', constat: j.constat ?? '', eclairage: j.eclairage ?? '', esperance: j.esperance ?? '', illustration: '' },
+        public: j.public ?? '', res: null, t: Date.now(), duree: 10
+      };
+      try {
+        const avant = localStorage.getItem('pq-atelier'); if (avant) localStorage.setItem('pq-atelier-avant', avant);
+        localStorage.setItem('pq-atelier', JSON.stringify(etat));
+        localStorage.setItem('pq-msg-mode', 'partager');
+      } catch {}
+      await Promise.race([putRemote('atelier', JSON.stringify(etat)), new Promise(ok => setTimeout(ok, 2500))]);
+      setOuvert(false);
+      location.href = '/lire?tab=atelier';
+    } catch { setFil(f => [...f, { q: 'Préparer un message', err: 'Pas de connexion ? Réessaie dans un instant.' }]); }
+    finally { setEnTransfo(''); }
+  }
+
+  /** La discussion → un pain du jour personnalisé pour la personne, prêt à envoyer. */
+  async function enPain() {
+    if (enTransfo) return;
+    setEnTransfo('pain');
+    const p = prenom.trim();
+    try {
+      const r = await aiFetch('/api/assistant/transformer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'pain', fil: filPourIA(), prenom: p }) });
+      const j = await r.json().catch(() => ({}));
+      if (j?.needKey) { setBesoinCle(true); return; }
+      if (!r.ok || !j.message) { setFil(f => [...f, { q: 'Un pain du jour pour quelqu’un', err: j?.error ?? 'L’écriture a échoué. Réessaie.' }]); return; }
+      setFil(f => [...f, { q: p ? `Un pain du jour pour ${p}` : 'Un pain du jour pour cette personne', pain: { titre: j.titre, verset: j.verset, message: j.message, priere: j.priere, pas: j.pas, prenom: p } }]);
+      setTransfo(null);
+    } catch { setFil(f => [...f, { q: 'Un pain du jour pour quelqu’un', err: 'Pas de connexion ? Réessaie dans un instant.' }]); }
+    finally { setEnTransfo(''); }
+  }
 
   const reprendre = (h: Hist) => {
     setFil(h.fil.map(x => ({ q: x.q, r: x.r })));
@@ -235,6 +302,10 @@ export default function Assistant() {
   async function envoyer(question?: string) {
     const texte = (question ?? q).trim();
     if (!texte || enCours) return;
+    if (filRef.current.some(m => m.r)) {
+      if (veutPain(texte)) { setQ(''); setTrouve(null); setTransfo('pain'); return; }
+      if (veutMessage(texte)) { setQ(''); setTrouve(null); enMessage(); return; }
+    }
     setQ(''); setTrouve(null); setBesoinCle(false); setEnCours(true); setVue('fil');
     const historique = filRef.current.filter(m => m.r).slice(-6).map(m => ({ q: m.q, a: m.r!.reponse }));
     setFil(f => [...f, { q: texte, attente: true }]);
@@ -366,6 +437,44 @@ export default function Assistant() {
                     ))}
                   </div>
                 )}
+                {m.pain && (
+                  <div className="ex-rep asst-rep asst-pain">
+                    <p className="ex-dejarep">Pain du jour personnalisé</p>
+                    <h4 className="asst-pain-t">{m.pain.titre}</h4>
+                    {m.pain.verset && <blockquote className="asst-pain-v">« {m.pain.verset.texte} »<cite>{m.pain.verset.ref}</cite></blockquote>}
+                    {m.pain.message.split(/\n+/).filter(Boolean).map((p, k) => <p key={k}>{p}</p>)}
+                    <p className="asst-pain-k">Une prière pour toi</p>
+                    <p className="asst-pain-pr">{m.pain.priere}</p>
+                    {m.pain.pas && <p className="asst-pain-pas"><b>Pour aujourd’hui :</b> {m.pain.pas}</p>}
+                    <div className="asst-local-b">
+                      {m.pain.verset && <button className="asst-mini on" onClick={() => setImage(m.pain!)}>Partager (image + texte)</button>}
+                      <button className="asst-mini" onClick={() => { const nav: any = navigator; const t = textePain(m.pain!); if (nav.share) nav.share({ text: t }).catch(() => {}); else navigator.clipboard?.writeText(t).catch(() => {}); }}>Envoyer le texte</button>
+                      <button className="asst-mini" onClick={() => navigator.clipboard?.writeText(textePain(m.pain!)).catch(() => {})}>Copier</button>
+                      <button className="asst-mini" onClick={() => { setPrenom(m.pain!.prenom ?? ''); setTransfo('pain'); }} disabled={!!enTransfo}>Réécrire</button>
+                    </div>
+                  </div>
+                )}
+                {i === fil.length - 1 && !enCours && fil.some(x => x.r) && (m.r || m.pain) && (
+                  <div className="asst-transfo">
+                    {transfo !== 'pain' ? (
+                      <>
+                        <span className="asst-transfo-k">Faire de cette discussion :</span>
+                        <button className="asst-mini" onClick={enMessage} disabled={!!enTransfo}>{enTransfo === 'message' ? 'Préparation du message…' : 'Un message ›'}</button>
+                        <button className="asst-mini" onClick={() => setTransfo('pain')} disabled={!!enTransfo}>Un pain du jour pour quelqu’un ›</button>
+                      </>
+                    ) : (
+                      <div className="asst-transfo-f">
+                        <span className="asst-transfo-k">Un pain du jour personnalisé, à envoyer à la personne</span>
+                        <input className="field" value={prenom} onChange={e => setPrenom(e.target.value)} placeholder="Son prénom (facultatif)" data-nomic=""
+                               onKeyDown={e => { if (e.key === 'Enter') enPain(); }} />
+                        <div className="asst-local-b">
+                          <button className="asst-mini on" onClick={enPain} disabled={!!enTransfo}>{enTransfo === 'pain' ? 'Écriture…' : 'Écrire le pain du jour'}</button>
+                          <button className="asst-mini" onClick={() => setTransfo(null)} disabled={!!enTransfo}>Annuler</button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
                 {i === fil.length - 1 && m.r?.suites?.length ? (
                   <div className="asst-suites">{m.r.suites.map(s => <button key={s} className="chip" onClick={() => envoyer(s)} disabled={enCours}>{s}</button>)}</div>
                 ) : null}
@@ -409,6 +518,7 @@ export default function Assistant() {
         </div>,
         document.body
       )}
+      {image?.verset && <div className="asst-img"><VerseImage text={image.verset.texte} refLabel={image.verset.ref} message={textePain(image)} onClose={() => setImage(null)} /></div>}
       {strong && <div className="asst-strong"><StrongModal code={strong} onClose={() => setStrong(null)} /></div>}
     </>
   );
