@@ -37,8 +37,10 @@ function motsCles(q: string): string[] {
     if (n.length < 3 || VIDES.has(n)) continue;
     const syn = SYNONYMES.find(([re]) => re.test(n));
     for (const x of syn ? [m, ...syn[1]] : [m]) if (!out.some(o => sansAcc(o) === sansAcc(x))) out.push(x);
+    // « shéma » doit aussi trouver « Shema » : on cherche aussi le mot sans accents.
+    if (n !== m.toLowerCase() && !out.some(o => o === n)) out.push(n);
   }
-  return out.slice(0, 6);
+  return out.slice(0, 8);
 }
 
 const propre = (x: string) => x.replace(/[%_,()*.:"\\]/g, ' ').trim();

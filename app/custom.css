@@ -1209,3 +1209,17 @@ html.asst-on .tab-ai-rond{transform:scale(.96)}
 @keyframes gl-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 .asst-hist-i b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .asst-hist-aide{font-size:12.5px;color:var(--ink-3);margin:-4px 2px 0;text-align:center}
+
+/* Assistant : en-tête qui ne s'écrase plus ; « Dans l'app » sur une seule ligne */
+.asst-titre small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asst-titre b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asst-trouve{max-height:none!important;overflow:visible!important;display:flex;align-items:center;gap:8px;padding:7px 0 7px 12px!important}
+.asst-trouve .asst-trouve-k{flex:0 0 auto;padding:0!important;font-size:10.5px;writing-mode:horizontal-tb;max-width:44px;line-height:1.2}
+.asst-trouve-l{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-right:12px;flex:1;min-width:0}
+.asst-trouve-l::-webkit-scrollbar{display:none}
+.asst-tr{flex:0 0 auto;display:flex;align-items:center;gap:7px;max-width:230px;border:1px solid var(--line);background:var(--surface-2,var(--surface));
+ color:var(--ink);border-radius:999px;padding:4px 12px 4px 4px;font:inherit;text-align:left;cursor:pointer}
+.asst-tr .asst-tic{width:26px;height:26px;font-size:12.5px}
+.asst-tr-t{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.asst-tr-t b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asst-tr-t small{font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

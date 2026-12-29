@@ -93,7 +93,31 @@ export default function MicPartout() {
 
   useEffect(() => () => { try { rec.current?.stop(); } catch {} }, []);
 
-  function arreter() { try { rec.current?.stop(); } catch {} setEcoute(null); }
+  // Le micro se coupe tout seul : question envoyée, champ vidé, 2,5 s de silence, ou 1 minute.
+  const silence = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const plafond = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    const stop = () => { if (ecouteRef.current) arreter(); };
+    window.addEventListener('pq-mic-stop', stop);
+    return () => window.removeEventListener('pq-mic-stop', stop);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!ecoute) return;
+    let avaitTexte = false;
+    const id = setInterval(() => {
+      if (!ecoute.isConnected) { arreter(); return; }
+      if (ecoute.value.trim()) avaitTexte = true;
+      else if (avaitTexte) arreter(); // le texte est parti (question envoyée)
+    }, 300);
+    return () => clearInterval(id);
+  }, [ecoute]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function arreter() {
+    if (silence.current) clearTimeout(silence.current);
+    if (plafond.current) clearTimeout(plafond.current);
+    try { rec.current?.stop(); } catch {}
+    setEcoute(null);
+  }
 
   function dicter(el: Champ) {
     if (ecouteRef.current) { const meme = ecouteRef.current === el; arreter(); if (meme) return; }
@@ -105,6 +129,8 @@ export default function MicPartout() {
     const base = avant.trim() ? avant.trimEnd() + ' ' : '';
     let finals = '';
     r.onresult = (ev: any) => {
+      if (silence.current) clearTimeout(silence.current);
+      silence.current = setTimeout(arreter, 2500);
       let interim = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const t = ev.results[i][0].transcript;
@@ -116,8 +142,13 @@ export default function MicPartout() {
       setEcoute(null);
       if (er?.error === 'not-allowed' || er?.error === 'service-not-allowed') { setMsg({ el, t: 'Autorise le micro pour ce site, puis réessaie.' }); setTimeout(() => setMsg(null), 4000); }
     };
-    r.onend = () => setEcoute(c => (c === el ? null : c));
-    try { r.start(); rec.current = r; setEcoute(el); setMsg(null); }
+    r.onend = () => { if (silence.current) clearTimeout(silence.current); if (plafond.current) clearTimeout(plafond.current); setEcoute(c => (c === el ? null : c)); };
+    try {
+      r.start(); rec.current = r; setEcoute(el); setMsg(null);
+      // Rien entendu du tout : on coupe au bout de 8 s ; et jamais plus d'une minute.
+      silence.current = setTimeout(arreter, 8000);
+      plafond.current = setTimeout(arreter, 60000);
+    }
     catch { setMsg({ el, t: 'La dictée n’a pas pu démarrer : touche le micro de ton clavier.' }); setTimeout(() => setMsg(null), 4000); }
   }
 
@@ -126,7 +157,7 @@ export default function MicPartout() {
     <>
       {places.map((p, i) => {
         const on = ecoute === p.el;
-        const bulle = on ? 'J’écoute… touche le micro pour finir' : msg?.el === p.el ? msg.t : '';
+        const bulle = on ? 'J’écoute… (je m’arrête quand tu te tais)' : msg?.el === p.el ? msg.t : '';
         return (
           <Fragment key={i}>
             <button type="button" className={`mic-partout${on ? ' on' : ''}`} style={{ top: p.top, left: p.left }}

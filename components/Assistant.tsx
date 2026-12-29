@@ -333,6 +333,7 @@ export default function Assistant() {
       if (veutPain(texte)) { setQ(''); setTrouve(null); setTransfo('pain'); return; }
       if (veutMessage(texte)) { setQ(''); setTrouve(null); enMessage(); return; }
     }
+    window.dispatchEvent(new CustomEvent('pq-mic-stop'));
     setQ(''); setTrouve(null); setBesoinCle(false); setEnCours(true); setVue('fil');
     const historique = filRef.current.filter(m => m.r).slice(-6).map(m => ({ q: m.q, a: m.r!.reponse }));
     setFil(f => [...f, { q: texte, attente: true }]);
@@ -362,8 +363,14 @@ export default function Assistant() {
              style={zone ? { top: zone.top, height: zone.h, bottom: 'auto' } : undefined}>
           <div className="asst-tete">
             <span className="asst-ic"><AiIcon size={21} /></span>
-            <div className="asst-titre"><b>{vue === 'hist' ? 'Mes discussions' : 'Assistant'}</b><small>{vue === 'hist' ? 'Rangées par thème · touche pour reprendre' : 'Cherche dans l’app, puis demande à l’IA'}</small></div>
-            {vue === 'fil' && fil.length > 0 && <button className="asst-lien" onClick={nouvelle} disabled={enCours}>Nouvelle</button>}
+            <div className="asst-titre"><b>{vue === 'hist' ? 'Mes discussions' : 'Assistant'}</b><small>{vue === 'hist' ? 'Rangées par thème' : 'L’app d’abord, puis l’IA'}</small></div>
+            {vue === 'fil' && fil.length > 0 && (
+              <button className="asst-hist-b" onClick={nouvelle} disabled={enCours} aria-label="Nouvelle discussion" title="Nouvelle discussion">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 20h8" /><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />
+                </svg>
+              </button>
+            )}
             <button className={`asst-hist-b${vue === 'hist' ? ' on' : ''}`} onClick={() => { setVue(v => (v === 'hist' ? 'fil' : 'hist')); setHistQ(''); setHistTheme(null); }}
                     aria-label={vue === 'hist' ? 'Revenir à la discussion' : 'Mes discussions passées'} aria-pressed={vue === 'hist'}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -516,27 +523,24 @@ export default function Assistant() {
             <div ref={bas} />
           </div>}
 
-          {trouve && trouve.q === q.trim() && !enCours && (
+          {/* Ce que l'app connaît déjà : une seule ligne qui défile, pour garder la discussion visible. */}
+          {trouve && trouve.q === q.trim() && !enCours && (trouve.items.length > 0 || (trouve.mots.length > 0 && trouve.mots.length <= 3)) && (
             <div className="asst-trouve" onMouseDown={e => e.preventDefault()}>
-              {trouve.items.length > 0 && <div className="asst-trouve-k">Dans l’app</div>}
-              {trouve.items.map(x => (
-                <button key={`${x.type}-${x.id}`} className="ss-item" onClick={() => ouvrirTrouve(x)}>
-                  <span className={`ss-ic asst-tic t-${x.type}`} aria-hidden="true">{IC[x.type] ?? '·'}</span>
-                  <span className="ss-txt"><b>{x.titre}</b>{x.sous && <small>{x.sous}</small>}</span>
-                  <span className="ss-go" aria-hidden="true">›</span>
-                </button>
-              ))}
-              {trouve.mots.length > 0 && trouve.mots.length <= 3 && (
-                <button className="ss-item" onClick={() => aller(`/lire?tab=recherche&go=1&q=${encodeURIComponent(trouve.mots[0])}`)}>
-                  <span className="ss-ic asst-tic" aria-hidden="true">⌕</span>
-                  <span className="ss-txt"><b>Chercher « {trouve.mots[0]} » dans la Bible</b><small>Tous les versets qui contiennent ce mot</small></span>
-                </button>
-              )}
-              <button className="ss-item asst-trouve-ia" onClick={() => envoyer()}>
-                <span className="ss-ic asst-tic"><AiIcon size={17} /></span>
-                <span className="ss-txt"><b>Demander à l’IA</b><small>Une réponse avec les versets</small></span>
-                <span className="ss-go" aria-hidden="true">↑</span>
-              </button>
+              <span className="asst-trouve-k">Dans l’app</span>
+              <div className="asst-trouve-l">
+                {trouve.items.map(x => (
+                  <button key={`${x.type}-${x.id}`} className="asst-tr" onClick={() => ouvrirTrouve(x)} title={x.sous}>
+                    <span className={`asst-tic t-${x.type}`} aria-hidden="true">{IC[x.type] ?? '·'}</span>
+                    <span className="asst-tr-t"><b>{x.titre}</b>{x.sous && <small>{x.sous}</small>}</span>
+                  </button>
+                ))}
+                {trouve.mots.length > 0 && trouve.mots.length <= 3 && (
+                  <button className="asst-tr" onClick={() => aller(`/lire?tab=recherche&go=1&q=${encodeURIComponent(trouve.mots[0])}`)}>
+                    <span className="asst-tic" aria-hidden="true">⌕</span>
+                    <span className="asst-tr-t"><b>« {trouve.mots[0]} »</b><small>dans toute la Bible</small></span>
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
