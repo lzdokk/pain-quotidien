@@ -1183,3 +1183,8 @@ html.asst-on .tab-ai-rond{transform:scale(.96)}
 .asst-pain .asst-pain-pr{font-style:italic}
 .asst-pain .asst-pain-pas{margin-top:8px!important}
 .asst-img .vi-ov{z-index:960!important}
+.pv-suite{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.pv-suite summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14.5px;list-style:none}
+.pv-suite summary::-webkit-details-marker{display:none}
+.pv-suite summary::after{content:' ›'}
+.pv-suite[open] summary::after{content:' ⌄'}

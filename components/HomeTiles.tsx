@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import { sagesseDuJour, portionsDe } from '@/lib/sagesse';
 import { useEffect, useState } from 'react';
 import { useIsAdmin } from '@/lib/useUser';
 
@@ -17,14 +16,12 @@ const I: Record<string, JSX.Element> = {
 
 export default function HomeTiles({ theme }: { theme: string | null }) {
   const isAdmin = useIsAdmin(); // le Cursus n'est visible que du responsable
-  // La sagesse du jour : un jour les Proverbes, le lendemain un Psaume.
+  // La sagesse du jour : le chapitre des Proverbes du jour du mois.
   const [sg, setSg] = useState<string | null>(null);
   useEffect(() => {
     const d = new Date(Date.now() - 3 * 3600_000); // le jour bascule à 3 h, heure de Paris
     const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d);
-    const s = sagesseDuJour(iso);
-    if (s.type === 'proverbes') setSg(`Proverbes ${s.ch}`);
-    else { const p = portionsDe(19)[s.i]; setSg(p ? `Psaume ${p.c}` : 'Un psaume'); }
+    setSg(`Proverbes ${Number(iso.split('-')[2])}`);
   }, []);
 
   const tiles = [

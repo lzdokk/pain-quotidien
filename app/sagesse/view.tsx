@@ -72,13 +72,20 @@ export default async function SagesseView({ chapter, duJour = false }: { chapter
                 <p>{key[1]}<br /><span className="ref-inline">Proverbes {ch}.{key[0]}</span></p>
               </div>
             )}
-            {(f.meditation as string[]).map((p, i) =>
-              <p key={i} className={i === 0 ? 'lead' : ''} dangerouslySetInnerHTML={{ __html: rich(p) }} />)}
+            {/* Court : le cœur en un paragraphe ; le reste seulement si on veut aller plus loin. */}
+            {(f.meditation as string[]).slice(0, 1).map((p, i) =>
+              <p key={i} className="lead" dangerouslySetInnerHTML={{ __html: rich(p) }} />)}
             {f.retenir && (
               <div className="pv-retenir">
                 <span>À garder aujourd&rsquo;hui</span>
                 <b dangerouslySetInnerHTML={{ __html: rich(f.retenir) }} />
               </div>
+            )}
+            {(f.meditation as string[]).length > 1 && (
+              <details className="pv-suite">
+                <summary>Aller plus loin</summary>
+                {(f.meditation as string[]).slice(1).map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: rich(p) }} />)}
+              </details>
             )}
           </div>
         )}

@@ -1,13 +1,12 @@
 import SagesseView from './view';
-import { PortionVue } from './portion';
 import { contentDate } from '@/lib/date';
-import { sagesseDuJour } from '@/lib/sagesse';
 
-export const metadata = { title: 'Sagesse du jour' };
+export const metadata = { title: 'Sagesse du jour · Proverbes' };
 export const revalidate = 3600; // rafraîchi aussi à la publication du jour (cron daily)
 
-/** Un seul texte par jour : un jour les Proverbes, le lendemain un Psaume. */
+/** La sagesse du jour : un chapitre des Proverbes chaque jour. */
 export default function Sagesse() {
-  const s = sagesseDuJour(contentDate());
-  return s.type === 'proverbes' ? <SagesseView chapter={s.ch} duJour /> : <PortionVue slug="psaumes" i={s.i} duJour />;
+  // Chaque jour, le chapitre des Proverbes du jour du mois (31 chapitres, 31 jours).
+  const jour = Number(contentDate().split('-')[2]);
+  return <SagesseView chapter={jour} duJour />;
 }
