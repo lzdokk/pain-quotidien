@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Glisser from './Glisser';
 import { listerMessages, supprimerMessage, rouvrirMessage, type MessageArchive } from '@/lib/message-archive';
 import { exporterPdf, exporterWord, type ModeMsg } from '@/lib/message-export';
 
@@ -31,8 +32,8 @@ export default function MesMessages({ onCount }: { onCount?: (n: number) => void
     if (brouillon && !confirm('Ton message en cours (pas encore rédigé) sera remplacé. Continuer ?')) return;
     rouvrirMessage(a);
   };
-  const supprimer = (a: MessageArchive) => {
-    if (!confirm(`Supprimer « ${a.titre} » de mes messages ?`)) return;
+  const supprimer = (a: MessageArchive, demander = true) => {
+    if (demander && !confirm(`Supprimer « ${a.titre} » de mes messages ?`)) return;
     supprimerMessage(a.id);
     setL(x => { const y = (x ?? []).filter(z => z.id !== a.id); onCount?.(y.length); return y; });
   };
@@ -52,7 +53,8 @@ export default function MesMessages({ onCount }: { onCount?: (n: number) => void
           const m = a.etat?.res?.message;
           const open = ouvert === a.id;
           return (
-            <div key={a.id} className={`mm${open ? ' open' : ''}`}>
+            <Glisser key={a.id} className="gl-carte" quoi="Message supprimé" onSupprimer={() => supprimer(a, false)}>
+            <div className={`mm${open ? ' open' : ''}`}>
               <button className="mm-h" onClick={() => setOuvert(open ? null : a.id)} aria-expanded={open}>
                 <span className="mm-t"><b>{a.titre}</b>
                   <small>{[fdate(a.t), a.public, a.duree ? `${a.duree} min` : ''].filter(Boolean).join(' · ')}</small></span>
@@ -78,6 +80,7 @@ export default function MesMessages({ onCount }: { onCount?: (n: number) => void
                 </div>
               )}
             </div>
+            </Glisser>
           );
         })}
       </div>

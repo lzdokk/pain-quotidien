@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import Glisser from './Glisser';
 import { supabase } from '@/lib/supabase/client';
 import SurlignesView from './SurlignesView';
 import R from '@/components/R';
@@ -145,7 +146,11 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
                 {search ? 'Aucune note ne correspond à cette recherche.' : 'Rien pour l’instant. Ouvre la Bible et note ce qui te parle.'}
               </p>
             ) : filtered.map((n: any) => (
-              <div className="entry" key={n.id}>
+              <Glisser key={n.id} quoi="Note supprimée" onSupprimer={async () => {
+                await supabase.from('notes').delete().eq('id', n.id);
+                setMyNotes((l: any[]) => l.filter(x => x.id !== n.id));
+              }}>
+              <div className="entry">
                 <div className="eref">{n.reference}</div>
                 <div className="etext">{n.verse_text}</div>
                 <div className="enote">{<R t={n.body} />}</div>
@@ -154,6 +159,7 @@ export default function Profile({ user, profile, plan, notes, highlights, conver
                   setMyNotes((l: any[]) => l.filter(x => x.id !== n.id));
                 }}>Supprimer</button>
               </div>
+              </Glisser>
             ))}
           </div>
         </Volet>

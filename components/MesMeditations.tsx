@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import Glisser from './Glisser';
 import { ouvrirMediterVerset } from './MediterVerset';
 import { toutesMesMeditations, chercher, dateFr, supprimerMeditation, modifierChapitre, type Meditation } from '@/lib/mes-meditations';
 import { rich } from '@/lib/rich';
@@ -18,8 +19,8 @@ export default function MesMeditations() {
   const [open, setOpen] = useState<string | null>(null);
   // Retouche d'une méditation de chapitre : réponses + prière
   const [edit, setEdit] = useState<{ id: string; rep: Array<[string, string]>; priere: string } | null>(null);
-  const supprimer = async (m: Meditation) => {
-    if (!confirm(`Supprimer « ${m.titre.replace(/<[^>]+>/g, '')} » de mes méditations ? Elle sera effacée de ce téléphone et de ton compte.`)) return;
+  const supprimer = async (m: Meditation, demander = true) => {
+    if (demander && !confirm(`Supprimer « ${m.titre.replace(/<[^>]+>/g, '')} » de mes méditations ? Elle sera effacée de ce téléphone et de ton compte.`)) return;
     await supprimerMeditation(m);
     setList(l => (l ?? []).filter(x => x.id !== m.id)); setOpen(null);
   };
@@ -61,7 +62,8 @@ export default function MesMeditations() {
           const on = open === m.id;
           const d = m.date ? dateFr(m.date) : new Date(m.t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
           return (
-            <article key={m.id} data-med={m.id} className={`card mm-it${on ? ' open' : ''}`}>
+            <Glisser key={m.id} className="gl-carte" quoi="Méditation supprimée" onSupprimer={() => supprimer(m, false)}>
+            <article data-med={m.id} className={`card mm-it${on ? ' open' : ''}`}>
               <button className="mm-head" onClick={() => setOpen(on ? null : m.id)} aria-expanded={on}>
                 <span className="mm-k">{m.kind === 'jour' ? 'Ma méditation du jour' : m.kind === 'verset' ? 'Méditer un verset' : 'Méditer le chapitre'} · {d}</span>
                 <span className="mm-t" dangerouslySetInnerHTML={{ __html: joli(m.titre) }} />
@@ -122,6 +124,7 @@ export default function MesMeditations() {
                 </div>
               )}
             </article>
+            </Glisser>
           );
         })}
       </div>

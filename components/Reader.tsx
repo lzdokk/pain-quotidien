@@ -1,5 +1,6 @@
 'use client';
 import BookLoader from './BookLoader';
+import Glisser from './Glisser';
 import { parseShortRef } from '@/lib/refs';
 import { useUser } from '@/lib/useUser';
 import { Fragment, useCallback, useEffect, useMemo, useState, useRef } from 'react';
@@ -1100,7 +1101,11 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
         {myNotes.length === 0 && Object.keys(hl).length === 0 ? (
           <p className="empty">Rien pour l&rsquo;instant. Ouvrez un chapitre, touchez un verset, choisissez une couleur ou ecrivez une note. Tout se retrouve ici.</p>
         ) : myNotes.map(n => (
-          <div className="entry" key={n.id}>
+          <Glisser key={n.id} quoi="Note supprimée" onSupprimer={async () => {
+            await supabase.from('notes').delete().eq('id', n.id);
+            setMyNotes(l => l.filter(x => x.id !== n.id));
+          }}>
+          <div className="entry">
             <div className="eref">{n.reference}</div>
             <div className="etext">{n.verse_text}</div>
             <div className="enote">{<R t={n.body} />}</div>
@@ -1109,6 +1114,7 @@ export default function Reader({ books: booksIn, translations, plans, steps, pla
               setMyNotes(l => l.filter(x => x.id !== n.id));
             }}>Supprimer</button>
           </div>
+          </Glisser>
         ))}
       </div>
 

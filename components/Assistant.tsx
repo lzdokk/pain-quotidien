@@ -5,6 +5,7 @@ import { aiFetch } from '@/lib/ai-key';
 import { rich } from '@/lib/rich';
 import NeedKey from './NeedKey';
 import AiIcon from './AiIcon';
+import Glisser from './Glisser';
 import { supabase } from '@/lib/supabase/client';
 import StrongModal from './StrongModal';
 import VerseImage from './VerseImage';
@@ -55,6 +56,8 @@ const CLE = 'pq-assistant-fil';
 
 /* ── HISTORIQUE : mes discussions, rangées par thème ─────────────────────────── */
 const CLE_HIST = 'pq-asst-hist';
+/** Après 2 h sans échange, l'assistant repart sur une nouvelle discussion (l'ancienne reste dans l'historique). */
+const PAUSE_MAX = 2 * 3600_000;
 type Hist = { k: string; id: number | null; at: string; fil: Array<{ q: string; r: NonNullable<Msg['r']> }> };
 const lireHist = (): Hist[] => { try { return JSON.parse(localStorage.getItem(CLE_HIST) ?? '[]'); } catch { return []; } };
 const nouvelleCle = () => `l${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -99,6 +102,7 @@ export default function Assistant() {
   const [histQ, setHistQ] = useState('');
   const [histTheme, setHistTheme] = useState<string | null>(null);
   const cleRef = useRef<string>('');
+  const activite = useRef<number>(0);
   const [transfo, setTransfo] = useState<null | 'pain'>(null);
   const [prenom, setPrenom] = useState('');
   const [enTransfo, setEnTransfo] = useState<'' | 'message' | 'pain'>('');
@@ -110,7 +114,7 @@ export default function Assistant() {
   // La discussion en cours survit à un changement de page.
   useEffect(() => {
     setMonte(true);
-    try { const s = JSON.parse(sessionStorage.getItem(CLE) ?? 'null'); if (s?.fil) { setFil(s.fil.filter((m: Msg) => m.r || m.err || m.local || m.pain)); setDiscId(s.id ?? null); discRef.current = s.id ?? null; cleRef.current = s.cle ?? ''; } } catch {}
+    try { const s = JSON.parse(sessionStorage.getItem(CLE) ?? 'null'); if (s?.fil && Date.now() - (s.at ?? 0) < PAUSE_MAX) { activite.current = s.at; setFil(s.fil.filter((m: Msg) => m.r || m.err || m.local || m.pain)); setDiscId(s.id ?? null); discRef.current = s.id ?? null; cleRef.current = s.cle ?? ''; } } catch {}
     setHist(lireHist());
     const ouvrir = (ev: Event) => {
       setOuvert(true);
@@ -120,7 +124,14 @@ export default function Assistant() {
     window.addEventListener('pq-assistant', ouvrir);
     return () => window.removeEventListener('pq-assistant', ouvrir);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { try { sessionStorage.setItem(CLE, JSON.stringify({ fil: fil.filter(m => m.r || m.err || m.local || m.pain), id: discId, cle: cleRef.current })); } catch {} }, [fil, discId]);
+  useEffect(() => {
+    if (fil.length) activite.current = Date.now();
+    try { sessionStorage.setItem(CLE, JSON.stringify({ fil: fil.filter(m => m.r || m.err || m.local || m.pain), id: discId, cle: cleRef.current, at: activite.current })); } catch {}
+  }, [fil, discId]);
+  // On rouvre l'assistant longtemps après : nouvelle discussion (l'ancienne est dans l'historique).
+  useEffect(() => {
+    if (ouvert && filRef.current.length && !enCours && Date.now() - activite.current > PAUSE_MAX) nouvelle();
+  }, [ouvert]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Chaque discussion répondue entre dans l'historique (sur ce téléphone).
   useEffect(() => {
@@ -207,6 +218,15 @@ export default function Assistant() {
     finally { setEnTransfo(''); }
   }
 
+  /** Effacer une discussion de l'historique (et du compte si elle y est gardée). */
+  const effacer = async (h: Hist) => {
+    const reste = lireHist().filter(x => x.k !== h.k && !(h.id && x.id === h.id));
+    try { localStorage.setItem(CLE_HIST, JSON.stringify(reste)); } catch {}
+    setHist(l => l.filter(x => x.k !== h.k && !(h.id && x.id === h.id)));
+    if (cleRef.current === h.k || (h.id && discRef.current === h.id)) nouvelle();
+    if (h.id) { try { await supabase.from('conversations').delete().eq('id', h.id); } catch {} }
+  };
+
   const reprendre = (h: Hist) => {
     setFil(h.fil.map(x => ({ q: x.q, r: x.r })));
     setDiscId(h.id); discRef.current = h.id; cleRef.current = h.k.startsWith('s') ? nouvelleCle() : h.k;
@@ -227,14 +247,21 @@ export default function Assistant() {
       const actif = document.activeElement === champ.current;
       setZone(vv && actif ? { top: Math.max(0, Math.round(vv.offsetTop)), h: Math.round(vv.height) } : null);
     };
-    const tard = () => [120, 350, 700].forEach(ms => setTimeout(() => { maj(); bas.current?.scrollIntoView({ block: 'end' }); }, ms));
+    const tard = () => [120, 350, 700].forEach(ms => setTimeout(() => { maj(); if (filRef.current.length) bas.current?.scrollIntoView({ block: 'end' }); }, ms));
     const f = champ.current;
     f?.addEventListener('focus', tard); f?.addEventListener('blur', () => setTimeout(maj, 150));
     vv?.addEventListener('resize', maj); vv?.addEventListener('scroll', maj);
     return () => { f?.removeEventListener('focus', tard); vv?.removeEventListener('resize', maj); vv?.removeEventListener('scroll', maj); };
   }, [ouvert]);
 
-  useEffect(() => { if (ouvert) requestAnimationFrame(() => bas.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })); }, [fil, ouvert]);
+  useEffect(() => {
+    if (!ouvert) return;
+    // Discussion vide : on montre l'accueil depuis le haut ; sinon, la dernière réponse.
+    requestAnimationFrame(() => {
+      if (!fil.length) { const z = bas.current?.parentElement; if (z) z.scrollTop = 0; }
+      else bas.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    });
+  }, [fil, ouvert, vue]);
 
   // Pendant la frappe : d'abord ce que l'app contient déjà (sans IA).
   useEffect(() => {
@@ -365,6 +392,7 @@ export default function Assistant() {
                   </div>
                 )}
                 {!hist.length && <p className="asst-hist-vide">Pas encore de discussion. Tes questions à l’assistant viendront se ranger ici, par thème.</p>}
+                {hist.length > 0 && <p className="asst-hist-aide">Glisse une discussion vers la gauche pour la supprimer.</p>}
                 {hist.length > 0 && !trouves.length && <p className="asst-hist-vide">Rien trouvé pour « {histQ} ».</p>}
                 {vus.map(t => {
                   const l = trouves.filter(x => x.t === t);
@@ -373,10 +401,12 @@ export default function Assistant() {
                     <section key={t} className="asst-hist-g">
                       <h3>{t}</h3>
                       {l.map(({ h }) => (
-                        <button key={h.k} className="asst-hist-i" onClick={() => reprendre(h)}>
+                        <Glisser key={h.k} className="gl-hist" quoi="Discussion supprimée" onSupprimer={() => effacer(h)}>
+                        <button className="asst-hist-i" onClick={() => reprendre(h)}>
                           <b>{h.fil[0].q}</b>
                           <small>{quand(h.at)}{h.fil.length > 1 ? ` · ${h.fil.length} questions` : ''}{h.fil.length > 1 ? ` · dernière : ${h.fil[h.fil.length - 1].q.slice(0, 50)}${h.fil[h.fil.length - 1].q.length > 50 ? '…' : ''}` : ''}</small>
                         </button>
+                        </Glisser>
                       ))}
                     </section>
                   );
@@ -393,9 +423,11 @@ export default function Assistant() {
                   <div className="asst-recents">
                     <div className="asst-trouve-k">Mes dernières questions <button className="asst-lien" onClick={() => setVue('hist')}>Tout voir ›</button></div>
                     {hist.slice(0, 3).map(h => (
-                      <button key={h.k} className="asst-hist-i" onClick={() => reprendre(h)}>
-                        <b>{h.fil[0].q}</b><small>{themeDe(h)} · {quand(h.at)}</small>
-                      </button>
+                      <Glisser key={h.k} className="gl-hist" quoi="Discussion supprimée" onSupprimer={() => effacer(h)}>
+                        <button className="asst-hist-i" onClick={() => reprendre(h)}>
+                          <b>{h.fil[0].q}</b><small>{themeDe(h)} · {quand(h.at)}</small>
+                        </button>
+                      </Glisser>
                     ))}
                   </div>
                 )}
