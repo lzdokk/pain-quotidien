@@ -146,7 +146,12 @@ export default function MicPartout() {
     r.onresult = (ev: any) => {
       if (ecrit.current !== r) return;
       if (silence.current) clearTimeout(silence.current);
-      silence.current = setTimeout(arreter, 2500);
+      // Silence après avoir parlé : on coupe ; dans l'assistant, la question part toute seule.
+      silence.current = setTimeout(() => {
+        const envoi = !!el.closest('[data-dictee-envoi]') && el.value.trim().length > 1;
+        arreter();
+        if (envoi) setTimeout(() => el.dispatchEvent(new CustomEvent('dictee-finie', { bubbles: true })), 50);
+      }, 2200);
       let interim = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const t = ev.results[i][0].transcript;
@@ -173,7 +178,7 @@ export default function MicPartout() {
     <>
       {places.map((p, i) => {
         const on = ecoute === p.el;
-        const bulle = on ? 'J’écoute… (je m’arrête quand tu te tais)' : msg?.el === p.el ? msg.t : '';
+        const bulle = on ? (p.el.closest('[data-dictee-envoi]') ? 'J’écoute… j’envoie quand tu te tais' : 'J’écoute… (je m’arrête quand tu te tais)') : msg?.el === p.el ? msg.t : '';
         return (
           <Fragment key={i}>
             <button type="button" className={`mic-partout${on ? ' on' : ''}`} style={{ top: p.top, left: p.left }}
