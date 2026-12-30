@@ -53,6 +53,7 @@ export default function MicPartout() {
   const [monte, setMonte] = useState(false);
   const ecouteRef = useRef<Champ | null>(null); ecouteRef.current = ecoute;
   const rec = useRef<any>(null);
+  const ecrit = useRef<any>(null);   // la reconnaissance dont on écrit encore les mots
 
   // Toutes les zones de texte à l'écran reçoivent leur micro, en permanence.
   useEffect(() => {
@@ -115,12 +116,26 @@ export default function MicPartout() {
   function arreter() {
     if (silence.current) clearTimeout(silence.current);
     if (plafond.current) clearTimeout(plafond.current);
-    try { rec.current?.stop(); } catch {}
+    // On « débranche » la reconnaissance AVANT de l'arrêter : sinon ses derniers mots arrivent
+    // après l'envoi et réécrivent la question dans le champ qu'on vient de vider.
+    const r = rec.current; rec.current = null; ecrit.current = null;
+    if (r) { r.onresult = null; r.onerror = null; try { r.abort ? r.abort() : r.stop(); } catch {} }
     setEcoute(null);
   }
 
   function dicter(el: Champ) {
-    if (ecouteRef.current) { const meme = ecouteRef.current === el; arreter(); if (meme) return; }
+    if (ecouteRef.current) {
+      const meme = ecouteRef.current === el;
+      // Toucher le micro pour finir : on garde ce qui est dit, on arrête proprement.
+      if (meme) {
+        const r0 = rec.current; rec.current = null;
+        if (silence.current) clearTimeout(silence.current);
+        if (plafond.current) clearTimeout(plafond.current);
+        if (r0) { try { r0.stop(); } catch {} setTimeout(() => { if (ecrit.current === r0) ecrit.current = null; }, 800); }
+        setEcoute(null); return;
+      }
+      arreter();
+    }
     const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) { setMsg({ el, t: 'La dictée n’est pas proposée ici : touche le micro de ton clavier.' }); setTimeout(() => setMsg(null), 4000); return; }
     const r = new SR();
@@ -129,6 +144,7 @@ export default function MicPartout() {
     const base = avant.trim() ? avant.trimEnd() + ' ' : '';
     let finals = '';
     r.onresult = (ev: any) => {
+      if (ecrit.current !== r) return;
       if (silence.current) clearTimeout(silence.current);
       silence.current = setTimeout(arreter, 2500);
       let interim = '';
@@ -144,7 +160,7 @@ export default function MicPartout() {
     };
     r.onend = () => { if (silence.current) clearTimeout(silence.current); if (plafond.current) clearTimeout(plafond.current); setEcoute(c => (c === el ? null : c)); };
     try {
-      r.start(); rec.current = r; setEcoute(el); setMsg(null);
+      r.start(); rec.current = r; ecrit.current = r; setEcoute(el); setMsg(null);
       // Rien entendu du tout : on coupe au bout de 8 s ; et jamais plus d'une minute.
       silence.current = setTimeout(arreter, 8000);
       plafond.current = setTimeout(arreter, 60000);
