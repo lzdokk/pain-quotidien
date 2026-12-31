@@ -247,21 +247,28 @@ export default function Assistant() {
       const actif = document.activeElement === champ.current;
       setZone(vv && actif ? { top: Math.max(0, Math.round(vv.offsetTop)), h: Math.round(vv.height) } : null);
     };
-    const tard = () => [120, 350, 700].forEach(ms => setTimeout(() => { maj(); if (filRef.current.length) bas.current?.scrollIntoView({ block: 'end' }); }, ms));
+    const tard = () => [120, 350, 700].forEach(ms => setTimeout(() => { maj(); }, ms));
     const f = champ.current;
     f?.addEventListener('focus', tard); f?.addEventListener('blur', () => setTimeout(maj, 150));
     vv?.addEventListener('resize', maj); vv?.addEventListener('scroll', maj);
     return () => { f?.removeEventListener('focus', tard); vv?.removeEventListener('resize', maj); vv?.removeEventListener('scroll', maj); };
   }, [ouvert]);
 
+  // Une nouvelle question : on la place en haut de l'écran et la réponse se lit dessous, à son
+  // rythme (on ne saute plus tout en bas). Discussion vide : l'accueil depuis le haut.
+  const versQuestion = (doux = true) => {
+    const z = bas.current?.parentElement; if (!z) return;
+    const n = filRef.current.length;
+    if (!n) { z.scrollTop = 0; return; }
+    const q = z.querySelector<HTMLElement>(`[data-q="${n - 1}"]`); if (!q) return;
+    const haut = q.getBoundingClientRect().top - z.getBoundingClientRect().top + z.scrollTop - 10;
+    z.scrollTo({ top: Math.max(0, haut), behavior: doux ? 'smooth' : 'auto' });
+  };
+  const nbQ = fil.length;
   useEffect(() => {
     if (!ouvert) return;
-    // Discussion vide : on montre l'accueil depuis le haut ; sinon, la dernière réponse.
-    requestAnimationFrame(() => {
-      if (!fil.length) { const z = bas.current?.parentElement; if (z) z.scrollTop = 0; }
-      else bas.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
-    });
-  }, [fil, ouvert, vue]);
+    requestAnimationFrame(() => versQuestion());
+  }, [nbQ, ouvert, vue]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pendant la frappe : d'abord ce que l'app contient déjà (sans IA).
   useEffect(() => {
@@ -442,8 +449,8 @@ export default function Assistant() {
               </div>
             )}
             {fil.map((m, i) => (
-              <div key={i} className="ex-msg">
-                <p className="ex-moi">{m.q}</p>
+              <div key={i} className={`ex-msg${i === fil.length - 1 ? ' dernier' : ''}`}>
+                <p className="ex-moi" data-q={i}>{m.q}</p>
                 {m.attente && <div className="ex-rep"><p className="ex-attente"><span /><span /><span /></p></div>}
                 {m.err && <div className="ex-rep err"><p>{m.err}</p></div>}
                 {m.local && (

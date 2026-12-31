@@ -1228,3 +1228,5 @@ html.asst-on .tab-ai-rond{transform:scale(.96)}
 .asst-tr-t{display:flex;flex-direction:column;min-width:0;line-height:1.15}
 .asst-tr-t b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .asst-tr-t small{font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* La dernière question peut monter en haut de l’écran, sa réponse se lit dessous. */
+.asst-fil > .ex-msg.dernier{min-height:calc(100% - 24px)}
