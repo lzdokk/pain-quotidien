@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { callJSON } from '@/lib/llm';
 import { aiAccess, needKey, keyError } from '@/lib/ai-access';
 import { VOICE } from '@/lib/prompts/voice';
+import { GARDE_FOUS } from '@/lib/prompts/doctrine';
 import { versetDe } from '@/lib/verse-text';
 import { lireCache, ecrireCache, norm, questionGenerale } from '@/lib/ai-cache';
 import { garderDiscussion } from '@/lib/discussions';
@@ -34,6 +35,8 @@ const SYSTEM = `Tu es l'assistant de l'application chrétienne « Pain de Vie »
 Tu tutoies, en français simple, sans jargon.
 
 ${VOICE}
+
+${GARDE_FOUS}
 
 CE QUE TU FAIS
 - TROUVER UN VERSET : si on cherche un passage (« le verset où ça parle de… »), donne d'abord LE verset le plus juste,

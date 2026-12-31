@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import TutoVideo from '@/components/TutoVideo';
 import { TutoActions } from '@/components/TutoVideo';
+import { CINQ_SOLAS } from '@/lib/prompts/doctrine';
 
 export const metadata = {
   title: 'Tuto · bien démarrer',
@@ -13,11 +14,25 @@ export default function AidePage() {
       <Link href="/" className="installer-back">‹ Retour</Link>
       <span className="kicker">Tuto</span>
       <h1 className="aide-h1">Les tutos de Pain de Vie</h1>
-      <p className="aide-intro">Deux vidéos courtes et leurs guides PDF : pour bien démarrer, puis pour utiliser l’app au quotidien.</p>
-      <nav className="seg aide-seg" aria-label="Choisir un tuto">
+      <p className="aide-intro">Une vidéo pour présenter l’app à ton Église, puis deux tutos courts et leurs guides PDF : pour bien démarrer et pour l’utiliser au quotidien.</p>
+      <nav className="seg aide-seg" aria-label="Choisir une vidéo">
+        <a href="#presentation">Présentation</a>
         <a href="#demarrer">1. Bien démarrer</a>
         <a href="#utiliser">2. Utiliser l’app</a>
       </nav>
+
+      <h2 id="presentation" className="aide-titre">Présenter Pain de Vie</h2>
+      <p className="aide-intro">À montrer à l’Église ou à envoyer à un proche : ce que fait l’app, l’assistant pour discuter avec la Bible, et nos garde-fous.</p>
+      <TutoVideo quel="presentation" />
+
+      <section className="card pad aide-s" id="gardefous">
+        <h2 className="aide-h2">Nos garde-fous</h2>
+        <p>L’assistant répond dans le cadre de la foi chrétienne évangélique, fondée sur les <b>cinq piliers de la Réforme</b> :</p>
+        <ul className="aide-l">
+          {CINQ_SOLAS.map(s => <li key={s.latin}><b>{s.latin}</b>, {s.fr.startsWith('Christ') ? s.fr : s.fr.charAt(0).toLowerCase() + s.fr.slice(1)} : {s.sens.charAt(0).toLowerCase() + s.sens.slice(1)}</li>)}
+        </ul>
+        <p>Il <b>n’invente pas de références</b> (chaque verset est vérifié dans la Bible), présente avec respect les sujets débattus entre chrétiens, ne relaie ni voyance ni « messages d’anges », et <b>ne remplace pas l’Église</b> : pour une situation grave, il invite à parler à un pasteur.</p>
+      </section>
 
       <h2 id="demarrer" className="aide-titre">Bien démarrer, en 3 étapes</h2>
       <p className="aide-intro">Installer l’app, créer ton compte, activer ton assistant IA gratuit.</p>
@@ -70,20 +85,20 @@ export default function AidePage() {
       </section>
 
       <h2 id="utiliser" className="aide-titre">Utiliser l’app, fonction par fonction</h2>
-      <p className="aide-intro">Le tour de l’app en moins de 2 minutes : l’accueil, le Pain du jour, la prière, la sagesse, la Bible, méditer et préparer un message.</p>
+      <p className="aide-intro">Le tour de l’app en moins de 2 minutes : l’accueil, le Pain du jour, la prière, la sagesse, la Bible, méditer, préparer un message, et l’assistant.</p>
       <TutoVideo quel="utiliser" />
 
       <section className="card pad aide-s">
-        <h2 className="aide-h2"><span className="aide-n">☀︎</span>Au quotidien</h2>
+        <h2 className="aide-h2"><span className="aide-n">1</span>Au quotidien</h2>
         <ul className="aide-l">
           <li><b>Accueil</b> : le verset du jour. La barre du bas te suit partout : Accueil · Pain · Prière · Sagesse · Lire.</li>
           <li><b>Pain du jour</b> : le passage, son cœur, une courte parabole et une méditation. Le calendrier garde les jours passés.</li>
           <li><b>Prière</b> : 6 moments (adorer, confesser, remercier, demander, invoquer l’Esprit, écouter).</li>
-          <li><b>Sagesse</b> : un texte par jour, un jour les Proverbes, le lendemain un Psaume, avec une explication simple et une prière.</li>
+          <li><b>Sagesse</b> : chaque jour le chapitre des Proverbes du jour du mois, avec une explication courte et une prière.</li>
         </ul>
       </section>
       <section className="card pad aide-s">
-        <h2 className="aide-h2"><span className="aide-n">❡</span>Lire la Bible</h2>
+        <h2 className="aide-h2"><span className="aide-n">2</span>Lire la Bible</h2>
         <ul className="aide-l">
           <li>Touche le <b>nom du livre</b> en haut pour changer de chapitre ; <b>« vers. »</b> change la version.</li>
           <li><b>Touche un verset</b> : Expliquer, Classer (une couleur par thème), Comparer, Strong (le texte original mot à mot), et <b>+</b> pour plus.</li>
@@ -92,12 +107,22 @@ export default function AidePage() {
         </ul>
       </section>
       <section className="card pad aide-s">
-        <h2 className="aide-h2"><span className="aide-n">✎</span>Préparer un message</h2>
+        <h2 className="aide-h2"><span className="aide-n">3</span>Préparer un message</h2>
         <ul className="aide-l">
           <li>Onglet <b>Message</b> (dans Lire) : tape un thème, un livre, un chapitre ou des versets ; l’app propose dès les premières lettres.</li>
           <li>Choisis le <b>public</b> et la <b>durée</b> : titre, thème, points, parabole, conclusion et conseils pour tenir le temps.</li>
           <li>Mode <b>Pour le présenter</b> ou <b>Pour partager</b> ; export <b>PDF</b> ou <b>Word</b> ; historique dans ton profil.</li>
         </ul>
+      </section>
+      <section className="card pad aide-s">
+        <h2 className="aide-h2"><span className="aide-n">4</span>L’assistant</h2>
+        <ul className="aide-l">
+          <li>Le bouton rond <b>Demander</b>, au centre de la barre du bas : pose ta question, ou demande un verset avec tes mots.</li>
+          <li>Pendant que tu écris, il propose d’abord <b>ce que l’app contient déjà</b> (fiches, mots hébreux, histoires), puis répond avec des <b>versets vérifiés</b>.</li>
+          <li>Le <b>micro</b> : parle, prends ton temps, puis envoie. Continue la discussion question après question.</li>
+          <li>Fais de la discussion <b>un message</b> ou <b>un pain du jour</b> pour quelqu’un. L’<b>horloge</b> garde tes discussions par thème.</li>
+        </ul>
+        <p className="aide-fine">Ses garde-fous : voir <a href="#gardefous">Nos garde-fous</a>, plus haut.</p>
       </section>
     </main>
   );

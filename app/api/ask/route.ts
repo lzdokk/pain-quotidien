@@ -4,6 +4,7 @@ import { admin } from '@/lib/supabase/admin';
 import { callText, cost, PROVIDER } from '@/lib/llm';
 import { aiAccess, needKey, keyError } from '@/lib/ai-access';
 import { VOICE } from '@/lib/prompts/voice';
+import { GARDE_FOUS } from '@/lib/prompts/doctrine';
 
 export const maxDuration = 60;
 /** off = base de questions uniquement, aucun appel modèle, cout garanti nul. */
@@ -72,6 +73,8 @@ export async function POST(req: NextRequest) {
     system: `Tu reponds a une question de foi pour le lecteur du Pain quotidien.
 
 ${VOICE}
+
+${GARDE_FOUS}
 
 FORMAT DE REPONSE
 Commence par une phrase de synthese. Puis une image concrete du quotidien.

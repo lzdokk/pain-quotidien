@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { callJSON } from '@/lib/llm';
 import { aiAccess, needKey, keyError } from '@/lib/ai-access';
 import { VOICE } from '@/lib/prompts/voice';
+import { GARDE_FOUS } from '@/lib/prompts/doctrine';
 import { versetDe } from '@/lib/verse-text';
 
 export const maxDuration = 60;
@@ -16,7 +17,9 @@ export const maxDuration = 60;
  */
 const PUBLICS = ['Assemblée au culte', 'Groupe de maison', 'Croyant habitué à la Bible', 'Ami curieux de la foi', 'Jeunes', 'Enfants', 'Couple', 'Personne en difficulté'];
 
-const RÈGLES = `RÈGLES DE VOCABULAIRE
+const RÈGLES = `${GARDE_FOUS}
+
+RÈGLES DE VOCABULAIRE
 - Tu tutoies, en français simple, chaleureux, sans jargon.
 - Noms hébreux suivis du français entre parenthèses : Yéshoua (Jésus), Ruah HaKodesh (l'Esprit Saint).
 - Le nom de Dieu : « l'Éternel » ou Adonaï (Seigneur) — jamais « Yahvé », « Yéhova » ni « Jéhovah ».

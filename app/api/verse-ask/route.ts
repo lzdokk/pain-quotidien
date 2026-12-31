@@ -5,6 +5,7 @@ import { admin } from '@/lib/supabase/admin';
 import { garderDiscussion as garder } from '@/lib/discussions';
 import { lireCache, ecrireCache, norm, questionGenerale } from '@/lib/ai-cache';
 import { VOICE } from '@/lib/prompts/voice';
+import { GARDE_FOUS } from '@/lib/prompts/doctrine';
 
 export const maxDuration = 45;
 export const dynamic = 'force-dynamic';
@@ -40,6 +41,8 @@ export async function POST(req: NextRequest) {
   try {
     const { text: answer } = await callText({
       system: `${VOICE}
+
+${GARDE_FOUS}
 
 Tu réponds à une question précise posée sur un passage biblique. Appuie-toi sur le texte cité et son contexte, reste fidèle et clair. Deux à quatre courts paragraphes maximum. Pas de salutations ni de formule d'ouverture.`,
       user: `Passage : « ${text} » (${reference}).
