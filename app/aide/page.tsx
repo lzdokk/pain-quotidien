@@ -29,7 +29,7 @@ export default function AidePage() {
         <h2 className="aide-h2">Nos garde-fous</h2>
         <p>L’assistant répond dans le cadre de la foi chrétienne évangélique, fondée sur les <b>cinq piliers de la Réforme</b> :</p>
         <ul className="aide-l">
-          {CINQ_SOLAS.map(s => <li key={s.latin}><b>{s.latin}</b>, {s.fr.startsWith('Christ') ? s.fr : s.fr.charAt(0).toLowerCase() + s.fr.slice(1)} : {s.sens.charAt(0).toLowerCase() + s.sens.slice(1)}</li>)}
+          {CINQ_SOLAS.map(s => <li key={s.latin}><b>{s.latin}</b>, {s.fr.startsWith('Christ') ? s.fr : s.fr.charAt(0).toLowerCase() + s.fr.slice(1)} : {/^(La|Le|On|Tout) /.test(s.sens) ? s.sens.charAt(0).toLowerCase() + s.sens.slice(1) : s.sens}</li>)}
         </ul>
         <p>Il <b>n’invente pas de références</b> (chaque verset est vérifié dans la Bible), présente avec respect les sujets débattus entre chrétiens, ne relaie ni voyance ni « messages d’anges », et <b>ne remplace pas l’Église</b> : pour une situation grave, il invite à parler à un pasteur.</p>
       </section>
