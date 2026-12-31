@@ -80,7 +80,7 @@ export default function HomeHero({ date, dateLabel, text, refLabel, theme, messa
             <>
               <blockquote className={`hh-verse hh-${size}`} ref={vers} style={fs ? { fontSize: fs } : undefined}>{text}</blockquote>
               <cite className="hh-ref">{refLabel}</cite>
-              {theme && <span className="hh-theme">Pain du jour · {theme} <b>›</b></span>}
+              {theme && <span className="hh-theme"><span className="hh-th-k">Pain du jour ·</span><span className="hh-th-t">{theme}</span><b>›</b></span>}
             </>
           ) : <blockquote className="hh-verse hh-m">La Parole, chaque jour.</blockquote>}
         </div>
