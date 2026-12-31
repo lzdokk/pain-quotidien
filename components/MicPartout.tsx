@@ -53,8 +53,6 @@ export default function MicPartout() {
   const [monte, setMonte] = useState(false);
   const ecouteRef = useRef<Champ | null>(null); ecouteRef.current = ecoute;
   const rec = useRef<any>(null);
-  const ecrit = useRef<any>(null);   // la reconnaissance dont on écrit encore les mots
-  const manuel = useRef(false);     // arrêtée à la main : on ne l’envoie pas toute seule
 
   // Toutes les zones de texte à l'écran reçoivent leur micro, en permanence.
   useEffect(() => {
@@ -93,11 +91,9 @@ export default function MicPartout() {
     };
   }, []);
 
-  useEffect(() => () => { try { rec.current?.stop(); } catch {} }, []);
+  useEffect(() => () => { try { rec.current?.abort(); } catch {} }, []);
 
-  // Le micro se coupe tout seul : question envoyée, champ vidé, 2,5 s de silence, ou 1 minute.
-  const silence = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const plafond = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Le micro se coupe : quand on le touche, quand la question part (champ vidé), ou après 3 min / 30 s sans un mot.
   useEffect(() => {
     const stop = () => { if (ecouteRef.current) arreter(); };
     window.addEventListener('pq-mic-stop', stop);
@@ -114,73 +110,97 @@ export default function MicPartout() {
     return () => clearInterval(id);
   }, [ecoute]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /** Arrêt en douceur : la reconnaissance rend ses derniers mots puis s'arrête. */
+  /*
+   * UNE SEULE reconnaissance, réutilisée (sur iPhone, en créer une nouvelle à chaque fois
+   * finit par bloquer le micro au bout de quelques essais).
+   * Le micro écoute jusqu'à ce qu'on le touche ou qu'on envoie : si le téléphone s'arrête
+   * pendant un silence (on cherche ses mots), on relance aussitôt, sans couper la phrase.
+   */
+  type Session = { el: Champ; base: string; finals: string; actif: boolean; muet: boolean; debut: number; dernier: number };
+  const session = useRef<Session | null>(null);
+  const relance = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function moteur(): any {
+    if (rec.current) return rec.current;
+    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) return null;
+    const r = new SR();
+    r.lang = 'fr-FR'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = (ev: any) => {
+      const se = session.current; if (!se || se.muet) return;
+      let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const t = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) se.finals = colle(se.finals, t); else interim = colle(interim, t);
+      }
+      se.dernier = Date.now();
+      // Suite d'une phrase déjà commencée (après une pause) : pas de majuscule au milieu.
+      let seg = colle(se.finals, interim);
+      if (se.base.trim() && !/[.!?…:]\s*$/.test(se.base)) seg = seg.charAt(0).toLowerCase() + seg.slice(1);
+      ecrire(se.el, (se.base + seg).replace(/\s+/g, ' '));
+    };
+    r.onerror = (er: any) => {
+      const se = session.current;
+      if (er?.error === 'not-allowed' || er?.error === 'service-not-allowed') {
+        if (se) { se.actif = false; setMsg({ el: se.el, t: 'Autorise le micro pour ce site (Réglages › Safari › Micro), puis réessaie.' }); setTimeout(() => setMsg(null), 5000); }
+      }
+    };
+    r.onend = () => {
+      const se = session.current;
+      if (!se) { setEcoute(null); return; }
+      const maintenant = Date.now();
+      // Toujours à l'écoute : on relance (phrase suivante), sauf après 3 min, ou 30 s sans un mot.
+      if (se.actif && !se.muet && se.el.isConnected && maintenant - se.debut < 180_000 && maintenant - se.dernier < 30_000) {
+        se.base = se.el.value.trim() ? se.el.value.trimEnd() + ' ' : '';
+        se.finals = '';
+        relance.current = setTimeout(() => { try { r.start(); } catch { fin(); } }, 120);
+        return;
+      }
+      fin();
+    };
+    rec.current = r;
+    return r;
+  }
+  function fin() {
+    if (relance.current) { clearTimeout(relance.current); relance.current = null; }
+    session.current = null;
+    setEcoute(null);
+  }
+  /** Arrêt quand on touche le micro : les derniers mots sont gardés. */
   function finir() {
-    if (silence.current) clearTimeout(silence.current);
-    if (plafond.current) clearTimeout(plafond.current);
-    try { rec.current?.stop(); } catch {}
+    const se = session.current; if (se) se.actif = false;
+    if (relance.current) { clearTimeout(relance.current); relance.current = null; setEcoute(null); session.current = null; return; }
+    try { rec.current?.stop(); } catch { fin(); }
     setEcoute(null);
   }
   /** Arrêt net (question envoyée, champ vidé) : plus rien ne doit s'écrire dans le champ. */
   function arreter() {
-    if (silence.current) clearTimeout(silence.current);
-    if (plafond.current) clearTimeout(plafond.current);
-    const r = rec.current; rec.current = null; ecrit.current = null;
-    if (r) { r.onresult = null; r.onerror = null; r.onend = null; try { r.abort ? r.abort() : r.stop(); } catch {} }
+    const se = session.current; if (se) { se.actif = false; se.muet = true; }
+    if (relance.current) { clearTimeout(relance.current); relance.current = null; }
+    try { rec.current?.abort ? rec.current.abort() : rec.current?.stop(); } catch {}
+    session.current = null;
     setEcoute(null);
   }
 
   function dicter(el: Champ) {
     if (ecouteRef.current) {
       const meme = ecouteRef.current === el;
-      // Toucher le micro pour finir : on arrête proprement, les derniers mots sont gardés,
-      // mais la question n'est pas envoyée toute seule (on peut la relire).
-      if (meme) { manuel.current = true; finir(); return; }
-      arreter();
+      finir();
+      if (meme) return;
     }
-    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { setMsg({ el, t: 'La dictée n’est pas proposée ici : touche le micro de ton clavier.' }); setTimeout(() => setMsg(null), 4000); return; }
-    const r = new SR();
-    // Une phrase à la fois : le téléphone repère lui-même la fin de la phrase (silence) et rend le texte.
-    // (Sur iPhone, le mode « continu » ne rend souvent le texte qu'à la toute fin.)
-    r.lang = 'fr-FR'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
-    const avant = el.value;
-    const base = avant.trim() ? avant.trimEnd() + ' ' : '';
-    let finals = '';
-    manuel.current = false;
-    r.onresult = (ev: any) => {
-      if (ecrit.current !== r) return;
-      let interim = '';
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        const t = ev.results[i][0].transcript;
-        if (ev.results[i].isFinal) finals = colle(finals, t); else interim = colle(interim, t);
+    const r = moteur();
+    if (!r) { setMsg({ el, t: 'La dictée n’est pas proposée ici : touche le micro de ton clavier.' }); setTimeout(() => setMsg(null), 4000); return; }
+    const t = Date.now();
+    session.current = { el, base: el.value.trim() ? el.value.trimEnd() + ' ' : '', finals: '', actif: true, muet: false, debut: t, dernier: t };
+    const lancer = (essai: number) => {
+      try { r.start(); setEcoute(el); setMsg(null); }
+      catch {
+        // Encore occupée par la fois d'avant : on l'arrête et on réessaie une fois.
+        if (essai === 0) { try { r.abort(); } catch {} setTimeout(() => lancer(1), 250); }
+        else { session.current = null; setEcoute(null); setMsg({ el, t: 'Le micro n’a pas pu démarrer. Réessaie, ou touche le micro de ton clavier.' }); setTimeout(() => setMsg(null), 4000); }
       }
-      ecrire(el, colle(base + finals, interim).replace(/\s+/g, ' '));
-      // On a entendu quelque chose : le délai « rien entendu » ne compte plus.
-      if (silence.current) { clearTimeout(silence.current); silence.current = null; }
     };
-    r.onerror = (er: any) => {
-      if (er?.error === 'not-allowed' || er?.error === 'service-not-allowed') { setMsg({ el, t: 'Autorise le micro pour ce site (réglages du téléphone), puis réessaie.' }); setTimeout(() => setMsg(null), 5000); }
-      else if (er?.error === 'no-speech') { setMsg({ el, t: 'Je n’ai rien entendu. Touche le micro et parle.' }); setTimeout(() => setMsg(null), 3500); }
-    };
-    r.onend = () => {
-      if (silence.current) clearTimeout(silence.current);
-      if (plafond.current) clearTimeout(plafond.current);
-      const garde = ecrit.current === r;
-      if (rec.current === r) rec.current = null;
-      setEcoute(c => (c === el ? null : c));
-      // Fin de phrase naturelle dans l'assistant : la question part toute seule.
-      if (garde && !manuel.current && el.closest('[data-dictee-envoi]') && el.value.trim().length > 1)
-        setTimeout(() => el.dispatchEvent(new CustomEvent('dictee-finie', { bubbles: true })), 120);
-      setTimeout(() => { if (ecrit.current === r) ecrit.current = null; }, 300);
-    };
-    try {
-      r.start(); rec.current = r; ecrit.current = r; setEcoute(el); setMsg(null);
-      // Rien entendu du tout au bout de 8 s : on arrête ; et jamais plus d'une minute.
-      silence.current = setTimeout(() => finir(), 8000);
-      plafond.current = setTimeout(() => finir(), 60000);
-    }
-    catch { setMsg({ el, t: 'La dictée n’a pas pu démarrer : touche le micro de ton clavier.' }); setTimeout(() => setMsg(null), 4000); }
+    lancer(0);
   }
 
   if (!monte || !places.length) return null;
@@ -188,7 +208,7 @@ export default function MicPartout() {
     <>
       {places.map((p, i) => {
         const on = ecoute === p.el;
-        const bulle = on ? (p.el.closest('[data-dictee-envoi]') ? 'Parle… j’envoie quand tu as fini' : 'Parle… je m’arrête quand tu as fini') : msg?.el === p.el ? msg.t : '';
+        const bulle = on ? 'J’écoute… prends ton temps. Touche le micro pour finir.' : msg?.el === p.el ? msg.t : '';
         return (
           <Fragment key={i}>
             <button type="button" className={`mic-partout${on ? ' on' : ''}`} style={{ top: p.top, left: p.left }}

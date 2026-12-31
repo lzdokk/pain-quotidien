@@ -171,15 +171,6 @@ export default function Assistant() {
     return () => { fini = true; };
   }, [vue]);
 
-  // Dictée terminée (silence) : la question part toute seule, pour un échange à la voix.
-  const envoyerRef = useRef<(t?: string) => void>(() => {});
-  useEffect(() => {
-    const el = champ.current; if (!el) return;
-    const f = () => { const t = el.value.trim(); if (t) envoyerRef.current(t); };
-    el.addEventListener('dictee-finie', f);
-    return () => el.removeEventListener('dictee-finie', f);
-  }, [ouvert]);
-
   const filPourIA = () => filRef.current.filter(m => m.r).map(m => ({
     q: m.q, a: [m.r!.reponse, ...m.r!.versets.map(v => `${v.ref} : « ${v.texte} »`)].join('\n')
   }));
@@ -335,7 +326,6 @@ export default function Assistant() {
     return '';
   };
 
-  envoyerRef.current = (t?: string) => { envoyer(t); };
   async function envoyer(question?: string) {
     const texte = (question ?? q).trim();
     if (!texte || enCours) return;
@@ -556,7 +546,7 @@ export default function Assistant() {
 
           <div className="asst-saisie">
             {fil.length > 0 && !enCours && <button className="asst-retour" onClick={reformuler} aria-label="Reprendre ma dernière question" title="Reprendre ma dernière question">↺</button>}
-            <textarea ref={champ} className="field" rows={1} value={q} onChange={e => setQ(e.target.value)} enterKeyHint="send" data-dictee-envoi=""
+            <textarea ref={champ} className="field" rows={1} value={q} onChange={e => setQ(e.target.value)} enterKeyHint="send"
                       placeholder={fil.length ? 'Une autre question…' : 'Pose ta question…'}
                       onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); envoyer(); } }} />
             <button className="ex-envoi" onClick={() => envoyer()} disabled={enCours || !q.trim()} aria-label="Envoyer">↑</button>
