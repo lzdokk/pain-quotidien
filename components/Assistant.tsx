@@ -365,9 +365,11 @@ export default function Assistant() {
   if (!monte) return null;
   return (
     <>
-      {ouvert && createPortal(
+      {ouvert && createPortal(<>
+        {/* Un voile léger derrière : on voit encore la page, et le toucher referme l'assistant. */}
+        <div className="asst-voile" onClick={() => setOuvert(false)} aria-hidden="true" />
         <div className="asst" role="dialog" aria-modal="true" aria-label="Assistant"
-             style={zone ? { top: zone.top, height: zone.h, bottom: 'auto' } : undefined}>
+             style={zone ? { top: zone.top + 8, height: zone.h - 16, bottom: 'auto' } : undefined}>
           <div className="asst-tete">
             <span className="asst-ic"><AiIcon size={21} /></span>
             <div className="asst-titre"><b>{vue === 'hist' ? 'Mes discussions' : 'Assistant'}</b><small>{vue === 'hist' ? 'Rangées par thème' : 'L’app d’abord, puis l’IA'}</small></div>
@@ -558,7 +560,7 @@ export default function Assistant() {
                       onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); envoyer(); } }} />
             <button className="ex-envoi" onClick={() => envoyer()} disabled={enCours || !q.trim()} aria-label="Envoyer">↑</button>
           </div>
-        </div>,
+        </div></>,
         document.body
       )}
       {image?.verset && <div className="asst-img"><VerseImage text={image.verset.texte} refLabel={image.verset.ref} message={textePain(image)} onClose={() => setImage(null)} /></div>}

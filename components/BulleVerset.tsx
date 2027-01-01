@@ -130,7 +130,7 @@ export default function BulleVerset({ anchor, children, onClose, plein = false }
       const t = e.target as Element | null;
       if (!t || !fermer.current || box.current?.contains(t)) return;
       // Le micro des zones de texte et le bandeau « Annuler » vivent hors de la bulle : on ne referme pas.
-      if (t.closest('.mic-partout, .mic-partout-msg, .gl-toast, .asst')) return;
+      if (t.closest('.mic-partout, .mic-partout-msg, .gl-toast, .asst, .asst-voile')) return;
       if (pleinRef.current && t.closest('.vbulle-fond')) { fermer.current(); return; }
       if (t.closest('.vs, [id^="v-"], .sheet, .modal, .rsheet, .rsheet-back, .vi-ov, .vi-gal-back, .pdfmodal, .multibar, .mbar, .tabbar, .nav')) return;
       fermer.current();
