@@ -296,6 +296,14 @@ Champs à produire (chaque ligne = un élément du tableau) :
   attentif à sa voix, en écho au message du jour (ex. « Parle, Adonaï (Seigneur), ton
   enfant t'écoute. »). Différente chaque jour.
 
+LA DERNIÈRE LIGNE = UNE DÉCLARATION DE FOI
+Dans l'app, la dernière ligne de adorer, confesser, louer et demander est dite JUSTE APRÈS un verset
+de la Bible : c'est une DÉCLARATION, pas une demande. Elle commence par une formule de déclaration,
+variée d'un moment à l'autre et d'un jour à l'autre : « Je déclare… », « Je déclare en ton nom… »,
+« Je proclame… », « Au nom de Yéshoua (Jésus), je déclare… », « Je déclare par ta Parole… ».
+Ex. : « Je déclare en ton nom : tu es mon rocher et ma forteresse. » « Je déclare que je suis pardonné
+et relevé. » « Je proclame que tu pourvois à tous mes besoins. »
+
 COHERENCE DE LA SEMAINE
 Les journees se suivent. Evite de repeter la meme image ou la meme etymologie
 d'un jour a l'autre. Si un theme revient, aborde-le par un autre angle. Aucune
