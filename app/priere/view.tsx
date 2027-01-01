@@ -50,13 +50,13 @@ const MOMENTS: Moment[] = [
       'Que ton nom soit honoré dans ma vie aujourd’hui.'
     ],
     parole: [
-      { t: 'Tu es digne, notre Seigneur et notre Dieu, de recevoir la gloire et l’honneur et la puissance ; car tu as créé toutes choses.', r: 'Ap 4.11', a: 'Je déclare que tu es digne : tu as la première place dans ma vie.' },
+      { t: 'Tu es digne, notre Seigneur et notre Dieu, de recevoir la gloire et l’honneur et la puissance ; car tu as créé toutes choses.', r: 'Ap 4.11', a: 'Je proclame que tu es digne, et que tu as la première place dans ma vie.' },
       { t: 'Éternel, mon rocher, ma forteresse, mon libérateur ! Mon Dieu, mon rocher, où je trouve un abri !', r: 'Ps 18.3', a: 'Je déclare en ton nom : tu es mon rocher, ma forteresse et mon libérateur. En toi, je suis à l’abri.' },
       { t: 'Saint, saint, saint est l’Éternel des armées ! toute la terre est pleine de sa gloire !', r: 'Es 6.3', a: 'Avec les anges, je le proclame : tu es saint, saint, saint.' },
-      { t: 'Venez, prosternons-nous et humilions-nous, fléchissons le genou devant l’Éternel, notre créateur !', r: 'Ps 95.6', a: 'Je déclare que tu es mon Créateur : devant toi, je fléchis le genou.' },
-      { t: 'Dieu est Esprit, et il faut que ceux qui l’adorent l’adorent en esprit et en vérité.', r: 'Jn 4.24', a: 'Je déclare que je suis un adorateur en esprit et en vérité.' },
-      { t: 'L’Éternel est grand et très digne de louange, et sa grandeur est insondable.', r: 'Ps 145.3', a: 'Je proclame ta grandeur : elle me dépasse, et je m’y abandonne.' },
-      { t: 'L’Éternel, l’Éternel, Dieu miséricordieux et compatissant, lent à la colère, riche en bonté et en fidélité.', r: 'Ex 34.6', a: 'Je déclare que tu es riche en bonté et en fidélité envers moi.' }
+      { t: 'Venez, prosternons-nous et humilions-nous, fléchissons le genou devant l’Éternel, notre créateur !', r: 'Ps 95.6', a: 'Ma bouche le confesse : tu es mon Créateur, et devant toi je fléchis le genou.' },
+      { t: 'Dieu est Esprit, et il faut que ceux qui l’adorent l’adorent en esprit et en vérité.', r: 'Jn 4.24', a: 'Je me tiens sur ta Parole : je suis un adorateur en esprit et en vérité.' },
+      { t: 'L’Éternel est grand et très digne de louange, et sa grandeur est insondable.', r: 'Ps 145.3', a: 'Je proclame ta grandeur : elle me dépasse, et je m’y abandonne.' },
+      { t: 'L’Éternel, l’Éternel, Dieu miséricordieux et compatissant, lent à la colère, riche en bonté et en fidélité.', r: 'Ex 34.6', a: 'J’affirme devant toi que tu es riche en bonté et en fidélité envers moi.' }
     ]
   },
   {
@@ -88,13 +88,13 @@ const MOMENTS: Moment[] = [
       'Je reçois ta grâce, et je repars en paix.'
     ],
     parole: [
-      { t: 'Si nous confessons nos péchés, il est fidèle et juste pour nous les pardonner, et pour nous purifier de toute iniquité.', r: '1 Jn 1.9', a: 'Je déclare que je suis pardonné : je confesse mes fautes, et tu me purifies.' },
-      { t: 'Autant l’orient est éloigné de l’occident, autant il éloigne de nous nos transgressions.', r: 'Ps 103.12', a: 'Je déclare que mes fautes sont loin de moi : tu les as éloignées pour toujours.' },
-      { t: 'Ô Dieu ! crée en moi un cœur pur, renouvelle en moi un esprit bien disposé.', r: 'Ps 51.12', a: 'Je déclare que tu crées en moi un cœur pur et un esprit bien disposé.' },
-      { t: 'Il n’y a donc maintenant aucune condamnation pour ceux qui sont en Jésus-Christ.', r: 'Rm 8.1', a: 'Au nom de Yéshoua (Jésus), je déclare : il n’y a plus de condamnation pour moi.' },
-      { t: 'Dieu, qui est fidèle, ne permettra pas que vous soyez tentés au delà de vos forces ; mais avec la tentation il préparera aussi le moyen d’en sortir.', r: '1 Co 10.13', a: 'Je déclare que tu es fidèle : dans la tentation, tu me donnes une issue.' },
-      { t: 'Si vos péchés sont comme le cramoisi, ils deviendront blancs comme la neige.', r: 'Es 1.18', a: 'Je déclare par ta Parole : tu me rends blanc comme la neige.' },
-      { t: 'Le Seigneur est fidèle, il vous affermira et vous préservera du malin.', r: '2 Th 3.3', a: 'Je déclare en ton nom : tu m’affermis, et tu me gardes du malin.' }
+      { t: 'Si nous confessons nos péchés, il est fidèle et juste pour nous les pardonner, et pour nous purifier de toute iniquité.', r: '1 Jn 1.9', a: 'Je le crois et je le dis : je suis pardonné, tu me purifies de toute faute.' },
+      { t: 'Autant l’orient est éloigné de l’occident, autant il éloigne de nous nos transgressions.', r: 'Ps 103.12', a: 'Je le reçois par la foi : mes fautes sont loin de moi, tu les as éloignées pour toujours.' },
+      { t: 'Ô Dieu ! crée en moi un cœur pur, renouvelle en moi un esprit bien disposé.', r: 'Ps 51.12', a: 'Aujourd’hui, je l’affirme : tu crées en moi un cœur pur et un esprit bien disposé.' },
+      { t: 'Il n’y a donc maintenant aucune condamnation pour ceux qui sont en Jésus-Christ.', r: 'Rm 8.1', a: 'Au nom de Yéshoua (Jésus), je déclare : il n’y a plus de condamnation pour moi.' },
+      { t: 'Dieu, qui est fidèle, ne permettra pas que vous soyez tentés au delà de vos forces ; mais avec la tentation il préparera aussi le moyen d’en sortir.', r: '1 Co 10.13', a: 'Je m’appuie sur ta promesse : tu es fidèle, et dans la tentation tu me donnes une issue.' },
+      { t: 'Si vos péchés sont comme le cramoisi, ils deviendront blancs comme la neige.', r: 'Es 1.18', a: 'Par la foi, je le dis : tu me rends blanc comme la neige.' },
+      { t: 'Le Seigneur est fidèle, il vous affermira et vous préservera du malin.', r: '2 Th 3.3', a: 'Je le confesse avec assurance : tu m’affermis, et tu me gardes du malin.' }
     ]
   },
   {
@@ -127,13 +127,13 @@ const MOMENTS: Moment[] = [
       'Merci, car tu es bon, et ta bonté dure à toujours.'
     ],
     parole: [
-      { t: 'Les bontés de l’Éternel ne sont pas épuisées, ses compassions ne sont pas à leur terme ; elles se renouvellent chaque matin. Oh ! que ta fidélité est grande !', r: 'Lm 3.22-23', a: 'Je déclare que ce matin encore, ta bonté est nouvelle pour moi.' },
-      { t: 'Mon âme, bénis l’Éternel, et n’oublie aucun de ses bienfaits !', r: 'Ps 103.2', a: 'Je proclame tes bienfaits : je n’en oublie aucun.' },
-      { t: 'C’est ici la journée que l’Éternel a faite : qu’elle soit pour nous un sujet d’allégresse et de joie !', r: 'Ps 118.24', a: 'Je déclare que cette journée vient de toi : je choisis de m’en réjouir.' },
-      { t: 'Louez l’Éternel, car il est bon, car sa miséricorde dure à toujours !', r: 'Ps 136.1', a: 'Je déclare que tu es bon, et que ta miséricorde dure pour moi à toujours.' },
-      { t: 'Rendez grâces en toutes choses, car c’est à votre égard la volonté de Dieu en Jésus-Christ.', r: '1 Th 5.18', a: 'Je déclare que je te rends grâces en toutes choses, même dans ce que je ne comprends pas.' },
-      { t: 'Toute grâce excellente et tout don parfait descendent d’en haut, du Père des lumières.', r: 'Jc 1.17', a: 'Je déclare que tout ce que j’ai de bon vient de toi.' },
-      { t: 'Je bénirai l’Éternel en tout temps ; sa louange sera toujours dans ma bouche.', r: 'Ps 34.2', a: 'Je déclare que ta louange sera toujours dans ma bouche.' }
+      { t: 'Les bontés de l’Éternel ne sont pas épuisées, ses compassions ne sont pas à leur terme ; elles se renouvellent chaque matin. Oh ! que ta fidélité est grande !', r: 'Lm 3.22-23', a: 'Ce matin encore, je l’affirme : ta bonté est nouvelle pour moi.' },
+      { t: 'Mon âme, bénis l’Éternel, et n’oublie aucun de ses bienfaits !', r: 'Ps 103.2', a: 'Je proclame tes bienfaits : je n’en oublie aucun.' },
+      { t: 'C’est ici la journée que l’Éternel a faite : qu’elle soit pour nous un sujet d’allégresse et de joie !', r: 'Ps 118.24', a: 'Je reçois cette journée de ta main, et je choisis de m’en réjouir.' },
+      { t: 'Louez l’Éternel, car il est bon, car sa miséricorde dure à toujours !', r: 'Ps 136.1', a: 'J’en suis certain : tu es bon, et ta miséricorde dure pour moi à toujours.' },
+      { t: 'Rendez grâces en toutes choses, car c’est à votre égard la volonté de Dieu en Jésus-Christ.', r: '1 Th 5.18', a: 'Je le proclame à voix haute : je te rends grâces en toutes choses, même dans ce que je ne comprends pas.' },
+      { t: 'Toute grâce excellente et tout don parfait descendent d’en haut, du Père des lumières.', r: 'Jc 1.17', a: 'Je le reconnais avec joie : tout ce que j’ai de bon vient de toi.' },
+      { t: 'Je bénirai l’Éternel en tout temps ; sa louange sera toujours dans ma bouche.', r: 'Ps 34.2', a: 'Ma bouche le promet : ta louange sera toujours sur mes lèvres.' }
     ]
   },
   {
@@ -168,12 +168,12 @@ const MOMENTS: Moment[] = [
     ],
     parole: [
       { t: 'Mon Dieu pourvoira à tous vos besoins selon sa richesse, avec gloire, en Jésus-Christ.', r: 'Ph 4.19', a: 'Je déclare en ton nom : tu pourvois à tous mes besoins.' },
-      { t: 'L’homme ne vivra pas de pain seulement, mais de toute parole qui sort de la bouche de Dieu.', r: 'Mt 4.4', a: 'Je déclare que tu nourris mon corps, et que ta Parole nourrit mon âme.' },
-      { t: 'Ne vous inquiétez de rien ; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces.', r: 'Ph 4.6', a: 'Je déclare que je ne m’inquiète de rien : je te confie tout, avec reconnaissance.' },
-      { t: 'Demandez, et l’on vous donnera ; cherchez, et vous trouverez ; frappez, et l’on vous ouvrira.', r: 'Mt 7.7', a: 'Je déclare par ta Parole : je demande et je reçois, je cherche et je trouve, je frappe et tu m’ouvres.' },
-      { t: 'L’Éternel est mon berger : je ne manquerai de rien.', r: 'Ps 23.1', a: 'Je déclare que tu es mon berger : je ne manquerai de rien.' },
-      { t: 'Déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous.', r: '1 P 5.7', a: 'Je déclare que tu prends soin de moi : je décharge sur toi tous mes soucis.' },
-      { t: 'Cherchez premièrement le royaume et la justice de Dieu ; et toutes ces choses vous seront données par-dessus.', r: 'Mt 6.33', a: 'Je déclare que je cherche d’abord ton royaume, et que tu pourvois au reste.' }
+      { t: 'L’homme ne vivra pas de pain seulement, mais de toute parole qui sort de la bouche de Dieu.', r: 'Mt 4.4', a: 'Je me tiens sur ta Parole : tu nourris mon corps, et ta Parole nourrit mon âme.' },
+      { t: 'Ne vous inquiétez de rien ; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces.', r: 'Ph 4.6', a: 'Je choisis la confiance : je ne m’inquiète de rien, je te confie tout avec reconnaissance.' },
+      { t: 'Demandez, et l’on vous donnera ; cherchez, et vous trouverez ; frappez, et l’on vous ouvrira.', r: 'Mt 7.7', a: 'Je le crois et je le dis : je demande et je reçois, je cherche et je trouve, je frappe et tu m’ouvres.' },
+      { t: 'L’Éternel est mon berger : je ne manquerai de rien.', r: 'Ps 23.1', a: 'Je le proclame : tu es mon berger, je ne manquerai de rien.' },
+      { t: 'Déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous.', r: '1 P 5.7', a: 'Je sais que tu prends soin de moi : je décharge sur toi tous mes soucis.' },
+      { t: 'Cherchez premièrement le royaume et la justice de Dieu ; et toutes ces choses vous seront données par-dessus.', r: 'Mt 6.33', a: 'Je m’appuie sur ta promesse : je cherche d’abord ton royaume, et tu pourvois au reste.' }
     ]
   },
   {
@@ -207,13 +207,13 @@ const MOMENTS: Moment[] = [
       'Prie en moi, Esprit Saint, mieux que je ne saurais le faire.'
     ],
     parole: [
-      { t: 'L’Esprit nous aide dans notre faiblesse, car nous ne savons pas ce qu’il nous convient de demander dans nos prières.', r: 'Rm 8.26', a: 'Je déclare que je ne prie pas seul : ton Esprit prie en moi.' },
-      { t: '… à combien plus forte raison le Père céleste donnera-t-il le Saint-Esprit à ceux qui le lui demandent.', r: 'Lc 11.13', a: 'Je déclare, Père, que je reçois ton Esprit Saint.' },
-      { t: 'Le consolateur, l’Esprit-Saint, que le Père enverra en mon nom, vous enseignera toutes choses, et vous rappellera tout ce que je vous ai dit.', r: 'Jn 14.26', a: 'Je déclare que Ruah HaKodesh (l’Esprit Saint) m’enseigne et me rappelle les paroles de Yéshoua (Jésus).' },
-      { t: 'Quand le consolateur sera venu, l’Esprit de vérité, il vous conduira dans toute la vérité.', r: 'Jn 16.13', a: 'Je déclare que ton Esprit me conduit dans toute la vérité.' },
-      { t: 'Ouvre mes yeux, pour que je contemple les merveilles de ta loi !', r: 'Ps 119.18', a: 'Je déclare que tu ouvres mes yeux pour que je te voie dans ta Parole.' },
-      { t: 'Si nous vivons par l’Esprit, marchons aussi selon l’Esprit.', r: 'Ga 5.25', a: 'Je déclare que je vis par l’Esprit : aujourd’hui, je marche selon l’Esprit.' },
-      { t: 'Vous recevrez une puissance, le Saint-Esprit survenant sur vous, et vous serez mes témoins.', r: 'Ac 1.8', a: 'Je déclare en ton nom : je reçois ta puissance pour être ton témoin aujourd’hui.' }
+      { t: 'L’Esprit nous aide dans notre faiblesse, car nous ne savons pas ce qu’il nous convient de demander dans nos prières.', r: 'Rm 8.26', a: 'J’en suis sûr : je ne prie pas seul, ton Esprit prie en moi.' },
+      { t: '… à combien plus forte raison le Père céleste donnera-t-il le Saint-Esprit à ceux qui le lui demandent.', r: 'Lc 11.13', a: 'Père, je le reçois par la foi : ton Esprit Saint est en moi.' },
+      { t: 'Le consolateur, l’Esprit-Saint, que le Père enverra en mon nom, vous enseignera toutes choses, et vous rappellera tout ce que je vous ai dit.', r: 'Jn 14.26', a: 'Je le confesse avec assurance : Ruah HaKodesh (l’Esprit Saint) m’enseigne et me rappelle les paroles de Yéshoua (Jésus).' },
+      { t: 'Quand le consolateur sera venu, l’Esprit de vérité, il vous conduira dans toute la vérité.', r: 'Jn 16.13', a: 'Je déclare en ton nom : ton Esprit me conduit dans toute la vérité.' },
+      { t: 'Ouvre mes yeux, pour que je contemple les merveilles de ta loi !', r: 'Ps 119.18', a: 'Je le reçois : tu ouvres mes yeux, et je te vois dans ta Parole.' },
+      { t: 'Si nous vivons par l’Esprit, marchons aussi selon l’Esprit.', r: 'Ga 5.25', a: 'J’affirme que je vis par l’Esprit : aujourd’hui, je marche selon l’Esprit.' },
+      { t: 'Vous recevrez une puissance, le Saint-Esprit survenant sur vous, et vous serez mes témoins.', r: 'Ac 1.8', a: 'Je le proclame à voix haute : je reçois ta puissance pour être ton témoin aujourd’hui.' }
     ]
   },
   {
@@ -242,12 +242,12 @@ const MOMENTS: Moment[] = [
       'J’attends ta voix, dans le silence.'
     ],
     parole: [
-      { t: 'Arrêtez, et sachez que je suis Dieu.', r: 'Ps 46.11', a: 'Je déclare que tu es Dieu : je m’arrête, et je le sais.' },
-      { t: 'Mes brebis entendent ma voix ; je les connais, et elles me suivent.', r: 'Jn 10.27', a: 'Je déclare que je suis ta brebis : j’entends ta voix, et je te suis.' },
-      { t: 'C’est dans la tranquillité et le repos que sera votre salut, c’est dans le calme et la confiance que sera votre force.', r: 'Es 30.15', a: 'Je déclare que dans le calme et la confiance, je trouve ma force.' },
-      { t: 'Oui, c’est en Dieu que mon âme se confie ; de lui vient mon salut.', r: 'Ps 62.2', a: 'Je déclare que mon âme se confie en toi seul.' },
-      { t: 'Père, si tu voulais éloigner de moi cette coupe ! Toutefois, que ma volonté ne se fasse pas, mais la tienne.', r: 'Lc 22.42', a: 'Comme Yéshoua (Jésus), je le déclare : que ta volonté se fasse, et non la mienne.' },
-      { t: 'Garde le silence devant l’Éternel, et espère en lui.', r: 'Ps 37.7', a: 'Je déclare que mon espérance est en toi : je garde le silence devant toi.' }
+      { t: 'Arrêtez, et sachez que je suis Dieu.', r: 'Ps 46.11', a: 'Je m’arrête, et je le confesse : tu es Dieu.' },
+      { t: 'Mes brebis entendent ma voix ; je les connais, et elles me suivent.', r: 'Jn 10.27', a: 'Ma bouche le confesse : je suis ta brebis, j’entends ta voix et je te suis.' },
+      { t: 'C’est dans la tranquillité et le repos que sera votre salut, c’est dans le calme et la confiance que sera votre force.', r: 'Es 30.15', a: 'Je l’affirme devant toi : dans le calme et la confiance, je trouve ma force.' },
+      { t: 'Oui, c’est en Dieu que mon âme se confie ; de lui vient mon salut.', r: 'Ps 62.2', a: 'Je me tiens sur ta Parole : mon âme se confie en toi seul.' },
+      { t: 'Père, si tu voulais éloigner de moi cette coupe ! Toutefois, que ma volonté ne se fasse pas, mais la tienne.', r: 'Lc 22.42', a: 'Comme Yéshoua (Jésus), je le dis : que ta volonté se fasse, et non la mienne.' },
+      { t: 'Garde le silence devant l’Éternel, et espère en lui.', r: 'Ps 37.7', a: 'J’en suis certain : mon espérance est en toi, et je garde le silence devant toi.' }
     ],
     fin: 'Reste maintenant quelques instants en silence. Dieu parle par sa Parole et par son Esprit : laisse-le te parler.'
   }

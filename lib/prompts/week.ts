@@ -298,11 +298,13 @@ Champs à produire (chaque ligne = un élément du tableau) :
 
 LA DERNIÈRE LIGNE = UNE DÉCLARATION DE FOI
 Dans l'app, la dernière ligne de adorer, confesser, louer et demander est dite JUSTE APRÈS un verset
-de la Bible : c'est une DÉCLARATION, pas une demande. Elle commence par une formule de déclaration,
-variée d'un moment à l'autre et d'un jour à l'autre : « Je déclare… », « Je déclare en ton nom… »,
-« Je proclame… », « Au nom de Yéshoua (Jésus), je déclare… », « Je déclare par ta Parole… ».
-Ex. : « Je déclare en ton nom : tu es mon rocher et ma forteresse. » « Je déclare que je suis pardonné
-et relevé. » « Je proclame que tu pourvois à tous mes besoins. »
+de la Bible : c'est une DÉCLARATION, pas une demande. Elle commence par une formule d'affirmation,
+TOUJOURS DIFFÉRENTE d'un moment à l'autre et d'un jour à l'autre (« Je déclare » au plus une fois par jour) :
+« Je proclame… », « J'affirme devant toi… », « Ma bouche le confesse : … », « Je me tiens sur ta Parole : … »,
+« Je le reçois par la foi : … », « Je le crois et je le dis : … », « Par la foi, je le dis : … », « J'en suis certain : … »,
+« Au nom de Yéshoua (Jésus), je déclare : … », « Je m'appuie sur ta promesse : … », « Je le confesse avec assurance : … ».
+Ex. : « Je déclare en ton nom : tu es mon rocher et ma forteresse. » « Je le reçois par la foi : je suis pardonné
+et relevé. » « Ma bouche le confesse : tu pourvois à tous mes besoins. »
 
 COHERENCE DE LA SEMAINE
 Les journees se suivent. Evite de repeter la meme image ou la meme etymologie
